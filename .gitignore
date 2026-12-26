@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.local
+*.log
+*.blend1
+*.blend2
+Thumbs.db
+.DS_Store
+/dist/
+/2018双校园完整模型/
+/校园总装/qa/
+*.zip
+*.glb
