@@ -45,11 +45,12 @@ window.tripFoley=(()=>{
  }
  function courtHit(x,z,kind){
    const clock=window.campusEvening?.current;
-   if(clock&&(!clock.playing||clock.inside||clock.minute>=68))return;
+   if(clock&&(!clock.playing&&!window.__play.walkingScene||clock.inside||clock.minute>=68))return;
    if(!enabled||sunIndex===5||sunIndex===6||!el('campusGuide').classList.contains('routeMode'))return;
-   const d=Math.hypot(pc.position.x-x,pc.position.z-z);
+   const observer=window.__play.walkingScene?window.__play.status():pc.position;
+   const d=Math.hypot(observer.x-x,observer.z-z);
    if(d>64)return;
-   const pan=Math.min(.72,Math.max(-.72,((x-pc.position.x)*Math.cos(view.a)-(z-pc.position.z)*Math.sin(view.a))/Math.max(d,1)));
+   const pan=Math.min(.72,Math.max(-.72,((x-observer.x)*Math.cos(observer.yaw??view.a)-(z-observer.z)*Math.sin(observer.yaw??view.a))/Math.max(d,1)));
    const v=.14*(1-d/64);
    if(kind==='net'){tap(5700,1200,.34,v*.83,pan,0,true);return}
    if(kind==='bounce')tap(154,67,.255,v,pan);
@@ -60,7 +61,7 @@ window.tripFoley=(()=>{
    const wet=sunIndex===5,late=sunIndex===6;
    const clock=window.campusEvening?.current;
    const inside=clock?clock.inside:view.id==='journey'&&indoor||view.story==='books';
-   master.gain.setTargetAtTime(clock&&!clock.playing?0:.56,ac.currentTime,.052);
+   master.gain.setTargetAtTime(clock&&!clock.playing&&!window.__play.walkingScene?0:.56,ac.currentTime,.052);
    if(clock){
      const k=clock.night;
      for(const [node,val] of [[wind,inside?.012:.064-.03*k],[canopy,inside?.005:.021-.013*k],[fan,inside?.052+.068*k:.001]])
@@ -73,13 +74,13 @@ window.tripFoley=(()=>{
  function environment(){
    if(!enabled)return;
    const wet=sunIndex===5,late=sunIndex===6;
-   const {x,z}=pc.position,r=Math.random(),pan=r*1.6-.8;
+   const {x,z}=window.__play.walkingScene?window.__play.current():pc.position,r=Math.random(),pan=r*1.6-.8;
    const court=Math.hypot(x-345,z-490);
    mix();
    const clock=window.campusEvening?.current;
    if(clock){
      const m=clock.minute;
-     if(clock.playing){
+     if(clock.playing||window.__play.walkingScene){
        if(clock.inside){
          if(m>=88||m<12){
            tap(1730,3200,.23,.048,pan,0,true);tap(2700,660,.44,.071,pan,.11,true);
@@ -96,7 +97,7 @@ window.tripFoley=(()=>{
          if(m>62)for(let j=0;j<4;j++)tap(4140,4380,.098,.012*clock.night,pan,j*.097);
        }
      }
-     timer=setTimeout(environment,(clock.playing?1230+Math.random()*1350:510));
+     timer=setTimeout(environment,(clock.playing||window.__play.walkingScene?1230+Math.random()*1350:510));
      return;
    }
    if(indoor&&view.id==='journey'||view.story==='books'){

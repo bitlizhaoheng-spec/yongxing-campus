@@ -145,7 +145,7 @@ function frame(now){
 window.addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();cancelAnimationFrame(raf);raf=0}else if(api.active)paint()});
 window.addEventListener('keydown',e=>{
- if(!api.active||e.ctrlKey||e.metaKey||e.altKey||!el('pupilEditShade').hidden||e.isComposing||e.target?.tagName==='INPUT')return;
+ if(!api.active||e.ctrlKey||e.metaKey||e.altKey||!el('pupilEditShade').hidden||e.isComposing||(e.target?.tagName==='INPUT'&&e.target.type!=='range'))return;
  const c=e.code;
  if(/^Digit[0-9]$/.test(c)||c==='Minus'){
    if(!e.repeat)action('select',c==='Minus'?10:c==='Digit0'?9:+c.slice(-1)-1);return
@@ -178,7 +178,7 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','whee
   if(QA)paint();else wake();
  },{capture:true,passive:false});
 }
-const api=window.__play={active:false,paint,status,action};api.freeze=()=>{clearInput();unpainted.clear();cancelRoute();standDown();cancelAnimationFrame(raf);raf=0;api.active=false};
+const api=window.__play={active:false,paint,status,action,walkHere,get walkingScene(){return !!handoff}};api.freeze=()=>{clearInput();unpainted.clear();cancelRoute();standDown();cancelAnimationFrame(raf);raf=0;api.active=false};
 api.clearInput=clearInput;
 api.visitRadio=(quick=false)=>visit(radioPath.id,quick);
 api.radioDesk=radioPath.desk;api.radioPoint=radioPath.point;

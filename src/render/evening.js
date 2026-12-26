@@ -5,7 +5,7 @@ window.campusEvening=(()=>{
  const title=guide.querySelector('.brand b'),originalTitle=title.textContent;
  const rate=el('clockRate'),clock=el('clockNow'),chapters=[...guide.querySelectorAll('[data-minute]')];
  const smooth=T.MathUtils.smoothstep,mix=T.MathUtils.lerp;
- const npc=window.campusNPC,audio=window.tripFoley;
+ const npc=window.campusNPC,audio=window.tripFoley,player=window.__play;
  const dials=['后墙挂钟','黑板挂钟'].map(name=>floorLink.group.getObjectByName(name));
  function setDials(minute){
    for(const {children:[hour,hand]} of dials){
@@ -103,12 +103,14 @@ window.campusEvening=(()=>{
    const name=lens.value==='auto'?sceneId:lens.value;
    const cut=state.shot!==name;
    state.shot=name;
-   state.inside=name==='books'||name==='room';
-   if(cut||seek&&!manual)changeShot(name);
+   if(!player.walkingScene){
+     state.inside=name==='books'||name==='room';
+     if(cut||seek&&!manual)changeShot(name);
+   }
    setDials(m);lights(m,cut||seek);
    state.seats=npc.schedule(m,seek);
    if(dt>0)npc.update(dt);
-   if(name==='friends'&&!manual&&!cut&&dt&&!npc.follow(true))manual=true;
+   if(!player.walkingScene&&name==='friends'&&!manual&&!cut&&dt&&!npc.follow(true))manual=true;
    if(!seek&&state.playing){
      for(const beat of [115,120])if(prev<beat&&m>=beat)audio.bell(beat);
    }
@@ -124,7 +126,7 @@ window.campusEvening=(()=>{
  function move(m){
    pause();sample(m,true);display();draw();
  }
- function start(){
+ function start(walk=false){
    if(active)return;
    clockWalk.prepare();oldLight=sunIndex;
    guide.classList.add('clockMode');title.textContent='永兴一中老校区 · 2018';
@@ -132,23 +134,83 @@ window.campusEvening=(()=>{
    setLight(4);
    active=true;
    state.playing=false;state.shot='';manual=false;last=0;shadeIndex=-1;
-   lens.value='auto';move(0);
+   lens.value='auto';
+   if(walk){
+     sample(43,true);display();control.click();
+   }else move(0);
  }
  function leave(){
    if(!active)return;
    pause();active=false;setDials(null);guide.classList.remove('clockMode');title.textContent=originalTitle;
    setLight(oldLight);clockWalk.back();audio.mix();
  }
+ // Start on a clear path beside the action. Indoor scenes use the first-person
+ // camera and the same walkable floor as automatic navigation.
+ function spawn(){
+   const key=active?state.shot:view.story||view.id;
+   switch(key){
+     case 'books':return [...floorLink.dest(10),floorLink.toYaw(Math.PI)];
+     case 'room':return [...floorLink.dest(9),floorLink.toYaw(-2.852)];
+     case 'game':return [380,494,1.78,2];
+     case 'wait':case 'quad':return [410,330,1.87];
+     case 'west':return [367,413,-1.08];
+     case 'journey':return campusTrip.anchor;
+     case 'gate1':return [237.6,614.33,2.22,0];
+     case 'stone':return [283,561,2.84,0];
+     case 'boards':return [292,535,Math.PI,0];
+     default:return [348,448,2.58];
+   }
+ }
+ const control=el('takeControl');
+ let tracking=false;
+ control.onclick=()=>{
+   if(player.active||!guide.offsetWidth)return;
+   document.activeElement?.blur();
+   guide.classList.remove('laneClean');
+   clockWalk.prepare();
+   const pos=spawn();
+   tracking=view.tracking;view.tracking=false;
+   if(active)state.inside=floorLink.inside(pos[0],pos[1]);
+   last=0;player.walkHere(...pos);
+   if(active)el('pupilExit').lastChild.textContent='回到作息';
+   audio.mix();
+ };
+ // Capture before the game's keydown listener so that the first key moves too.
+ window.addEventListener('keydown',e=>{
+   if(player.active||!guide.classList.contains('routeMode')||!guide.offsetWidth||
+      e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.repeat)return;
+   const arrow=e.code.startsWith('Arrow');
+   if(!arrow&&!['KeyW','KeyA','KeyS','KeyD'].includes(e.code))return;
+   if(e.target.isContentEditable||e.target.matches?.('textarea,input:not([type=range])')||
+      (arrow&&e.target.matches?.('select,input')))return;
+   control.click();
+ },true);
+ function release(){
+   el('pupilExit').lastChild.textContent='回到模型';
+   view.tracking=tracking;
+   if(active){
+     pause();manual=false;sample(state.minute,true);
+   }
+   audio.mix();
+ }
  function tick(now){
-   if(!active||!state.playing)return;
-   if(document.hidden||!guide.offsetWidth){pause();return}
+   const walking=player.walkingScene;
+   if(!active||(!state.playing&&!walking))return;
+   if(document.hidden||(!walking&&!guide.offsetWidth)){pause();return}
+   if(walking&&!player.active){last=0;return}
    if(!last){last=now;return}
    if(now-last<(el('tripQuality').value==='0'?47:31))return;
    const seconds=Math.min(1,(now-last)*.001);
    last=now;
-   sample(Math.min(150,state.minute+seconds*Number(rate.value)),false,Math.min(.18,seconds));
-   if(state.minute>=150)pause();
-   draw();
+   if(walking){
+     const p=player.current(),inside=floorLink.inside(p.x,p.z);
+     if(inside!==state.inside){state.inside=inside;audio.mix()}
+   }
+   if(state.playing){
+     sample(Math.min(150,state.minute+seconds*Number(rate.value)),false,Math.min(.18,seconds));
+     if(state.minute>=150)pause();
+   }else npc.update(Math.min(.18,seconds));
+   if(!walking||!player.busy())draw();
  }
  run.onclick=()=>{
    if(state.playing)return pause();
@@ -165,12 +227,13 @@ window.campusEvening=(()=>{
    if(state.shot==='friends'&&!manual)changeShot('friends');
    sample(state.minute);
  }
- el('clockLaunch').onclick=start;
- el('timeLaunch').onclick=()=>{el('tripLaunch').click();start()};
+ function open(walk=false){clockWalk.open();start(walk)}
+ el('clockLaunch').onclick=()=>start();
+ el('timeLaunch').onclick=()=>open();
  el('clockClean').onclick=()=>el('laneClean').click();
  el('clockExit').onclick=leave;
  el('laneExit').addEventListener('click',leave,true);
  for(const evt of ['pointerdown','wheel'])canvas.addEventListener(evt,()=>{if(active)manual=true},{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)pause()});
- return {get current(){return active?state:null},tick,crowdChanged};
+ return {get current(){return active?state:null},tick,crowdChanged,release,open};
 })();

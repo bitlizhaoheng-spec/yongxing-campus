@@ -189,7 +189,23 @@ function paint(){
  }
  gc.updateProjectionMatrix();
  scene.background=skymap;scene.fog.density=.00174;
- renderer.render(scene,gc);hud.set(status());window.indoorMode?.near(status());
+ if(walkMix.value)walkCamera.render(gc);else renderer.render(scene,gc);
+ hud.set(status());window.indoorMode?.near(status());
+}
+// Switch from a guided shot into the same controller used by the full game.
+let handoff=null;
+function walkHere(x,z,heading,region=1){
+ if(api.active)return;
+ clearInput();cancelRoute();standDown();
+ if(squad)setSquad(0);
+ const p=current();
+ handoff={p,origin:[p.x,p.z,p.h,p.region],ratio:renderer.getPixelRatio()};
+ area=region;photo=false;yaw=heading;tilt=.19;radius=8.55;
+ placePerson(p,x,z,yaw,area);
+ el('pPlace').value=window.onSchoolLevel(x,z)?'8':'9';
+ matchUI();enter();wake();
+ hud.toast(matchMedia('(pointer:coarse),(max-width:760px)').matches?
+   '左侧摇杆移动，拖动画面转向':'WASD 或方向键移动，拖动画面转向，Shift 跑步');
 }
 function enter(){
  if(window.roaming)leaveWalk();
@@ -197,7 +213,7 @@ function enter(){
  if(document.body.classList.contains('coPicking'))el('coOpen').click();
  if(document.body.classList.contains('coActive'))el('coOpen').click();
  document.body.classList.add('playing');
- team.visible=api.active=true;renderer.setPixelRatio(Math.min(1.18,oldDpr,Math.max(.67,Math.sqrt(1560000/(innerWidth*innerHeight)))));
+ team.visible=api.active=true;if(!handoff)renderer.setPixelRatio(Math.min(1.18,oldDpr,Math.max(.67,Math.sqrt(1560000/(innerWidth*innerHeight)))));
  for(const p of people)p.model.root.visible=true;
  quest.point(photo?null:goal());resize();
 }
@@ -205,7 +221,16 @@ function exitGame(){
  clearInput();cancelAnimationFrame(raf);raf=0;
  restPerson();cancelRoute();standDown();
  team.visible=true;api.active=quest.group.visible=false;
- document.body.classList.remove('playing');renderer.setPixelRatio(oldDpr);resize();
+ document.body.classList.remove('playing','inSchool');
+ renderer.setPixelRatio(handoff?.ratio??oldDpr);
+ if(handoff){
+   placePerson(handoff.p,...handoff.origin);
+   if(current()===handoff.p){
+     area=current().region;yaw=current().h;
+   }
+   handoff=null;window.campusEvening.release();
+ }
+ resize();
 }
 function setJump(){
  if(photo)follow();

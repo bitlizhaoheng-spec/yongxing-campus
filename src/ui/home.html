@@ -170,6 +170,9 @@ body:not(.inside) #indoors,#campusGuide [hidden],#indoors [hidden],#pupilHud #en
 #eveningPanel select{color:#204942;background:#eee8d8;font:inherit;font-size:13px;padding:6px 5px;border:none;border-radius:7px;cursor:pointer}
 #campusGuide #eveningPanel [aria-pressed=true]{background:#874726;color:#fff}
 #campusGuide #clockExit{background:#e2eddf}
+#campusGuide:not(.routeMode) #takeControl{display:none}
+#campusGuide #tones #takeControl{color:white;background:#17634e;margin-right:3px}
+#campusGuide #tones #takeControl:hover{background:#134537}
 @media(max-width:730px){
  #campusGuide #eveningPanel{width:min(96vw,570px);padding:6px}
  #campusGuide #eveningPanel button,#campusGuide.clockMode #conditions button{padding:5px;font-size:11px}
@@ -190,6 +193,7 @@ body:not(.inside) #indoors,#campusGuide [hidden],#indoors [hidden],#pupilHud #en
  <button id="crowdSwitch">路人 · 开</button><button id="skyToggle">午后</button><button id="photos">实景对照</button><button id="tools">全部地点与工具</button>
  </div>
  <div id="tones" class="floater" role="group" aria-label="镜头色调">
+ <button id="takeControl" title="键盘按 WASD 或方向键也能直接接管，手机用摇杆">自由走动</button>
  <button id="laneNatural" aria-pressed="false" title="自然色调 · 保留现场光色">自然色调</button>
  <button id="laneMemory" aria-pressed="true" title="回忆色调 · 轻柔暖光与细颗粒">回忆色调</button>
  </div>

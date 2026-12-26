@@ -18,6 +18,7 @@ const campusTrip=(()=>{
  };
  const stages=[[0,'老校门'],[161,'校训石'],[425,'操场校道'],[673,'教学楼'],[782,'楼梯口'],[905,'二楼外廊'],[1000,'教室']];
  const last=f.world(-.56,-2.9);
+ let anchor;
  let label='',travel=0;
  function seek(t,walking){
    const ms=duration*t,frac=Math.min(1,ms/doorTime);
@@ -28,6 +29,8 @@ const campusTrip=(()=>{
    const finalDir=v(last[0],last[1],0).sub(v(p.x,p.z,0)).normalize();
    forward.lerp(finalDir,mix(d,inside-3.9,inside)).normalize();
    const a=Math.atan2(-forward.x,-forward.z);
+   // Use the path centre for the player, even if the viewer has orbited away.
+   anchor=[p.x,p.z,a+Math.PI,t<.26?0:1];
    const climb=mix(d,dist[3]-1,dist[4]+.3)*(1-mix(d,dist[5]-.82,dist[5]+1.3));
    const tilt=-.043-.163*(1-mix(t,0,.086))+.117*s-.33*climb+.058*mix(d,inside-4,inside);
    travel=d+outside;
@@ -43,5 +46,5 @@ const campusTrip=(()=>{
    window.tripFoley?.foot(travel,walking,d>-1,d>dist[3]&&d<dist[5]);
    return p;
  }
- return {seek,duration,stages,get label(){return label},get length(){return outside+inside}};
+ return {seek,duration,stages,get anchor(){return anchor},get label(){return label},get length(){return outside+inside}};
 })();

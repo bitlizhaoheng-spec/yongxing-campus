@@ -196,6 +196,17 @@ with sync_playwright() as pw:
        atMinute(8);require(meeting.visible&&evening.shot==='wait','waiting');
        atMinute(22);require(court.visible&&evening.seats===0,'court');
        atMinute(43);require(!meeting.visible&&evening.shot==='friends','walk home');
+       const game=window.__play;
+       atMinute(52.9);click('clockPlay');click('takeControl');
+       require(game.walkingScene&&game.active&&!game.status().photo&&walkMix.value,'player handoff');
+       clock.tick(9000000);clock.tick(9000300);
+       require(evening.minute>53&&view.id==='homeward'&&game.active,'no camera cut while walking');
+       click('pupilExit');
+       require(!game.active&&!evening.playing&&view.id==='evening','return to current time');
+       atMinute(0);click('takeControl');
+       require(document.body.classList.contains('inSchool')&&!el('walkingBar').hidden,'corridor controls');
+       click('pupilExit');
+       require(!document.body.classList.contains('inSchool')&&el('clockPlay').offsetWidth,'restore timeline');
        atMinute(65);require(evening.dusk>.95&&evening.lamps===0,'sunset');
        atMinute(75);require(!court.visible&&evening.lamps===.5,'lamps');
        atMinute(89);require(hall.visible&&tripNight.value>0&&tripNight.value<1,'windows');

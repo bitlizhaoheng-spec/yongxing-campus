@@ -127,7 +127,9 @@ Three.js 的许可见 [THREE-LICENSE.txt](THREE-LICENSE.txt)。
 
 ### 校园作息 · 从下课到晚自习
 
-**[在线试玩 · 从下课到晚自习](https://yukil555.github.io/yongxing-campus/#evening)**　·　[进入游戏总览](https://yukil555.github.io/yongxing-campus/#all)
+**[直接控制人物走校道](https://yukil555.github.io/yongxing-campus/#freewalk)**　·　**[在线试玩 · 从下课到晚自习](https://yukil555.github.io/yongxing-campus/#evening)**　·　[进入游戏总览](https://yukil555.github.io/yongxing-campus/#all)
+
+在「校园作息」或「校门到教室」里，点右上方「自由走动」，也可按 WASD 或方向键直接接管。手机用左侧摇杆，拖动画面转向。走廊和教室用第一人称。播放中接管会继续走时，暂停时接管则保留当前时刻。点「回到作息」可返回时间条。离线版可在 index.html 后加 #freewalk 进入操场校道。
 
 这是 Fork 的临时试玩版。建议开启环境音后点击「开始播放」。选择「回到漫游」即可继续走校道，退出校道后可回总览。微信内若无法运行 WebGL，请用系统浏览器打开。
 

@@ -554,6 +554,7 @@
    swap.setAttribute('aria-pressed',String(!on));if(redraw)draw();
  }
  window.clockWalk={
+   open(){enterWalk(false,false,true)},
    prepare(){pause();if(!group.visible)toggle(true,false)},
    region(n){if(tripZone!==n){tripZone=n;shadows(true)}},
    back(){seek()}

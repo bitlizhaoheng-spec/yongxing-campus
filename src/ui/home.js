@@ -46,7 +46,7 @@ meet.onclick=()=>startFollowing(true);
 together.onclick=()=>startFollowing(false);
 canvas.addEventListener('pointerdown',stopFollowing);
 canvas.addEventListener('wheel',stopFollowing,{passive:true});
-for(const id of ['homeward','photos','laneSwap','laneExit','skyToggle','crowdSwitch','clockLaunch'])
+for(const id of ['homeward','photos','laneSwap','laneExit','skyToggle','crowdSwitch','clockLaunch','takeControl'])
  el(id).addEventListener('click',stopFollowing,true);
 const sync=()=>{
  let key=Object.keys(presets).find(k=>el(k).classList.contains('on'));
@@ -141,7 +141,8 @@ if(pedestrians){
  requestAnimationFrame(tick);
 }
 if(!school.active&&!window.__detail?.active&&!body.classList.contains('inPractice')){
- if(location.hash==='#evening')el('timeLaunch').click();
+ if(location.hash==='#freewalk')window.campusEvening.open(true);
+ else if(location.hash==='#evening')el('timeLaunch').click();
  else if(location.hash==='#life'){el('tripLaunch').click();el('lifeLaunch').click()}
  else if(location.hash==='#schoolmates'){el('laneLaunch').click();meet.click()}
  else if(location.hash==='#journey')el('tripLaunch').click();
