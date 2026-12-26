@@ -32,13 +32,19 @@ for(let i=0;i<3;i++){
   const wa=a.testWalk(9),d=Math.hypot(...f.dest(9).map((n,k)=>n-[p.x,p.z][k]));
   const wb=a.testWalk(8),r=Math.hypot(...f.dest(8).map((n,k)=>n-[p.x,p.z][k]));
   if(d>.12||r>.12)out.bad.push([i,j,...src,d,r,wa,wb]);
+  // 教学楼门口到主席台，再进教室，返回主席台，走到中场。
+  for(const id of [12,9,12,4]){
+    const path=a.testWalk(id),[x,z]=id===9?f.dest(9):a.schoolPath.places[id];
+    if(Math.hypot(p.x-x,p.z-z)>.12||(id===12&&Math.abs(p.y-5.875)>.02))
+      out.bad.push([i,j,id,path,p.y]);
+  }
   out.total++;p.x=src[0];p.z=src[1];p.y=a.ground.floor(p.x,p.z);a.pose(p)
  }
 }
 // Check the hand-off from the interior route to each outdoor stop.
 a.action('squad',0);a.action('select',0);
 out.scenic=[];
-for(const id of [10,9,10,12,6,13,12,13,6,12,9,10,8]){
+for(const id of [10,9,10,13,6,14,13,14,6,13,9,10,8,12,14,12,13,12,9]){
  const walk=a.testWalk(id),p=a.current();
  const [x,z]=(id===9||id===10||id===8)?f.dest(id):a.schoolPath.places[id];
  const distance=Math.hypot(x-p.x,z-p.z);

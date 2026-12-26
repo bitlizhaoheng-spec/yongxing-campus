@@ -80,17 +80,18 @@ function moveTeam(dt){
   if(hypot(p.x-x,p.z-z)<.055){
    route.shift();
    if(!route.length){
-    if(walkingTo>=0){area=[0,1,2,3,1,1,2,0,1,1,1,1,2,1][walkingTo];quest.point(goal());if(schoolStop(walkingTo)&&walkingTo!==8){
+    if(walkingTo===radioPath.id){faceRadio(p);matchUI()}
+    else if(walkingTo>=0){area=[0,1,2,3,1,1,2,0,1,1,1,1,1,2,1][walkingTo];quest.point(goal());if(schoolStop(walkingTo)&&walkingTo!==8){
        p.h=yaw=floorLink.toYaw(walkingTo===9?-2.852:walkingTo===10?-2.88:-pi/2);
        tilt=walkingTo===11?.08:.28;el('pupilToast').hidden=true;
      }else if(walkingTo===8){
        yaw=p.h=pi*167/180;tilt=.182;el('pupilToast').hidden=true;
      }else{
-       if(walkingTo===12||walkingTo===13||walkingTo===6){
+       if(walkingTo===13||walkingTo===14||walkingTo===6){
          // 走完抵达容差内的最后一小步，避免下一段寻路网格随帧率漂移。
          [p.x,p.z]=ground.move(p.x,p.z,x-p.x,z-p.z);
          p.y=ground.floor(p.x,p.z);
-         yaw=p.h=(walkingTo===12?-13:walkingTo===13?76:77)*pi/180;
+         yaw=p.h=(walkingTo===13?-13:walkingTo===14?76:77)*pi/180;
          tilt=.13;
        }
        hud.toast('已到达 · '+places[walkingTo][2]);
@@ -178,6 +179,9 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','whee
  },{capture:true,passive:false});
 }
 const api=window.__play={active:false,paint,status,action};api.freeze=()=>{clearInput();unpainted.clear();cancelRoute();standDown();cancelAnimationFrame(raf);raf=0;api.active=false};
+api.clearInput=clearInput;
+api.visitRadio=(quick=false)=>visit(radioPath.id,quick);
+api.radioDesk=radioPath.desk;api.radioPoint=radioPath.point;
 api.thaw=()=>{api.active=true;paint();wake()};
 if(QA)api.schoolPath={ground,pathing,plan,places};
 api.pupils=()=>names.map((name,i)=>({name,female:hair[i],scale:groups[0][i].model.root.scale.x}));

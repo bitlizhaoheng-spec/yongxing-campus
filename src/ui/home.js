@@ -9,7 +9,7 @@ const pins=tourPins.map(([id,title,x,y,z])=>{
  const node=document.createElement('div');node.className='pin';node.innerHTML='<button>'+title+'</button><i></i>';
  node.firstChild.onclick=()=>el(id).click();el('pinLayer').append(node);return {node,point:new THREE.Vector3(x,y,z)};
 });
-const stops={archway:10,quad:10,courtWalk:10,garden:12,arbor:6,underWest:13};
+const stops={archway:10,quad:10,courtWalk:10,garden:13,arbor:6,underWest:14};
 const subtitle=guide.querySelector('.brand span'),originalText=subtitle.textContent;
 const scenicText={
  classFront:'教室 · 陈设参考校内照片，板书为示意',
@@ -87,7 +87,7 @@ const np=el('crowdSwitch');
 let nowVisible=true,frame=0,prev=performance.now(),countdown=0;
 np.hidden=!pedestrians;
 const updateCrowd=now=>{
- if(document.hidden||!nowVisible||body.classList.contains('inPractice')||body.classList.contains('gallery')||body.classList.contains('inSchool')){
+ if(document.hidden||!nowVisible||el('radioPanel')?.open||body.classList.contains('inPractice')||body.classList.contains('gallery')||body.classList.contains('inSchool')){
     prev=now;return
  }
  pedestrians?.update(Math.min(.18,(now-prev)/1000));prev=now;

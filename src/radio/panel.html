@@ -1,0 +1,134 @@
+</script>
+<style>
+#campusGuide #radioVisit{background:#e0eee0;color:#174c40;gap:7px}
+#campusGuide #radioVisit:hover{background:#cae2cf}
+#radioVisit svg,#radioOpen svg,#radioListen svg,#radioPanel svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#radioOpen,#radioListen{display:flex;align-items:center;justify-content:center;gap:9px;position:fixed;left:50%;transform:translateX(-50%);z-index:39;color:#fffdf2;background:#143e34f5;box-shadow:0 4px 18px #0b1f2544;border:1px solid #ffffff55;white-space:nowrap;font-weight:600}
+#radioOpen{bottom:clamp(158px,24vh,238px);font-size:15px;border-radius:14px;padding:11px 15px}
+#radioOpen:hover,#radioListen:hover{background:#21614f}
+#radioOpen kbd{font:700 13px system-ui;color:#113c32;background:#e0f47b;border-radius:6px;padding:2px 7px}
+#radioOpen svg,#radioVisit svg{stroke-width:2}
+#radioOpen span,#radioAdd span{display:flex}
+body:has(#radioOpen:not([hidden])) :is(#pupilMission,#ballLaunch,#practiceHere,#toPitchExhibit){display:none!important}
+#radioListen{font-size:12px;top:134px;max-width:min(290px,45vw);border-radius:21px;padding:7px 13px}
+#radioListen span{overflow:hidden;text-overflow:ellipsis}
+#radioListen svg{height:16px;color:#def57b;width:16px}
+#radioOpen[hidden],#radioListen[hidden],#radioPanel [hidden]{display:none!important}
+body:has(#radioPanel[open]) :is(#pupilHud,#radioOpen,#radioListen){visibility:hidden}
+#radioPanel{--pine:#163e35;--grass:#dafa72;--muted:#587068;position:fixed;inset:0 3.5vw 0 auto;width:min(396px,94vw);margin:auto 0;max-width:none;max-height:94dvh;color:var(--pine);background:#faf9f1;border:1px solid #fffc;border-radius:22px;padding:20px;box-shadow:0 20px 65px #082a244d;overflow:auto;overscroll-behavior:contain;user-select:none;font:14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;scrollbar-width:thin}
+#radioPanel::backdrop{background:linear-gradient(90deg,#081d1a0a,#0c2d2259)}
+#radioPanel button{display:inline-flex;justify-content:center;align-items:center;flex:none;padding:0;gap:6px;font-weight:600;min-width:34px;min-height:34px;touch-action:manipulation}
+#radioPanel button:hover{background:#123f3310}
+#radioPanel button:disabled{opacity:.35;cursor:default}
+#radioPanel button:focus-visible,#radioOpen:focus-visible,#radioListen:focus-visible,#radioPanel input:focus-visible{outline:3px solid #d9a42f;outline-offset:2px}
+#radioPanel .br-row{display:flex;align-items:center;gap:10px}
+#radioPanel .br-title{flex:1}
+#radioPanel h2{font-size:19px;margin:0;letter-spacing:.05em;line-height:1.35}
+#radioPanel .br-sub{font-size:11px;color:var(--muted);letter-spacing:.08em;margin-top:2px}
+#radioPanel .br-logo{display:grid;place-items:center;background:#194c40;color:#e0fa7c;width:42px;height:42px;border-radius:12px}
+#radioPanel .br-logo svg{width:25px;height:25px}
+#radioPanel #radioClose{align-self:flex-start;background:#e8ece3;border-radius:50%}
+#radioPanel #radioClose:hover{background:#d8e2d5}
+#radioPanel .br-deck{background:linear-gradient(128deg,#1b483c,#0f302b);color:#fffef1;border-radius:15px;padding:15px 17px 12px;margin:16px 0 12px;box-shadow:inset 0 1px 2px #101f1c38}
+#radioPanel .br-status{display:flex;justify-content:space-between;align-items:center;font:600 11px/16px system-ui;letter-spacing:.12em;color:#cae1d2}
+#radioState{display:inline-flex;align-items:center;gap:7px}
+#radioState:before{content:"";width:7px;height:7px;border-radius:50%;background:#8da99d}
+#radioPanel.onAir #radioState:before{background:#e0fb77;box-shadow:0 0 8px #d8ff65a3}
+#radioPanel .br-screen{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:11px 0}
+#radioTrack{font-size:19px;line-height:28px;font-weight:650;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#radioMeter{width:72px;height:26px;flex:none}
+#radioPanel input[type=range]{appearance:none;cursor:pointer;display:block;height:18px;min-width:0;width:100%;border:0;padding:0;margin:0;background:linear-gradient(to right,var(--fill) 0 var(--progress,0%),var(--rail) var(--progress,0%) 100%) no-repeat center/100% 4px;accent-color:var(--fill)}
+#radioPanel input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--fill);width:12px;height:12px;border-radius:50%}
+#radioPanel input[type=range]:disabled{cursor:default;opacity:.5}
+#radioSeek{--rail:#ffffff3b;--fill:#def57b}
+#radioGain{--rail:#d1dace;--fill:#226052}
+#radioPanel .br-time{display:flex;justify-content:space-between;font:12px/1.45 Consolas,monospace;color:#d8e6dd}
+#radioPanel .br-transport{display:grid;grid-template-columns:42px 1fr 42px;align-items:center}
+#radioPanel .br-transport .br-row{justify-content:center;gap:13px}
+#radioPanel .br-transport button{border-radius:50%;height:40px;width:40px}
+#radioPanel .br-transport button svg{width:21px;height:21px}
+#radioPanel #radioPlay{height:53px;width:53px;background:var(--pine);color:var(--grass)}
+#radioPanel #radioPlay:hover{background:#286755}
+#radioPanel #radioPlay svg{fill:currentColor;stroke-width:1.2}
+#radioPanel #radioRepeat[aria-pressed=true]{background:#e1ebcd}
+#radioPanel #radioBell{border-radius:12px;font-size:12px;background:#f4e9cf;color:#855313}
+#radioPanel #radioBell:hover{background:#ecdbb3}
+#radioPanel .br-volume{margin:7px 0 13px;gap:9px;font-size:12px;font-weight:600}
+#radioVolume{min-width:39px;text-align:right;font-variant-numeric:tabular-nums}
+#radioPanel .br-listHead{padding-top:14px;border-top:1px solid #d8dfd4;justify-content:space-between}
+#radioPanel .br-listHead strong{font-size:14px}
+#radioCount{font:500 12px system-ui;margin-left:7px;color:var(--muted)}
+#radioPanel #radioAdd{background:#daef8a;padding:0 12px;font-size:13px}
+#radioPanel #radioAdd:hover{background:#cbe477}
+#radioPanel #radioAdd svg{height:16px;width:16px}
+#radioTracks{list-style:none;padding:0;margin:9px 0 0;max-height:min(21dvh,152px);overflow:auto;scrollbar-width:thin}
+#radioTracks li{display:flex;align-items:center;gap:4px;border-radius:10px;margin-bottom:2px}
+#radioTracks li[aria-current=true]{background:#dfebda}
+#radioTracks li button:first-child{min-width:0;flex:1;justify-content:flex-start;text-align:left;padding:4px 7px;gap:9px;font-size:13px;font-weight:500}
+#radioTracks li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#radioTracks li i{font:12px Consolas,monospace;color:var(--muted);min-width:20px;text-align:center}
+#radioTracks li svg{width:15px;color:#56736a}
+#radioPanel #radioEmpty{padding:14px 9px;border:1px dashed #bccdbf;border-radius:10px;margin:0 0 10px;text-align:center;font-size:12px;color:#426656}
+#radioPanel #radioMsg{font-size:12px;color:#a43c1a;margin:7px 0}
+#radioPanel .br-note{font-size:11px;color:var(--muted);margin:9px 0 0}
+@media(max-width:850px){
+ #campusGuide .rail button{padding:8px 9px}
+ #radioListen{top:auto;bottom:178px}
+}
+@media(max-width:730px){
+ #campusGuide .rail{grid-template-columns:repeat(12,1fr)}
+ #campusGuide .rail button[data-map]{grid-column:span 3}
+ #campusGuide .rail :is(#radioVisit,#walkInside,#walkPeople){grid-column:span 4}
+ #campusGuide .rail #radioVisit{gap:3px}
+ #radioOpen{bottom:195px;font-size:13px}
+ #radioPanel{margin:auto;inset:0;padding:16px;max-height:92dvh}
+ #radioPanel::backdrop{background:#102b2455}
+}
+@media(max-width:560px) and (min-height:521px){
+ #radioOpen{bottom:auto;top:142px;padding:8px 13px}
+ #radioListen{bottom:298px;max-width:60vw}
+}
+@media(max-height:520px){#radioOpen,#radioListen{bottom:112px;top:auto;padding:6px 10px}}
+@media(max-height:520px) and (max-width:560px){#radioOpen,#radioListen{bottom:auto;top:100px}}
+@media(pointer:coarse){#radioOpen kbd{display:none}}
+</style>
+<button type="button" id="radioOpen" hidden><span data-icon="radio"></span>操作广播台 <kbd>B</kbd></button>
+<button type="button" id="radioListen" hidden></button>
+<dialog id="radioPanel" aria-labelledby="radioTitle">
+ <div class="br-row">
+  <div class="br-logo" data-icon="radio"></div>
+  <div class="br-title"><h2 id="radioTitle">校园广播站</h2><div class="br-sub">永兴一中 · 体艺馆主席台</div></div>
+  <button id="radioClose" data-icon="close" aria-label="关闭广播台" title="关闭面板，保留播放 (Esc)" autofocus></button>
+ </div>
+ <div class="br-deck">
+  <div class="br-status"><span id="radioState" role="status">待机</span><span>YX &nbsp; / &nbsp; SCHOOL RADIO</span></div>
+  <div class="br-screen"><div id="radioTrack">校园试铃</div><canvas id="radioMeter" width="144" height="52" aria-hidden="true"></canvas></div>
+  <input id="radioSeek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+  <div class="br-time"><span id="radioTime">00:00</span><span id="radioTotal">--:--</span></div>
+ </div>
+ <div class="br-transport">
+  <button id="radioRepeat" data-icon="loop" title="列表循环" aria-label="列表循环" aria-pressed="false"></button>
+  <div class="br-row">
+   <button id="radioPrev" data-icon="prev" aria-label="上一首" title="上一首"></button>
+   <button id="radioPlay" data-icon="play" aria-label="播放" title="播放"></button>
+   <button id="radioNext" data-icon="next" aria-label="下一首" title="下一首"></button>
+  </div>
+  <button id="radioBell" title="播放一次校园试铃" aria-label="播放一次校园试铃">试铃</button>
+ </div>
+ <div class="br-row br-volume">
+  <button id="radioMute" data-icon="volume" aria-label="静音" title="静音"></button>
+  <input id="radioGain" type="range" min="0" max="100" value="55" aria-label="广播音量">
+  <output id="radioVolume" for="radioGain">55%</output>
+ </div>
+ <div class="br-row br-listHead">
+  <strong>播放列表<span id="radioCount">0</span></strong>
+  <button id="radioAdd"><span data-icon="plus"></span>本地选歌</button>
+ </div>
+ <input type="file" id="radioFiles" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.opus" multiple hidden>
+ <ol id="radioTracks"></ol>
+ <div id="radioEmpty">选择本机的音频文件，或先听一声校园试铃</div>
+ <p id="radioMsg" role="alert" hidden></p>
+ <p class="br-note">歌曲仅在本机播放，刷新后需重新选择。关掉面板后继续广播。</p>
+ <audio id="radioAudio" preload="metadata" hidden></audio>
+</dialog>
+<script>
