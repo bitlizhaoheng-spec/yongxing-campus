@@ -1,0 +1,147 @@
+</script><style>body.inPractice>:not(#view):not(#touchLab){display:none!important}
+body.inPractice #view{inset:0!important}
+#touchLab[hidden],#touchLab [hidden]{display:none!important}
+#touchLab{position:fixed;inset:0;z-index:1000;pointer-events:none;--ink:#0c2c28;--paper:rgba(11,38,35,.91);--lime:#e4ff83;--mint:#91edc4;--margin:clamp(13px,2vw,34px);color:#f7fff9;font:14px/1.35 "Microsoft YaHei UI",sans-serif;user-select:none;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#touchLab *{box-sizing:border-box}
+#touchLab :is(button,select),#touchLab #surface,#touchLab #tlPause{pointer-events:auto}
+#touchLab #surface{position:absolute;inset:0;outline:0;touch-action:none;cursor:crosshair}
+#touchLab .tl-panel{background:var(--paper);border-radius:16px;box-shadow:0 5px 18px #0c1f2326;border:1px solid #bdd0c229;display:flex;align-items:center}
+#tlTop{position:absolute;inset:var(--margin) var(--margin) auto;display:flex;align-items:start;justify-content:space-between;gap:6px}
+#tlTop .tl-brand{padding:10px 17px 11px 14px;gap:12px}
+#tlTop svg{color:var(--lime)}#tlTop b{font-size:17px}#tlTop small{display:block;letter-spacing:.1em;font-size:11px;margin-top:2px;color:#b5d7cb}
+#tlTop .tl-score{padding:8px 18px;position:absolute;top:0;left:50%;transform:translateX(-50%);color:#d4e6db;gap:18px;white-space:nowrap;font-size:13px}
+#tlTop .tl-score i{height:20px;width:1px;background:#77948788}
+#tlTop .tl-score b{font:700 23px/1.36 Arial;margin-left:7px;color:white;vertical-align:-2px}
+#tlTop .tl-score #goalNum{color:var(--lime)}
+#tlTop .tl-options,#touchLab .tl-quick{padding:5px;gap:2px}
+#touchLab button,#touchLab select{border:0;outline-offset:1px;cursor:pointer;color:inherit;background:none;padding:9px 12px;font:600 13px/1.5 "Microsoft YaHei UI",sans-serif;min-height:36px;border-radius:11px;box-shadow:none}
+#touchLab button:hover{background:#91caaf40}
+#touchLab #speedRate,#touchLab #continuePitch{background:var(--lime);color:var(--ink)}
+#touchLab #leavePitch{color:var(--lime)}
+#touchLab #tlAim{position:absolute;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:#fff9;box-shadow:0 0 3px #0004}
+#touchLab .tl-energy,#touchLab .tl-feet{position:absolute;bottom:var(--margin);gap:7px}
+#touchLab .tl-energy{width:192px;left:var(--margin);padding:12px 16px 14px;align-items:stretch;flex-direction:column}
+#touchLab .tl-run{display:flex;align-items:baseline;gap:6px;margin-bottom:3px}
+#touchLab .tl-run strong{font:bold 30px/1.04 Arial;letter-spacing:-.02em}
+#touchLab .tl-run span{color:#bccec9;font-size:12px}
+#touchLab .tl-run b{font-size:12px;color:var(--lime);margin-left:auto}
+#touchLab .tl-meter,#touchLab .tl-legs{display:flex;gap:9px;align-items:center;font-size:11px;color:#cee4d9}
+#touchLab .tl-energy i{display:block;flex:1;height:5px;border-radius:3px;background:#e8fff31f;overflow:hidden}
+#touchLab .tl-energy em{display:block;height:100%;background:var(--mint);transform-origin:0 50%;border-radius:3px}
+#touchLab #tlFast{background:var(--lime)}#touchLab .tl-legs em{background:#b1ced0}
+#touchLab .tl-feet{right:var(--margin);padding:12px 17px 12px 10px;gap:9px;min-width:201px}
+#touchLab #tlSense{width:98px;height:84px;display:block}
+#touchLab .tl-feet b{color:var(--lime);font-size:15px}
+#touchLab .tl-feet span{display:block;font-size:11px;color:#c7e5da;margin-top:7px}
+#tlGuide{position:absolute;bottom:calc(var(--margin) + 142px);left:var(--margin);display:flex;flex-direction:column;align-items:start;gap:8px;white-space:nowrap}
+#tlGuide .tl-quick button{font-size:12px;padding:4px;min-height:28px}
+#tlGuide .tl-quick{border-radius:12px}
+#touchLab #captureTip{background:#0e2729ba;border-radius:15px;padding:5px 13px;font-size:12px}
+#touchLab kbd{font:600 12px/18px Arial;display:inline-block;border:1px solid #9fbeb59f;border-radius:6px;min-width:21px;color:var(--lime);margin-right:3px}
+#touchLab #tlNotify{position:absolute;top:20%;left:50%;transform:translateX(-50%);font-weight:bold;font-size:18px;border-radius:12px;background:#103b34e8;padding:11px 20px;color:var(--lime)}
+#touchLab #tlPause{position:absolute;inset:0;background:#071b2280;display:grid;place-items:center;padding:14px;cursor:auto}
+#tlPause [role=dialog]{background:#f7f9ef;color:var(--ink);width:min(520px,100%);max-height:95vh;overflow:auto;box-shadow:0 10px 55px #0d211d45;padding:22px;border-radius:22px;line-height:1.55}
+#tlPause h2{margin:3px 0 0;font-size:24px}
+#tlPause .tl-keys{display:grid;grid-template-columns:auto 1fr;column-gap:19px;font-size:13px;row-gap:5px;border-block:1px solid #ccdad3;padding-block:12px}
+#tlPause .tl-keys span{color:#1c6853;font-weight:bold}
+#tlPause .tl-row,#tlPause .tl-selectors{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#tlPause .tl-selectors{margin:10px 0}
+#tlPause .tl-selectors label{display:block;flex:1;font-size:12px;font-weight:600}
+#touchLab #tlPause button,#touchLab select{background:#dfece4;color:var(--ink)}
+#touchLab #tlPause #continuePitch{background:#184d3e;color:var(--lime)}
+#touchLab select{display:block;width:100%;min-width:0;padding:6px;margin-top:4px}
+#tlPause p{color:#34554b;font-size:13px;margin:12px 0}
+#details #openTouch{background:#163e34;color:#f4ffbf}
+@media(max-width:1000px){
+ #tlTop .tl-score{position:static;transform:none}#tlTop .tl-brand{padding:7px 10px}#tlTop .tl-brand svg{width:26px}
+ #touchLab button{padding:7px 8px;font-size:12px}#tlTop .tl-options,#touchLab .tl-quick{padding:4px}
+ #touchLab .tl-feet{min-width:158px;padding:9px;gap:4px}#touchLab #tlSense{width:75px;height:64px}
+ #touchLab .tl-energy{width:153px;padding:9px 12px;gap:4px}
+}
+@media(max-width:710px){
+ #tlTop .tl-brand{display:none}#touchLab .tl-score{gap:7px;padding:4px 9px}#tlTop .tl-score b{font-size:17px;margin-left:1px}
+ #tlTop{flex-wrap:wrap;justify-content:center}#tlTop .tl-options{flex-wrap:wrap}#tlTop .tl-options button{padding:4px 6px;min-height:27px}
+ #tlGuide{bottom:143px;flex-direction:row;gap:2px}#touchLab #captureTip{display:none}#touchLab .tl-quick{padding:2px}
+ #tlGuide button{padding:3px 7px;min-height:26px}#touchLab .tl-energy{width:42%}#touchLab .tl-feet{max-width:49%;min-width:0}#touchLab #tlSense{width:65px;height:57px}
+}
+@media(max-height:490px){#tlTop .tl-brand{display:none}#tlTop{flex-wrap:nowrap}#tlGuide{bottom:12px}#touchLab #captureTip{display:none}#touchLab .tl-quick button{font-size:11px}#touchLab .tl-quick kbd{display:none}}
+#touchLab #classPhoto,#pupilHud #practiceHere{background:#e4ff83;color:#11362b}
+#touchLab #classPhoto:hover,#pupilHud #practiceHere:hover{background:#cced5c}
+#pupilHud #practiceHere{font-size:13px;min-height:44px;white-space:nowrap}
+#tlTop .tl-score{position:static;transform:none}
+#tlTop #playingAs{max-width:183px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#touchLab #tlTop .tl-options{white-space:nowrap}
+@media(max-width:1070px){#pupilHud #pupilTitle{display:none}#pupilHud #practiceHere{min-height:39px;font-size:12px;padding:0 8px}}
+@media(max-width:825px){#tlTop .tl-brand{display:none}#tlTop{justify-content:space-between}}
+@media(max-width:760px){#pupilHud #pupilTitle{display:none}#pupilTop{gap:3px}#pupilTop #pupilAreas button{padding:0 5px}#pupilHud #toPitchExhibit{margin-left:0}}
+@media(max-width:690px){#pupilTop{justify-content:center}#tlTop{justify-content:center}#pupilHud #practiceHere{min-height:34px}}
+@media(max-width:550px){#tlTop .tl-options button{font-size:11px}#touchLab #tlPause button{font-size:11px;padding:6px}}
+#tlGuide #manualHint{border-radius:9px;background:#0d2625be;color:#f7ffe1;padding:5px 10px;font-size:12px}
+#tlTop .tl-score{gap:13px}
+#tlTop #bestBox{display:inline;margin-left:8px;color:#bedcc8;letter-spacing:0}
+#tlTop #juggleBest{font-style:normal}
+#tlTop #juggleNum{color:#91edc4}
+@media(max-width:1050px){#tlTop #bestBox,#tlTop .tl-brand svg{display:none}#tlTop .tl-score{gap:7px;padding:6px 10px}}
+@media(max-width:915px){#tlTop .tl-brand{display:none}}
+@media(max-width:660px),(max-height:490px){#tlGuide #manualHint{display:none}}
+</style><div id="touchLab" hidden>
+  <div id="surface" tabindex="0" aria-label="第一人称训练场，按 W 向前，按 H 查看操作"></div>
+  <div id="tlTop">
+    <div class="tl-panel tl-brand">
+      <svg width="37" height="31" viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="2" y="3" width="38" height="28" rx="3"/><path d="M21 3v28M2 10h7v14H2m38-14h-7v14h7"/><circle cx="21" cy="17" r="6"/></svg>
+      <div><b>永兴一中</b><small id="playingAs">老本部 · 自由训练</small></div>
+    </div>
+    <div class="tl-panel tl-score"><span>进球 <b id="goalNum">0</b></span><i></i><span>触球 <b id="touchNum">0</b></span><i></i><span>连颠 <b id="juggleNum">0</b><small id="bestBox">最高 <em id="juggleBest">0</em></small></span></div>
+    <div class="tl-panel tl-options">
+      <button id="speedRate" title="T 切换模拟速度">0.5×</button>
+      <button id="perspective" title="V 切换视角">第一人称</button>
+      <button id="classPhoto" title="到老一中校门和同学们一起漫游">七人合影</button>
+      <button id="menuKey">换人 / 按键</button>
+      <button id="leavePitch">回校园</button>
+    </div>
+  </div>
+  <div id="tlNotify" hidden></div>
+  <div id="tlAim"></div>
+  <div class="tl-panel tl-energy">
+    <div class="tl-run" title="按现实时间折算的画面速度"><strong id="runVal">0.0</strong><span>m/s</span><b id="runMode">站立</b></div>
+    <div class="tl-meter">体力<i><em id="tlLong"></em></i></div>
+    <div class="tl-meter">爆发<i><em id="tlFast"></em></i></div>
+    <div class="tl-legs"><span>左</span><i><em id="tlL"></em></i><span>右</span><i><em id="tlR"></em></i></div>
+  </div>
+  <div class="tl-panel tl-feet">
+    <canvas id="tlSense" width="210" height="180"></canvas>
+    <div><b id="footMode">自动带球</b><span id="footText">双脚自然交替</span><span id="ballVal">画面球速 0.0 m/s</span><span id="gameVal">原速 0.0 m/s</span></div>
+  </div>
+  <div id="tlGuide">
+   <div id="captureTip">点击场地锁定鼠标，Esc 释放</div>
+   <div id="manualHint">左右键分别控脚</div>
+   <div class="tl-panel tl-quick"><button id="lowCam"><kbd>C</kbd> 低头</button><button id="restartBtn"><kbd>R</kbd> 摆球</button><button id="dropBall"><kbd>J</kbd> 落球</button></div>
+  </div>
+  <section id="tlPause" hidden>
+    <div role="dialog" aria-modal="true" aria-label="球场设置和按键">
+     <div class="tl-row"><div><small>永兴一中 · 自由训练</small><h2>控球练习</h2></div><button id="continuePitch">继续训练</button></div>
+     <div class="tl-selectors"><label>训练位置<select id="startAt"><option value="penalty">门前 13 米</option><option value="close">门前 8 米</option><option value="mid">中场</option></select></label><label>选择角色 · 29 人<select id="wear"></select></label></div>
+     <p>按 W 自动带球，R 重新摆球。画面球速和跑速按现实秒显示，原速为模拟世界中的球速。</p>
+     <div class="tl-keys">
+       <span>1–7</span><div>随时切换七位同学，按 V 看人物全身</div>
+       <span>W A S D</span><div>给身体移动意图，轻点 A 或 D 虚晃</div>
+       <span>Shift / 空格</span><div>按住加速 / 跳跃</div>
+       <span>鼠标移动</span><div>看向四周。按 Q、E 转向</div>
+       <span>左键 / 右键</span><div>按住接管左脚 / 右脚，松开恢复自动</div>
+       <span>控脚时移动鼠标</span><div>横移、前伸、后收。脚的高度由滚轮控制</div>
+       <span>滚轮 / X、Z</span><div>控脚时上抬或放低，停下保持。膝盖随脚的位置弯曲</div>
+       <span>按住 J</span><div>把脚伸向落点圈，松开 J 落球。迎球抬脚，落地清零</div>
+       <span>Ctrl + 移动鼠标</span><div>控脚时改变脚尖左右朝向和俯仰</div>
+       <span>按住 F</span><div>控脚时绷紧脚踝，快速挥脚发力</div>
+       <span>侧键 / C</span><div>按住低头看球。未控脚时可用滚轮调整俯角</div>
+       <span>R / V / T</span><div>重新摆球 / 切换视角 / 更改时间倍率</div>
+       <span>P 或 H</span><div>暂停或查看按键，Esc 释放鼠标</div>
+     </div>
+     <p>试射时按住 C 和右键，向左微移鼠标把脚对准球，按住 F 快速往前推。按住另一侧鼠标键可以换脚。</p>
+     <div class="tl-row"><button id="freshStart">复原体力和计数</button><button id="pausePhoto">七人合影</button><button id="toSchool">返回双校园</button></div>
+    </div>
+  </section>
+</div>
+
+<script>

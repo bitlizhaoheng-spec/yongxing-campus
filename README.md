@@ -13,3 +13,43 @@
 | ![校服人物](preview/friends.png) | ![教学楼内景](preview/classroom.png) |
 
 建筑尺度和二层教室位置按照片估计。项目包含姓名和历史照片，仅在授权团队中使用。请勿公开发布原始版本。
+
+## 一起开发
+
+从 [main 分支](https://github.com/bitlizhaoheng-spec/yongxing-campus/tree/main) 克隆项目。只想体验或在 Blender 里查看模型时，直接下载页首对应的 ZIP 即可。当前版本支持多人协作开发，游戏在本机单人运行。
+
+安装 Python 3.11 后在项目根目录运行以下命令。打包只用 Python 标准库。
+
+    python build.py
+
+双击 dist/index.html 试玩。每次改完代码或贴图，重新运行上面的命令并刷新浏览器。请将改动保存在源文件里，重新打包会覆盖 dist 中的生成文件。
+
+| 想改的内容 | 从这里开始 |
+| --- | --- |
+| 老一中、树德、操场和校门 | [src/campus](src/campus) |
+| 教室、外廊和楼梯 | [src/interior](src/interior) |
+| 同学、球员和路人 | [src/actors](src/actors) |
+| 足球、控球与训练 | [src/football](src/football) |
+| 碰撞、路径和相机 | [src/navigation](src/navigation) |
+| 渲染、贴图与界面 | [src/render](src/render) 和 [src/ui](src/ui) |
+| 实景对照和静态展览 | [src/exhibit](src/exhibit) 和 [assets](assets) |
+
+[拼接清单](src/order.txt) 决定源码片段的顺序。部分片段共享变量和函数作用域，打包时原样相连。新增文件后记得在清单中写入相对 src 的路径。用 @@asset:文件名.jpg@@ 引用 assets 中的资源，文件名使用英文字母、数字、点、短横线或下划线，支持 jpg 和 png。
+
+### 分工示例
+
+1. 开工前在 Issues 里认领一个区域，写清负责的楼或功能。每个人从最新 main 建自己的分支，例如 model/gate 和 gameplay/ball。
+2. 在各自分支修改小范围源文件并重新打包。Blender 中的整校 GLB 用作比例和位置参照。单独编辑的物件请记录尺寸、坐标和朝向，当前网页不会自动读取另存的 GLB。
+3. 推送分支并发起 Pull Request，附上前后截图和复现视角，邀请队友检查后合并。请勿提交整个导出包、个人配置或未经许可的照片。
+
+### 可选的回归测试和模型导出
+
+在已安装 Chrome 的电脑上，先完成打包，再运行下列命令。推荐在 Python 3.11 虚拟环境内安装测试依赖。
+
+    python -m pip install -r requirements-dev.txt
+    python tools/verify_all.py probe
+    python tools/world_export.py
+
+第一项检查会逐个测试 29 名角色进出教学楼，并记录路人移动情况。第二项把当前场景导出为 dist/校园与人物_同一世界.glb，检查报告保存在 dist/qa 下。
+
+Three.js 的许可见 [THREE-LICENSE.txt](THREE-LICENSE.txt)。

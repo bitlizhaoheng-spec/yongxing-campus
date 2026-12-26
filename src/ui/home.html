@@ -1,0 +1,102 @@
+</script>
+<style>
+/* Unified entry to the original campus tools and linked interior. */
+body:not(.playing,.inPractice,.inside,.gallery,.fp,.split,.coActive,.legacy) > :is(header,#note,#menu,#daylight,#tex,#compare,#walk,#coOpen,#pupilEnter,#dOpen){display:none!important}
+body:is(.playing,.inPractice,.inside,.gallery,.fp,.split,.coActive,.legacy) #campusGuide,body:not(.legacy) #miniHome,body:is(.playing,.inPractice,.inside,.gallery,.fp,.split,.coActive) #miniHome{display:none!important}
+body.inside > :not(#view,#indoors){display:none!important}
+body:not(.inside) #indoors,#campusGuide [hidden],#indoors [hidden],#pupilHud #entryDoor[hidden]{display:none!important}
+:is(#campusGuide,#indoors){position:fixed;inset:0;pointer-events:none;z-index:27;user-select:none;--ink:#163f36;--shade:0 4px 24px #0b281e1a;color:var(--ink);font:14px/1.45 "Microsoft YaHei UI",system-ui,sans-serif}
+:is(#campusGuide,#indoors) button,#miniHome{display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:auto;font:600 14px/1.4 "Microsoft YaHei UI",sans-serif;background:transparent;color:inherit;border:0;border-radius:9px;white-space:nowrap;padding:10px 16px;cursor:pointer;transition:background-color .16s}
+:is(#campusGuide,#indoors) button:hover{background:#e3ecdf}
+:is(#campusGuide,#indoors) button:focus-visible{outline:3px solid #f3b650}
+:is(#campusGuide,#indoors) button[aria-pressed=true],#indoors #leaveRoom,#miniHome{background:#164c41;color:white}
+:is(#campusGuide,#indoors) .floater{display:flex;align-items:center;gap:3px;border-radius:14px;background:#fffef8f2;box-shadow:var(--shade);padding:5px;border:1px solid #ffffff99;pointer-events:auto;backdrop-filter:blur(12px)}
+#campusGuide .brand,#indoors .brand{position:absolute;top:22px;left:26px;padding:0 0 0 14px;border-left:4px solid currentColor}
+#campusGuide .brand b{display:block;font-size:24px;letter-spacing:.06em;line-height:1.35;font-weight:750}
+#campusGuide .brand span,#indoors .brand span{display:block;margin-top:4px;letter-spacing:.105em;font-size:12px}
+#campusGuide .up,#indoors .up{position:absolute;right:22px;top:20px}
+#campusGuide .up button{font-size:13px;padding:9px 13px}
+#campusGuide #tools{color:#fff;background:#194d43}
+#campusGuide #tools:hover,#indoors #leaveRoom:hover{background:#286557}
+#campusGuide .lower,#indoors .lower{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:97vw}
+#campusGuide .rail,#indoors .rail{justify-content:center}
+#campusGuide .rail i{height:20px;width:1px;background:#d4dcd3;margin:0 6px}
+#campusGuide #walkInside{background:#e0eee0}
+#campusGuide #walkPeople,#indoors #autotour{background:#def57b;color:#163f36}
+#campusGuide #walkPeople:hover,#indoors #autotour:hover{background:#cdea4d}
+#campusGuide #walkInside:hover{background:#c6dfcd}
+#campusGuide .hint,#indoors .hint{font-size:12px;text-align:center;letter-spacing:.07em;padding:9px 5px 0;line-height:1.5}
+#campusGuide.nearview .hint,#indoors .hint{margin:8px auto 0;padding:5px 12px;background:#142d2add;color:#fffef6;width:fit-content;border-radius:20px}
+#campusGuide.nearview .brand,#indoors .brand{border:0;left:20px;top:20px;padding:10px 16px;background:#fffef8ef;border-radius:12px;box-shadow:var(--shade)}
+#campusGuide.nearview .brand b,#indoors .brand b{font-size:17px}
+#campusGuide #pinLayer{position:absolute;inset:0}
+#campusGuide .pin{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%)}
+#campusGuide .pin button{padding:6px 12px;font-size:13px;background:#153e36eb;color:#fffdfa;box-shadow:0 3px 12px #0a191733;border:1px solid #ffffff70;border-radius:20px;gap:9px}
+#campusGuide .pin button:hover{background:#2e6959}
+#campusGuide .pin button:after{content:'›';font:20px/13px Arial;color:#def57b}
+#campusGuide .pin i{width:1.5px;height:23px;background:#1f5245;box-shadow:0 0 3px #fff}
+#campusGuide .pin i:after{content:'';position:absolute;bottom:-4px;left:50%;height:7px;width:7px;transform:translateX(-50%);background:#174e42;border:2px solid #fffef0;border-radius:50%}
+#miniHome{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:27;font-size:13px}
+#indoors{pointer-events:auto;touch-action:none;cursor:grab;z-index:100}
+#indoors:active{cursor:grabbing}
+#indoors #stepsNav{margin:0 4px}
+#indoors #joy{display:none;position:absolute;bottom:125px;left:23px;border:1px solid #fff9;border-radius:99px;width:91px;height:91px;background:#11312c65;align-items:center;justify-content:center;pointer-events:auto;touch-action:none}
+#indoors #joy span{display:block;width:38px;height:38px;background:#faffebda;border-radius:50%}
+#indoors .hint{max-width:96vw}
+#pupilHud #entryDoor{pointer-events:auto;position:absolute;top:calc(var(--top) + 112px);left:50%;transform:translateX(-50%);padding:10px 17px;background:#def57b;color:#164638;border-radius:12px;box-shadow:0 3px 18px #0003}
+@media(pointer:coarse){#indoors #joy{display:flex}}
+@media(max-width:930px){
+ #campusGuide .brand b{font-size:20px}
+ :is(#campusGuide,#indoors) button{padding:10px 11px;font-size:13px}
+ #campusGuide .up button{padding:8px 9px}
+ #campusGuide .brand,#indoors .brand{top:15px;left:14px}
+ #campusGuide .up,#indoors .up{top:15px;right:14px}
+ #campusGuide .lower,#indoors .lower{bottom:14px}
+}
+@media(max-width:730px){
+ #campusGuide .brand,#campusGuide.nearview .brand,#indoors .brand{left:12px;top:12px;padding:6px 8px}
+ #campusGuide .brand b,#campusGuide.nearview .brand b,#indoors .brand b{font-size:15px}
+ #campusGuide .brand span,#indoors .brand span{font-size:10px;letter-spacing:0}
+ #campusGuide .up,#indoors .up{top:12px;right:10px}
+ #campusGuide .up button,#indoors .up button{padding:7px;font-size:12px}
+ #campusGuide .rail{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ #campusGuide .rail i{display:none}
+ #campusGuide .rail #walkInside,#campusGuide .rail #walkPeople{grid-column:span 2}
+ #campusGuide .rail button,#indoors .rail button{font-size:12px;padding:8px 10px}
+ #campusGuide .pin button{font-size:11px;padding:5px 9px;gap:4px}
+ #campusGuide .hint,#indoors .hint{font-size:10px;letter-spacing:0}
+ #miniHome{top:69px;left:12px;transform:none;padding:6px 8px}
+ #pupilHud #entryDoor{top:calc(var(--top) + 174px)}
+}
+@media(max-width:580px){#campusGuide .up{top:78px;left:12px;right:auto}#campusGuide #pinLayer .pin:last-child{display:none}#campusGuide .rail button,#indoors .rail button{padding:8px}}
+@media(max-height:490px){#campusGuide .rail{display:flex}#campusGuide .hint,#indoors .hint{display:none}#indoors #joy{bottom:65px}#pupilHud #entryDoor{top:calc(var(--top) + 86px)}}
+</style>
+<section id="campusGuide" aria-label="校园总览">
+ <div class="brand"><b>永兴一中老本部 · 树德中学</b><span>湖南永兴　/　2018 年校园复原　·　尺寸估算</span></div>
+ <div class="up floater">
+ <button id="crowdSwitch">路人 · 开</button><button id="skyToggle">午后</button><button id="photos">实景对照</button><button id="tools">全部地点与工具</button>
+ </div>
+ <div id="pinLayer"></div>
+ <div class="lower">
+ <div class="rail floater">
+ <button data-map="all">两校全景</button><button data-map="left">一中本部</button><button data-map="right">树德中学</button><button data-map="topv">俯视图</button><i></i>
+ <button id="walkInside">走去教室</button><button id="walkPeople">人物漫游 ↗</button>
+ </div>
+ <div class="hint">拖动旋转　·　滚轮缩放　·　右键平移　·　点击地标查看近景</div>
+ </div>
+</section>
+<button id="miniHome">← 回到总览</button>
+<style>
+body.inSchool #ballLaunch,body.inSchool #pupilPhoto,body.inSchool #pupilHelp,body.inSchool #practiceHere,body.inSchool #toPitchExhibit{display:none!important}
+body.inSchool #pupilDock{bottom:9px}
+body.inSchool #pupilRoster button{min-height:38px;flex-direction:row;gap:3px}
+body.inSchool #pupilRoster .num{display:none}
+body.inSchool #pupilTop>:not(#pupilExit):not(#pupilTitle){display:none!important}
+body.inSchool #walkingBar{top:var(--top)}
+body.inSchool #pupilHud #entryDoor{top:calc(var(--top) + 49px)!important}
+@media(max-width:670px){body.inSchool #pupilTitle,body.inSchool #whereInSchool{display:none!important}body.inSchool #pupilTop{justify-content:flex-end}body.inSchool #walkingBar{left:9px;transform:none}body.inSchool #pupilHud #entryDoor{left:75%}#campusGuide .up button{padding:7px 6px;font-size:12px}}
+#pupilHud #whereInSchool{position:absolute;left:var(--right);top:calc(var(--top) + 66px);padding:9px 13px;border-radius:13px;background:#163e34e8;color:#fff;font-size:13px}
+body.inSchool #pupilMission,body.inSchool #pFollow,body.inSchool #whereInSchool[hidden],body.inSchool #pupilToast,#pupilHud:not(.here) #whereInSchool[hidden],#pupilHud:has(#entryDoor:not([hidden])) #pupilToast{display:none!important}
+@media(max-width:800px){#pupilHud #whereInSchool{top:calc(var(--top) + 139px);font-size:11px}body.inSchool #pupilHud #entryDoor{top:calc(var(--top) + 135px);left:25%;font-size:12px}}
+</style>
+<script>
