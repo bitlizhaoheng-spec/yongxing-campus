@@ -1,8 +1,12 @@
 # 永兴校园 · 同一世界
 
-## 主席台广播站
+永兴一中老本部、树德中学和一间可进出的教室。7 位同学、两队 22 名原创球员和 12 名校园路人共用一个场景。
 
-本分支可用 Python 3.11 运行 `python build.py`，然后用 Chrome 或 Edge 打开 `dist/index.html`。页下方的旧版下载包不含广播站。
+**[下载广播站试玩包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.2.0/yongxing-play.zip)**　·　[下载含广播站的三维模型](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.2.0/yongxing-model.zip)　·　[操作说明](PLAY.txt)　·　[版本记录](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases)
+
+解压试玩包，用电脑上的 Chrome 或 Edge 打开「永兴校园_同一世界.html」即可离线游玩。建模时可将模型包中的静态 GLB 导入 Blender。行走、寻路和播放功能在网页里运行。
+
+## 主席台广播站
 
 1. 在校园总览点「去广播站」。漫游时也可从目的地选择「校园广播站」，点「跑过去」。角色会从一中西看台的侧梯走上体艺馆前的主席台。调试时可在网页地址末尾加 `#radio` 直接到台前。
 2. 靠近混音台，按 **B** 或点「操作广播台」。点「试铃」检查音箱，或用「本地选歌」多选音频，再按播放。支持暂停、拖动进度、上一首、下一首、列表循环与调音量。格式由浏览器决定，建议用 MP3 或 WAV。
@@ -12,11 +16,9 @@
 
 ![体艺馆主席台与本地播放器](preview/radio.png)
 
-永兴一中老本部、树德中学和一间可进出的教室。7 位同学、两队 22 名原创球员和 12 名校园路人共用一个场景。
+## 双校园漫游
 
-**[下载离线试玩包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.1.0/yongxing-play.zip)**　·　[下载合并模型](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.1.0/yongxing-model.zip)　·　[操作说明](PLAY.txt)
-
-下载试玩包后解压，用电脑上的 Chrome 或 Edge 打开 HTML。点「走去教室」观看完整路线，或点「人物漫游」自己走。模型包解压后可将 GLB 导入 Blender，静态姿势不带网页运行逻辑。
+点「走去教室」观看从操场到教室的完整路线，或点「人物漫游」自己走。
 
 ![双校园全景](preview/campus.png)
 
