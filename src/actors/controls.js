@@ -209,6 +209,9 @@ const st=document.createElement('style');st.textContent=[
 ].join('');document.head.appendChild(st);
 const places=areas.map((v,i)=>[...v.start.slice(0,2),v.name]);
 places.push([311,333,'足球场中场'],[344,235,'校训石壁'],[375,571.86,'藤架花廊'],[322,513,'树池旁'],[424.71,318.53,'教学楼入口'],[424.71,318.53,'二层教室'],[424.71,318.53,'二层外廊'],[424.71,318.53,'留言楼梯']);
+// 现有教学楼入口与楼内站点保留 8–11 的编号，新增室外地点不进入楼梯寻路。
+const schoolStop=id=>id>=8&&id<=11;
+places.push([...move(445,588,39,-8,13),'南园假山'],[...move(296,336,-86.45,26,14),'西看台下']);
 walkButtons.innerHTML='<select id="pPlace" aria-label="步行目的地"></select><button id="pRoute">跑过去</button><button id="pFollow">结伴走</button>';
 places.forEach(([x,z,n],i)=>el('pPlace').add(new Option(n,String(i))));
 el('pPlace').value='9';

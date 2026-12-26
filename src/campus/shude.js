@@ -165,7 +165,7 @@ function openGateOval(u,v,y,w,d,h,col){
    }
    for(const s of [-1,1]){
     function pt(x,t,dy=0){
-     const tip=Math.pow(Math.abs(x),10);
+     const tip=cx*x<0?0:Math.pow(Math.abs(x),10);
      return [cx+x*half*(.875+.125*t),base+rise*(1-t)**1.52+tip*(.32+1.08*t*t)+dy,s*run*t]
     }
     for(let j=0;j<9;j++){
@@ -184,6 +184,7 @@ function openGateOval(u,v,y,w,d,h,col){
       }
      }
      for(let a of [-1,1]){
+      if(cx*a<0)continue;
       let x=a*.966, y=a;
       face(pt(x,t,.49),pt(y,t,.49),pt(y,b,.49),pt(x,b,.49),'#467266',a*s>0);
       face(pt(y,t,-.32),pt(y,b,-.32),pt(y,b,.49),pt(y,t,.49),jade,a*s>0);
@@ -197,6 +198,7 @@ function openGateOval(u,v,y,w,d,h,col){
    gate(cx,0,half*1.77,.66,.73,jade,base+rise-.17);
    gate(cx,0,half*1.79,.74,.13,'#52766b',base+rise+.38);
    for(let a of [-1,1]){
+    if(cx*a<0)continue;
     for(let i=0;i<5;i++)oval(cx+a*half*(.855+i*.009),0,base+rise+.46+i*.2,.4-i*.04,.39-i*.035,.32,jade);
     for(let s of [-1,1]){
      gate(cx,s*(run-.38),half*1.84,.42,.43,stone,base-.62);
@@ -220,11 +222,12 @@ function openGateOval(u,v,y,w,d,h,col){
   gate(s*20,0,16.4,6.2,1.7,stone,14.83);
   gate(s*20,0,16.9,7.3,.39,shade,16.46);
   for(let k=0;k<3;k++)for(let a of [-1,1])gate(s*19.55+a*(5.34-k*.39),0,2.46+.73*k,5.7,.43,stone,13.62+.43*k);
-  tileRoof(s*22.4,14.45,6.35,17.08,6.04,29);
+  tileRoof(s*25.06,11.79,6.35,17.08,5.02,25);
  }
  gate(13,2.27,1.93,.3,10.9,'#252b28',1.5);
  gate(0,0,24,4.36,1,'#312e30',16.25);
  gate(0,0,28,6.35,5.33,stone,17.2);
+ gate(0,0,27.86,5.4,2.21,stone,22.56);
  gate(0,0,30.1,7.41,.67,shade,22.51);
  for(let a of [-1,1]){
   for(let j=0;j<3;j++)gate(a*(12.38-.51*j),0,3.4+1.02*j,5.04,.53,stone,15.75+.53*j);
@@ -235,7 +238,7 @@ function openGateOval(u,v,y,w,d,h,col){
    gate(x,a*3.3,2,.1,.069,'#58625e',19.92);
   }
  }
- tileRoof(0,21.22,8.32,23.63,6.92,47);
+ tileRoof(0,21.22,8.32,23.63,5.12,47);
  layer('一中 · 灯笼、铁艺与门前石狮');
  for(let s of [-1,1]){
   for(let i of [4.42,19.74]){

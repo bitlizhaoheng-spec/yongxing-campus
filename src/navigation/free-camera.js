@@ -11,9 +11,15 @@ function leaveWalk(){
 }
 function startWalk(){
  const id=document.querySelector('#menu button.on').id;
- const coords={laneway:[338.19,473.8,-.426,.137],boards:[303,483,-1.82,.148],quad:[427,335,-1.798,.09],stone:[293,562,-.925,.05],garden:[422,556,-2.92,.07],dome:[605,605,-.2,.16],gate1:[236.26588,614.98806,-.925,.21],archway:[344,317,-1.798,.19],library:[378,275,-.99,.2],oldcourt:[360,497,-1.81,.12],west:[312,340,1.326,.07],cliff:[341,244,-.60,.11],gate2:[834,662,1.344,.14],aerial:[570,618,-1.8,.07],southwing:[638,620,2.915,.15],northwing:[650,646,-.38,.16],right:[584,622,-1.82,.09]};
+ const coords={
+    classFront:[...window.floorLink.world(0,-3.49),1.3439,-.055],
+    dorm:[...move(459,646,-49,-22,14),-2.144,.177],
+    dormRear:[...move(459,646,10,43,14),.043,.22],
+    trackDay:[...move(296,336,73.7,-53,14),-3.386,-.02],
+    basketDay:[...move(399,507,9,-1,14),.216,.035],
+    laneway:[338.19,473.8,-.426,.137],boards:[303,483,-1.82,.148],courtWalk:[416.75,333.94,-1.647,.162],quad:[427,335,-1.798,.09],stone:[293,562,-.925,.05],garden:[487,579,-3.369,-.075],arbor:[385.1,574.2,-1.79769,0],underWest:[202.77,337.078,-1.98214,.116],dome:[605,605,-.2,.16],gate1:[236.26588,614.98806,-.925,.21],archway:[344,317,-1.798,.19],library:[378,275,-.99,.2],oldcourt:[360,497,-1.81,.12],west:[312,340,1.326,.07],cliff:[341,244,-.60,.11],gate2:[834,662,1.344,.14],aerial:[570,618,-1.8,.07],southwing:[638,620,2.915,.15],northwing:[650,646,-.38,.16],right:[584,622,-1.82,.09]};
  const [x,z,a,b]=coords[id]||coords.archway;
- walkPose={x,z,a,b,y:3.95};window.roaming=true;document.body.classList.add('fp');el('walk').textContent='退出漫游';el('walk').classList.add('on');canvas.tabIndex=0;canvas.focus({preventScroll:true});draw()
+ walkPose={x,z,a,b,y:id==="classFront"?9.59:id==="underWest"?3.3:3.95};window.roaming=true;document.body.classList.add('fp');el('walk').textContent='退出漫游';el('walk').classList.add('on');canvas.tabIndex=0;canvas.focus({preventScroll:true});draw()
 }
 function walkAdvance(yaw,amount){
  let p=walkPose;p.x=Math.max(40,Math.min(869,p.x-S(yaw)*amount));p.z=Math.max(80,Math.min(869,p.z-C(yaw)*amount));

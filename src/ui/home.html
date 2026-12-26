@@ -19,6 +19,26 @@ body:not(.inside) #indoors,#campusGuide [hidden],#indoors [hidden],#pupilHud #en
 #campusGuide #tools{color:#fff;background:#194d43}
 #campusGuide #tools:hover,#indoors #leaveRoom:hover{background:#286557}
 #campusGuide .lower,#indoors .lower{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:97vw}
+#campusGuide [data-map]{transition:none}
+@media(min-width:931px){#campusGuide .lower .rail{width:fit-content;margin:auto}}
+#campusGuide .scenic{margin:0 auto 7px;width:fit-content}
+#campusGuide .scenic button{padding:6px 12px;font-size:13px}
+#campusGuide #walkScenic{background:#e0eee0}
+#campusGuide #rearScenic{background:#e0eee0}
+@media(max-width:930px){
+ #campusGuide .scenic{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+ #campusGuide #walkScenic,#campusGuide #rearScenic{grid-column:1/-1}
+ #campusGuide .scenic button{padding:5px 4px}
+ #campusGuide .scenic:has(#walkScenic:not([hidden]))~.hint{display:none}
+}
+@media(max-height:520px){
+ #campusGuide .scenic{display:flex;width:fit-content;max-width:96vw;overflow-x:auto}
+ #campusGuide .scenic button{font-size:11px;padding:4px}
+}
+@media(max-width:580px){
+ #campusGuide .scenic{gap:0;padding:3px;max-width:96vw;box-sizing:border-box}
+ #campusGuide .scenic button{padding:7px 1.05vw;font-size:min(3.05vw,12px)}
+}
 #campusGuide .rail,#indoors .rail{justify-content:center}
 #campusGuide .rail i{height:20px;width:1px;background:#d4dcd3;margin:0 6px}
 #campusGuide #walkInside{background:#e0eee0}
@@ -78,6 +98,11 @@ body:not(.inside) #indoors,#campusGuide [hidden],#indoors [hidden],#pupilHud #en
  </div>
  <div id="pinLayer"></div>
  <div class="lower">
+ <div class="scenic floater" role="group" aria-label="一中老校区近景">
+ <button data-map="archway">教学楼</button><button data-map="courtWalk">内院</button><button data-map="laneway">操场校道</button><button data-map="classFront">教室</button><button data-map="dorm">宿舍楼</button><button data-map="trackDay">跑操</button><button data-map="basketDay">篮球场</button><button data-map="gate1">老校门</button><button data-map="arbor">藤廊</button><button data-map="garden">南园假山</button><button data-map="west">体艺馆</button><button data-map="underWest">看台下</button>
+ <button id="rearScenic" hidden>看晾晒廊</button>
+ <button id="walkScenic" hidden>走到这里</button>
+ </div>
  <div class="rail floater">
  <button data-map="all">两校全景</button><button data-map="left">一中本部</button><button data-map="right">树德中学</button><button data-map="topv">俯视图</button><i></i>
  <button id="walkInside">走去教室</button><button id="walkPeople">人物漫游 ↗</button>

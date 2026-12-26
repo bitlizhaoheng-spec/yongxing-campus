@@ -4,21 +4,24 @@ function plan(x,z,id=-1){
  if(id<0&&inRoom)return;
  if(x<44||x>872||z<85||z>865)return;
  let lead=[],tail=[],a=p.x,b=p.z;
- if(inRoom&&id>=8){
+ if(inRoom&&schoolStop(id)){
   route=f.route(a,b,id);
  }else{
   if(inRoom){
    lead=f.route(a,b,8);[a,b]=f.exit;
   }
-  if(id>=9){
+  if(schoolStop(id)&&id!==8){
    [x,z]=f.exit;tail=f.route(x,z,id);
   }
-  if(id>=8&&hypot(a-x,b-z)>18){
-    let q=pathing.find(a,b,412,329);
-    if(!q.length)q=pathing.find(a,b,412,329,2.35);
+  if(schoolStop(id)&&hypot(a-x,b-z)>18){
+    let q=[];
+    for(const step of [2.05,2.35,2.75]){
+      q=pathing.find(a,b,412,329,step);
+      if(q.length)break;
+    }
     const last=q.length?pathing.find(...q.at(-1),x,z,.62):[];
     route=last.length?q.concat(last):pathing.find(a,b,x,z);
-  }else route=pathing.find(a,b,x,z,id>=8?.62:2.05);
+  }else route=pathing.find(a,b,x,z,schoolStop(id)?.62:2.05);
   if(route.length)route=lead.concat(route,tail);
  }
  walkingTo=id;stuck=0;
@@ -37,7 +40,8 @@ function visit(id,quick=false){
    p.vy=p.air=p.speed=0;p.h=yaw=pi*167/180;tilt=.17;pose(p);
  }
  el('pPlace').value=String(id);
- plan(...f.dest(id),id);
+ const [x,z]=schoolStop(id)?f.dest(id):places[id];
+ plan(x,z,id);
  paint();wake();
 }
 

@@ -20,18 +20,9 @@ function patch(name,id,center,y,a,w,h,quad){
  }
  let m=new T.Mesh(g,picture(id));m.name=name;m.userData.src=id;m.position.set(center[0],y,center[1]);m.rotation.y=-a*rad;patchGroup.add(m)
 }
-patch('一中 · 老校门右侧校名牌','gate',move(271.26588,588.98806,13,2.59,53),7.32,53,1.83,10.76,[[310,231],[425,234],[432,980],[336,980]]);
+patch('一中 · 老校门右侧校名牌','gate',move(271.26588,588.98806,13,2.72,53),7.32,53,1.83,10.76,[[310,231],[425,234],[432,980],[336,980]]);
 Object.assign(sources,{"v7": {"w": 1280, "h": 720, "url": "@@asset:textures-026.jpg@@"}, "v11": {"w": 1280, "h": 720, "url": "@@asset:textures-027.jpg@@"}, "v19": {"w": 1280, "h": 720, "url": "@@asset:textures-028.jpg@@"}, "v24": {"w": 1280, "h": 720, "url": "@@asset:textures-029.jpg@@"}, "v26": {"w": 1280, "h": 720, "url": "@@asset:textures-030.jpg@@"}, "v28": {"w": 1280, "h": 720, "url": "@@asset:textures-031.jpg@@"}, "v32": {"w": 1280, "h": 720, "url": "@@asset:textures-032.jpg@@"}, "v50": {"w": 1280, "h": 720, "url": "@@asset:textures-033.jpg@@"}, "v64": {"w": 1280, "h": 720, "url": "@@asset:textures-034.jpg@@"}, "v76": {"w": 1280, "h": 720, "url": "@@asset:textures-035.jpg@@"}});
 {
- const s1=(name,src,xyz,y,w,h,q,angle=103)=>patch('一中 · '+name,'v'+src,xyz,y,angle,w,h,q);
- s1('勤学楼',24,move(467,309,-64.51,0,13),18.87,27.87,36.15,[[225,39],[473,29],[477,471],[227,470]]);
- s1('勤思楼',24,move(441,377,-50.95,0,13),15.96,22.92,30,[[969,179],[1164,175],[1163,433],[969,434]]);
- const at=(u,v=5.38)=>move(399,330,u,v,103);
- s1('拱廊窗带',26,at(0),11.20,45.86,6.48,[[330,367],[1187,365],[1187,521],[330,522]]);
- s1('拱廊北侧',26,at(-17.94),4.27,9.94,7.19,[[329,521],[508,521],[508,691],[329,691]]);
- s1('拱廊南侧',24,at(17.94),4.27,9.94,7.19,[[830,381],[907,381],[907,459],[830,459]]);
- s1('拱门铁闸 · 北',24,at(-9.24),4.27,7.48,7.19,[[591,410],[652.08,410],[652.08,478],[591,478]]);
- s1('拱门铁闸 · 南',24,at(9.24),4.27,7.48,7.19,[[741.92,410],[803,410],[803,478],[741.92,478]]);
  const corner=move(430,240,-35/2+32*.355/2,32/2-32*.355/2,13);
  patch('2018 · 图书馆玻璃幕墙','wx1808',move(...corner,2.05,.465,58),15.59,58,10.88,17.34,[[106,43],[176,27],[177,158],[102,164]]);patch('2018 · 图书馆铁门','wx1808',move(...corner,2.05,-.217,58),3.08,58,10.15,4.53,[[110,193],[174,191],[173,234],[109,235]]);
 }
@@ -223,7 +214,7 @@ for(let j=-22;j<=22;j++){
  function gatePhotoSlope(cx,half,run,base,rise,N,label){
    const pos=[],tex=[];
    function point(x,t,dy){
-     const tip=Math.pow(Math.abs(x),10);
+     const tip=cx*x<0?0:Math.pow(Math.abs(x),10);
      return [cx+x*half*(.875+.125*t),base+rise*(1-t)**1.52+tip*(.32+1.08*t*t)+dy+.032,run*t];
    }
    function sample(x,t,i){
@@ -266,9 +257,9 @@ for(let j=-22;j<=22;j++){
    mesh.userData.src='v11';
    patchGroup.add(mesh);
  }
- gatePhotoSlope(0,21.22,8.32,23.63,6.92,47,'正楼');
- gatePhotoSlope(-22.4,14.45,6.35,17.08,6.04,29,'左翼');
- gatePhotoSlope(22.4,14.45,6.35,17.08,6.04,29,'右翼');
+ gatePhotoSlope(0,21.22,8.32,23.63,5.12,47,'正楼');
+ gatePhotoSlope(-25.06,11.79,6.35,17.08,5.02,25,'左翼');
+ gatePhotoSlope(25.06,11.79,6.35,17.08,5.02,25,'右翼');
 }
 
 Object.assign(sources,{"wx1801": {"w": 792, "h": 594, "url": "@@asset:textures-043.png@@"}, "wx1802": {"w": 792, "h": 594, "url": "@@asset:textures-044.png@@"}, "wx1803": {"w": 792, "h": 594, "url": "@@asset:textures-045.png@@"}, "wx1804": {"w": 792, "h": 594, "url": "@@asset:textures-046.png@@"}, "wx1805": {"w": 792, "h": 594, "url": "@@asset:textures-047.png@@"}, "wx2202": {"w": 792, "h": 594, "url": "@@asset:textures-048.png@@"}, "a54": {"w": 1280, "h": 720, "url": "@@asset:textures-049.jpg@@"}, "b8": {"w": 1280, "h": 720, "url": "@@asset:textures-050.jpg@@"}, "b3": {"w": 1280, "h": 720, "url": "@@asset:textures-051.jpg@@"}, "b93": {"w": 1280, "h": 720, "url": "@@asset:textures-052.jpg@@"}, "b64": {"w": 1280, "h": 720, "url": "@@asset:textures-053.jpg@@"}, "a3": {"w": 1280, "h": 720, "url": "@@asset:textures-054.jpg@@"}, "b13": {"w": 1280, "h": 720, "url": "@@asset:textures-055.jpg@@"}, "a37": {"w": 1280, "h": 720, "url": "@@asset:textures-056.jpg@@"}, "a34": {"w": 1280, "h": 720, "url": "@@asset:textures-057.jpg@@"}, "b81": {"w": 1280, "h": 720, "url": "@@asset:textures-058.jpg@@"}, "b22": {"w": 1280, "h": 720, "url": "@@asset:textures-059.jpg@@"}, "b31": {"w": 1280, "h": 720, "url": "@@asset:textures-060.jpg@@"}, "b84": {"w": 1280, "h": 720, "url": "@@asset:textures-061.jpg@@"}, "a50": {"w": 1280, "h": 720, "url": "@@asset:textures-062.jpg@@"}, "b88": {"w": 1280, "h": 720, "url": "@@asset:textures-063.jpg@@"}, "b98": {"w": 1280, "h": 720, "url": "@@asset:textures-064.jpg@@"}, "a55": {"w": 1280, "h": 720, "url": "@@asset:textures-065.jpg@@"}});
@@ -296,13 +287,12 @@ Object.assign(sources,{"wx1801": {"w": 792, "h": 594, "url": "@@asset:textures-0
    patchGroup.add(m);
  }
  // 顶部梁枋、八孔窗和正脊以下的檐口。使用正面细节帧，避开两边的角标。
- rect('花窗墙','b8',0,3.413,19.867,27.98,5.31,[[391,113],[887,108],[888,209],[391,211]]);
  rect('正梁','b13',0,3.08,16.495,23.05,1.655,[[286,543],[1017,549],[1017,612],[286,603]]);
  rect('梁上斗拱','b8',0,3.74,22.85,30.05,.657,[[394,91],[884,86],[884,105],[394,110]]);
  rect('正檐滴水','b13',0,8.188,23.218,38.98,.415,[[88,267],[1182,265],[1182,289],[88,286]]);
  for(const s of [-1,1]){
    const L=s<0, side=L?'左':'右';
-   rect(side+'翼檐下','b3',s*22.4,6.21,16.67,26.46,.414,L?[107,219,403,231]:[881,214,1190,228]);
+   rect(side+'翼檐下','b3',s*25.06,6.21,16.67,21.98,.414,L?[107,219,403,231]:[881,214,1190,228]);
    rect(side+'翼横枋','b8',s*20,3.151,15.68,16.35,1.68,L?[130,230,363,254]:[921,226,1180,254]);
    rect(side+'翼斗拱','b8',s*20,3.69,16.656,16.83,.383,L?[129,208,364,227]:[918,207,1181,223]);
    rect(side+'翼石柱','b8',26*s,2.156,7.751,2.658,12.013,[181,321,203,545]);
@@ -415,19 +405,6 @@ Object.assign(sources,{"wx1801": {"w": 792, "h": 594, "url": "@@asset:textures-0
     const plane=patchGroup.children[patchGroup.children.length-1];
     plane.material=plane.material.clone();plane.material.color.set(tint);
   }
-  // 朝向 -v，相机所见从左至右为 +u 到 -u；四组窗带和东端楼梯分开取样。
-  // 外窗框表面为 -11.04。贴片只外移 0.018，并在侧边保留粉色墙垛。
-  const bays=[
-    [36,'东翼楼梯窗',[[220,49],[267,53],[288,204],[243,193]]],
-    [18,'东侧第一窗间',[[274,49],[330,55],[349,212],[293,203]]],
-    [0,'东侧第二窗间',[[336,56],[395,62],[410,222],[352,213]]],
-    [-18,'西侧第二窗间',[[401,63],[463,69],[476,234],[416,223]]],
-    [-36,'西侧第一窗间',[[469,71],[536,77],[545,246],[482,235]]]
-  ];
-  for(const [u,tag,q] of bays)
-    face('粉墙楼'+tag,south(u,-11.058),24.59,194,16.54,35.39,q,0xe8e0db);
-  face('粉墙楼西端小拱窗',south(-47.21,-11.066),24.59,194,4.54,35.39,
-    [[541,78],[568,80],[576,250],[547,246]],0xe8e0db);
   // 五层楼北侧。去掉右下角被树挡住的部分，保留原模型的底层及雨棚。
   face('五层楼上部三层和楼梯间',low(0,-7.811),21.689,174,54.86,18.05,
     [[885,208],[1174,205],[1152,297],[877,300]],0xdce1dd);
@@ -472,7 +449,6 @@ Object.assign(sources,{"wx1801": {"w": 792, "h": 594, "url": "@@asset:textures-0
  g('左门蓝牌',-2.84,.623,6.285,4.69,2.036,[[419,529],[462,528],[462,553],[420,554]]);
  g('右门蓝牌',2.84,.623,6.285,4.69,2.036,[[470,529],[514,529],[514,553],[470,553]]);
  g('左柱竖牌',-12.93,2.497,8.11,1.34,9.51,[[319,455],[333,454],[328,527],[315,526]]);
- g('右柱竖牌',12.93,2.65,8.11,1.59,9.51,[[596,446],[613,445],[617,529],[601,528]]);
  g('校门值班提示',-9.49,7.75,3.27,3.9,4.16,[[292,572],[327,571],[319,627],[285,626]]);
  g('入校侧牌',-5.46,6.72,2.58,2.79,2.74,[[339,573],[361,573],[365,611],[339,611]]);
  g('门牌',29.85,5.58,5.86,1.94,1.34,[[807,507],[829,505],[832,519],[810,522]]);
@@ -488,7 +464,7 @@ Object.assign(sources,{"wx1801": {"w": 792, "h": 594, "url": "@@asset:textures-0
 }
 el('tex').onclick=()=>{patchGroup.visible=!patchGroup.visible;el('tex').textContent=patchGroup.visible?'实景贴图  ✓':'查看贴图';el('tex').classList.toggle('on',patchGroup.visible);draw()};
 const presetsSun=[
- ['午后',[-355,515,801],0xfff3e6,2.37,1.74,'#81b3d7','#f1ecd9'],
+ ['午后',[-682,609,521],0xffefd9,2.48,1.61,'#81b3d7','#f1ecd9'],
  ['清晨',[720,374,-230],0xffdcaa,3.5,1.56,'#99bad4','#fff1d7'],
  ['正午',[115,870,318],0xfff7ec,2.48,1.29,'#588fc0','#dfedf1'],
  ['阴天',[400,680,100],0xecf6ff,.35,2.65,'#aebdc8','#f1f3f3']
@@ -501,9 +477,12 @@ const sky=document.createElement('canvas');sky.width=640;sky.height=320;
 const skymap=new T.CanvasTexture(sky);skymap.colorSpace=T.SRGBColorSpace;
 const skyCtx=sky.getContext('2d');
 scene.fog=new T.FogExp2(0xd7dfdf,.00105);
-let sunIndex=0;
+const corridorLight=new T.Vector3();
+let sunIndex=0,refreshShade;
 function setLight(i){
  sunIndex=i;let [name,xyz,col,intensity,amb,c1,c2]=presetsSun[i];
+ const into=-.225*xyz[0]+.974*xyz[2];
+ corridorLight.set((-.974*xyz[0]-.225*xyz[2])/Math.max(1,into),xyz[1]/Math.max(1,into),Math.max(0,into/1000)*intensity*.37);
  hemi.intensity=amb;sun.intensity=intensity;sun.color.set(col);
  sun.position.copy(sun.target.position).add(new T.Vector3(...xyz));
  sun.shadow.camera.near=40;sun.shadow.camera.far=1900;sun.shadow.camera.updateProjectionMatrix();
@@ -533,6 +512,7 @@ skyCtx.putImageData(img,0,0);
 
 skymap.needsUpdate=true;
  el('daylight').textContent='☀  '+name+'  ›';el('daylight').setAttribute('aria-label','当前'+name+'，点击切换光照');
+ refreshShade?.();
  renderer.shadowMap.needsUpdate=true
 }
 
@@ -642,7 +622,7 @@ function actualRender(camera){
  renderer.render(scene,camera)
 }
 {
- const ratio=1.182;
+ const ratio=1.26;
  const stretch=o=>{o.scale.y*=ratio;o.position.y=.8+(o.position.y-.8)*ratio};
  for(let obj of scene.children){
   if(obj.isMesh&&/白石三开间门楼|灯笼、铁艺与门前石狮|门前校务栏、护栏与值班室|檐下斗拱及椽头|2018 校门值勤与公告栏/.test(obj.name))stretch(obj);
@@ -747,7 +727,10 @@ el('daylight').onclick=()=>{setLight((sunIndex+1)%4);draw()};
       vec2 coord=vec2(dot(sitePos,vec3(.72,.16,.51)),dot(sitePos,vec3(-.43,.88,.42)))*.78;
       vec2 tc=abs(fract(coord*.5)*2.-1.);
       vec3 g=texture2D(leafFrame,vec2((172.+tc.x*210.)/1280.,1.-(256.+tc.y*222.)/720.)).rgb;
-      diffuseColor.rgb*=clamp(.58+9.*g.g,.62,2.68);
+      vec2 uv2=abs(fract(vec2(sitePos.x-.31*sitePos.y,sitePos.z+.61*sitePos.y)*.73)*2.-1.);
+      vec3 g2=texture2D(leafFrame,vec2((172.+uv2.x*210.)/1280.,1.-(256.+uv2.y*222.)/720.)).rgb;
+      float tone=clamp(.79+2.6*g.g+2.7*g2.g,.68,1.45);
+      diffuseColor.rgb*=tone;
     }`);
    }
  }
@@ -813,10 +796,60 @@ setLight(0);
   grd.addColorStop(0,'#0000009e');grd.addColorStop(.28,'#00000040');grd.addColorStop(.6,'#00000020');grd.addColorStop(1,'#00000000');
   ctx.fillStyle=grd;ctx.fillRect(x-rad0,z-rad0,2*rad0,2*rad0)
  }
+ // 树荫随四档日照切换。局部阴影仅覆盖老一中，并与实时建筑阴影叠加。
+ const canopy=document.createElement('canvas');canopy.width=canopy.height=1024;
+ const shadeCtx=canopy.getContext('2d'),leafShade=new T.CanvasTexture(canopy);
+ leafShade.flipY=false;
+ refreshShade=()=>{
+   shadeCtx.setTransform(1,0,0,1,0,0);shadeCtx.fillStyle='white';shadeCtx.fillRect(0,0,1024,1024);
+   const [,light]=presetsSun[sunIndex],dx=-light[0]/light[1],dz=-light[2]/light[1];
+   const strength=[.29,.3,.33,.054][sunIndex];
+   shadeCtx.setTransform(1024/400,0,0,1024/400,-132*1024/400,-207*1024/400);
+   let seed=1721;const r=()=>((seed=seed*16807%2147483647)/2147483647);
+   for(const [x,z,R] of treeOrigins){
+     if(x<120||x>545||z<195||z>632)continue;
+     const h=4.4+R*1.04;
+     shadeCtx.fillStyle='rgba(0,0,0,'+strength+')';
+     for(let j=0;j<124;j++){
+       const t=6.283*r(),q=R*Math.sqrt(r()),y=h+(r()-.5)*R;
+       shadeCtx.beginPath();shadeCtx.ellipse(x+dx*y+q*C(t),z+dz*y+q*S(t),.21*R,.135*R,t,0,6.284);shadeCtx.fill();
+     }
+   }
+   leafShade.needsUpdate=true;
+ };
+ refreshShade();
  const mask=new T.CanvasTexture(mapEl);mask.flipY=false;
  const vertex='varying vec3 ap;varying vec3 an;\n';
- const head='uniform sampler2D groundAO;\n'+vertex+
+ const head='uniform sampler2D leafShade;uniform sampler2D groundAO;\n'+vertex+
  'float aHash(vec2 p){vec3 u=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));u+=dot(u,u.yzx+33.33);return fract((u.x+u.y)*u.z);}\n';
+ const porcelain=`
+ if(vertical>.8 && ap.y>1. && diffuseColor.r>.31 && abs(diffuseColor.r-diffuseColor.g)<.14){
+   vec2 cell=wall*vec2(5.1,2.02);
+   vec2 footprint=max(fwidth(cell),vec2(.001));
+   vec2 dist=abs(fract(cell+.5)-.5);
+   vec2 thickness=vec2(.03,.015);
+   vec2 grout=clamp((thickness+.5*footprint-dist)/footprint,vec2(0.),min(vec2(1.),2.*thickness/footprint));
+   grout*=1.-smoothstep(vec2(.24),vec2(.73),footprint);
+   float drip=sin(7.*wall.x+sin(2.4*wall.x))*.5+.5;
+   float weather=exp(-2.7*mod(1.85-wall.y,6.05));
+   diffuseColor.rgb*=1.-.55*max(grout.x,grout.y)-.12*weather*(.34+drip);
+   diffuseColor.rgb*=.973+.044*aHash(floor(cell));
+ }
+ if(vertical>.82 && ap.y>1. && diffuseColor.b>1.21*diffuseColor.r && diffuseColor.b>.046){
+   float pane=sin(wall.x*28.+sin(wall.x*3.))*.5+.5;
+   diffuseColor.rgb*=.85+.24*pane;
+   diffuseColor.rgb+=vec3(.026,.055,.076)*smoothstep(-.34,.22,normalize(cameraPosition-ap).y+.36);
+ }
+ `;
+ const groundShade=`
+ if(ap.y<1.72 && an.y>.61){
+   vec2 uv=(ap.xz-vec2(132.,207.))/400.;
+   vec2 d=min(uv,1.-uv);
+   float amount=smoothstep(.0,.032,min(d.x,d.y));
+   float sky=texture2D(leafShade,uv).r;
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.64,.72),amount*(1.-sky));
+ }
+ `;
  const surf=`
   float fadeAO=1.-smoothstep(1.2,9.,ap.y);
   float ao=texture2D(groundAO,ap.xz/1024.).r;
@@ -829,10 +862,12 @@ setLight(0);
   diffuseColor.rgb*=1.-.19*damp*vertical;
   if(vertical>.76 && ap.y>1.){
    if(diffuseColor.r>.36 && abs(diffuseColor.r-diffuseColor.g)<.19){
-    vec2 grid=wall*vec2(2.55,3.93);
+    #ifndef YX_PORCELAIN
+     vec2 grid=wall*vec2(2.55,3.93);
     vec2 dist=abs(fract(grid)-.5);float tile=smoothstep(.435,.5,max(dist.x,dist.y));
     float visible=1.-smoothstep(.19,.64,length(fwidth(grid)));
     diffuseColor.rgb*=(.934+.043*jitter)* (1.-visible*(.13*tile+.062*aHash(floor(grid))));
+     #endif
     diffuseColor.rgb*=.88+.12*smoothstep(0.,.56,mod(6.79-ap.y,6.05));
    }else if(diffuseColor.b>diffuseColor.r*1.2 && diffuseColor.g>diffuseColor.r*1.13 && diffuseColor.r<.25){
      vec3 viewDir=normalize(cameraPosition-ap);
@@ -844,6 +879,20 @@ setLight(0);
    }
   }
   if(ap.y<1.35 && an.y>.7){
+   // 老校区路面颗粒、补丁与弯道上沿行进方向的磨损。
+   vec2 d18=ap.xz-vec2(296.,336.);
+   vec2 uv18=vec2(dot(d18,vec2(-.241922,.970296)),dot(d18,vec2(-.970296,-.241922)));
+   float lane18=length(vec2(max(abs(uv18.x)-60.,0.),uv18.y));
+   if(lane18>67.5 && lane18<80.5 && ap.y<.57){
+     float wear=sin((lane18-67.52)*3.021)*.5+.5;
+     float patchy=sin(dot(ap.xz,vec2(.29,.16)))+cos(ap.x*.58+ap.z*.12);
+     diffuseColor.rgb*=.94+.079*patchy+.11*wear+.21*(aHash(floor(ap.xz*28.))-.5);
+   }
+   if(uv18.y< -83. && uv18.y> -92. && abs(uv18.x)<72. && ap.y<.72){
+     vec2 p=uv18+vec2(.16*sin(uv18.y*5.),.055*cos(uv18.x*5.));
+     float crack=abs(p.y+87.1+.61*sin(p.x*.73)+.16*sin(3.8*p.x));
+     diffuseColor.rgb*=.91+.1*aHash(floor(p*7.))-.4*(1.-smoothstep(.004,.064,crack))*smoothstep(.21,.7,cos(.19*p.x));
+   }
    float grad=aHash(floor(ap.xz*2.8));float fine=aHash(floor(ap.xz*19.));
    diffuseColor.rgb*=.94+.049*grad+.059*fine;
   }
@@ -851,12 +900,14 @@ setLight(0);
  for(const obj of scene.children){
   if(!obj.isMesh||!obj.material.vertexColors||obj.material.map)continue;
   const mat=obj.material,prior=mat.onBeforeCompile.bind(mat),key=mat.customProgramCacheKey();
-  mat.customProgramCacheKey=()=>'ao-18-v1-'+key;
+  const schoolWall=/一中 · (建筑 0[234]|勤学楼勤思楼|拱廊蓝窗|内院外廊|教学内院窗台|篮球场三层外廊|宿舍粉砖|宿舍背廊)/.test(obj.name);
+  const surface=(schoolWall?'#define YX_PORCELAIN\n':'')+surf+groundShade+(schoolWall?porcelain:'');
+  mat.customProgramCacheKey=()=>'ao-18-v2-'+schoolWall+'-'+key;
   mat.onBeforeCompile=(sh,r)=>{
     prior(sh,r);
-    sh.uniforms.groundAO={value:mask};
+    sh.uniforms.groundAO={value:mask};sh.uniforms.leafShade={value:leafShade};
     sh.vertexShader=vertex+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nap=position;an=normal;');
-    sh.fragmentShader=head+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+surf);
+    sh.fragmentShader=head+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+surface);
   };mat.needsUpdate=true;
  }
 }
@@ -866,13 +917,25 @@ var readySun=true;{
 sources.sdFront={url:'@@asset:textures-067.png@@'};
 sources.sdGate={url:'@@asset:textures-068.png@@'};
 const pick={laneway:['wx1804','wx1817','wx1815','wx1803'],boards:['wx1803','a37'],gate1:['wx1801','wx2201','wx2210','b3','b8','b13','a3','v11'],archway:['wx2202','v24','a54','v26'],oldcourt:['wx1816','wx1807','wx1803','a37','wx2204','v50','b93'],library:['wx1808','v32','a55'],cliff:['wx2205','v64'],left:['wx1805','wx2208','b31','b98','v7'],all:['b81','b93','v7'],right:['b81','sdAir'],topv:['v7','b98'],quad:['a54','v28'],stone:['wx1802','b22','b3'],west:['wx1810','wx1805','v76','wx2203','b64'],gate2:['sdGate'],aerial:['sdAir','b81'],northwing:['sdAir','b81'],southwing:['sdFront','b84'],garden:['wx1814','wx2206','a50','b88'],dome:['b81','b84']};
+ const localPhotos=/*local-photos*/{};
+ Object.assign(sources,localPhotos);
+ const captions={archive21:'南园 · 2026 年 10 月',archive22:'假山近景 · 2026 年 10 月',archive33:'藤廊 · 2026 年 7 月',archive6:'体艺馆 · 2026 年 7 月'};
+ pick.garden.splice(1,0,...['archive21','archive22'].filter(k=>localPhotos[k]));
+ if(localPhotos.archive6)pick.west.splice(1,0,'archive6');
+ pick.underWest=pick.west;
+ pick.courtWalk=pick.quad;
+ pick.dorm=['b88','a50'];pick.dormRear=pick.dorm;
+ pick.trackDay=['wx1805','wx1810'];pick.basketDay=pick.oldcourt;
+ pick.arbor=localPhotos.archive33?['archive33']:pick.garden;
  const choose=()=>document.querySelector('#menu button.on').id;
  let refIndex=0;
  function compare(next=false){
  const keys=pick[choose()]||pick.all;refIndex=next?(refIndex+1)%keys.length:0;
  const key=keys[refIndex],n=Number(key.slice(1));
  el('refshot').src=sources[key].url;
- el('reftext').textContent=key.startsWith('wx')?('20'+key.slice(2,4)+' 年 · 永兴生活网　 '+(refIndex+1)+' / '+keys.length):Number.isFinite(n)?('视频 '+({v:'1',a:'2',b:'3'})[key[0]]+' · 约 '+(key.startsWith('v')?n-1:n-.5)+' 秒　 /　'+(refIndex+1)+' / '+keys.length):'树德中学 · 现场照片';
+ el('reftext').textContent=captions[key]?captions[key]+' · 本地参考　'+(refIndex+1)+' / '+keys.length:key.startsWith('wx')?('20'+key.slice(2,4)+' 年 · 永兴生活网　 '+(refIndex+1)+' / '+keys.length):Number.isFinite(n)?('视频 '+({v:'1',a:'2',b:'3'})[key[0]]+' · 约 '+(key.startsWith('v')?n-1:n-.5)+' 秒　 /　'+(refIndex+1)+' / '+keys.length):'树德中学 · 现场照片';
+ if(choose()==='arbor'&&!localPhotos.archive33)el('reftext').textContent='南园周边参考 · '+el('reftext').textContent;
+ if(choose()==='underWest')el('reftext').textContent='看台外观 · '+el('reftext').textContent;
  el('refNext').hidden=keys.length===1;
  }
  el('refNext').onclick=()=>compare(true);
@@ -881,3 +944,50 @@ const pick={laneway:['wx1804','wx1817','wx1815','wx1803'],boards:['wx1803','a37'
  el('menu').addEventListener('click',e=>{if(e.target.id in presets){if(document.body.classList.contains('split'))compare()}});
 }
 
+
+;(()=>{
+ // 原图只采样局部叶片和岩面，基于顶点位置铺在三维模型上。
+ const tx=sources.archive21&&new T.TextureLoader().load(sources.archive21.url,()=>draw());
+ if(tx){tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;}
+ const enabled={value:tx?1:0};
+ const previous=el('tex').onclick;
+ el('tex').onclick=()=>{enabled.value=tx&&!patchGroup.visible?1:0;previous()};
+ for(let m of scene.children){
+  if(!m.isMesh||!m.name.includes('一中 · 南园')||!m.material.vertexColors)continue;
+  const material=m.material,old=material.onBeforeCompile.bind(material),id=material.customProgramCacheKey();
+  const rock=m.name.endsWith('叠石'),leaf=m.name.endsWith('松枝及绿篱')||m.name.endsWith('苏铁');
+  material.customProgramCacheKey=()=>id+'-pool-'+rock+'-'+leaf;
+  material.onBeforeCompile=(sh,renderer)=>{
+   old(sh,renderer);
+   sh.uniforms.yxSurface={value:tx};sh.uniforms.detail26=enabled;
+   sh.fragmentShader='uniform sampler2D yxSurface;uniform float detail26;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>',`
+     vec2 uv26=vec2(dot(ap,vec3(.91,.06,.47)),dot(ap,vec3(.26,.92,-.48)));
+     vec2 uvb=abs(fract(uv26*.73)*2.-1.);
+     if(${leaf?'true':'false'} && diffuseColor.g>diffuseColor.r*1.075&&diffuseColor.g>diffuseColor.b*1.25){
+       vec3 leaves=texture2D(yxSurface,vec2(.109,.881)+uvb*vec2(.109,.086)).rgb;
+       diffuseColor.rgb*=mix(vec3(1.),vec3(.79)+min(vec3(.41),1.35*leaves),detail26);
+     }else if(${rock?'true':'false'}){
+       vec3 rock=texture2D(yxSurface,vec2(.539,.507)+uvb*vec2(.045,.094)).rgb;
+       diffuseColor.rgb*=mix(vec3(1.),.59+2.72*rock,detail26);
+     }
+     if(ap.y<1.25){
+       vec2 rel=ap.xz-vec2(483.,596.77);
+       vec2 local=mat2(-.97437,.22495,-.22495,-.97437)*rel;
+       if(abs(ap.y-1.031)<.003 && an.y>.8){
+         vec2 p=local/.56;
+         vec2 aa=max(fwidth(p),vec2(.001));
+         vec2 joint=1.-smoothstep(vec2(.017)-.5*aa,vec2(.017)+.5*aa,abs(fract(p+.5)-.5));
+         float grid=max(joint.x,joint.y)*(1.-smoothstep(.18,.65,max(aa.x,aa.y)));
+         diffuseColor.rgb*=(1.12+.115*aHash(floor(p+.5)))*(1.-.66*grid);
+         vec2 bumps=fract(4.*p)-.5;
+         diffuseColor.rgb*=1.-.18*(1.-smoothstep(.06,.22,length(bumps)))*(1.-smoothstep(.055,.16,length(aa)));
+       }
+       float edge=length(local-vec2(-5.62,1.14))-3.73;
+       float shadow=min(edge,length((local-vec2(6.68,-.72))*vec2(1.,.94))-5.24);
+       diffuseColor.rgb*=.52+.48*smoothstep(-.17,.96,shadow);
+     }
+     #include <roughnessmap_fragment>`);
+  };
+  material.needsUpdate=true;
+ }
+})();

@@ -8,12 +8,17 @@ campus/stands.js
 campus/courts-gate.js
 campus/shude.js
 campus/residences.js
+campus/dormitories.js
+campus/playgrounds.js
 campus/class-blocks.js
 campus/pergola.js
+campus/teaching-front.js
 campus/courtyard.js
 campus/shude-details.js
 campus/garden.js
+campus/rockery.js
 campus/shrubs.js
+campus/school-trees.js
 campus/doorway.js
 render/overview.js
 render/textures.js

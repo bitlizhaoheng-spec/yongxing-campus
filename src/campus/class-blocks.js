@@ -166,7 +166,7 @@ const mottoShape=new T.Shape(mottoProfile.map(([u,v])=>new T.Vector2((u-658)*.02
  corbels(0,28,3.86,22.69,9);
  for(const a of [-1,1]){
    corbels(a*20,16.38,3.81,16.56,5);
-   for(const [cx,n,d,y] of [[0,39,8.15,23.07],[22.4,26,6.20,16.52],[-22.4,26,6.20,16.52]]){
+   for(const [cx,n,d,y] of [[0,39,8.15,23.07],[24.75,22,6.20,16.52],[-24.75,22,6.20,16.52]]){
      for(let k=0;k<n;k++)g(cx+k-(n-1)/2,d*a,.31,.73,.22,stone,y-.16);
    }
  }

@@ -17,11 +17,29 @@
    if(m.material.vertexColors){
     m.material.onBeforeCompile=shader=>{
      shader.vertexShader='varying vec3 iRoom;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n iRoom=position;');
-     shader.fragmentShader='varying vec3 iRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
+     shader.uniforms.corridorLight={value:corridorLight};
+     shader.fragmentShader='uniform vec3 corridorLight;varying vec3 iRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
      'float windowGlow=.39*exp(-.31*abs(iRoom.x+4.2))+.25*exp(-.35*abs(iRoom.x-6.));',
      'float grad=1.-.22*exp(-3.5*abs(iRoom.y));',
      'float grain=fract(sin(dot(floor(iRoom*391.),vec3(16.734,24.921,76.815)))*16574.237)-.5;',
      'outgoingLight=(outgoingLight*.64+diffuseColor.rgb*(windowGlow*.65+.16))*grad*(1.+grain*.073);',
+     // 走廊局部坐标与窗洞一一对应，按太阳方向投射窗柱和矮墙遮光。
+     'if(iRoom.x>4.32 && iRoom.x<6.98 && iRoom.z<4.8 && iRoom.z>-5.56){',
+     ' float edge=min(6.72-iRoom.x,iRoom.x-4.33);',
+     ' float lightZ=iRoom.z+(6.73-iRoom.x)*corridorLight.x;',
+     ' float post=abs(mod(lightZ+.4,3.38)-1.69);',
+     ' float aperture=smoothstep(.13,.34,post)*smoothstep(-5.25,-4.91,lightZ)*(1.-smoothstep(4.39,4.71,lightZ));',
+     ' float lightY=iRoom.y+(6.73-iRoom.x)*corridorLight.y;',
+     ' float sky=aperture*smoothstep(.99,1.3,lightY)*(1.-smoothstep(3.24,3.68,lightY));',
+     ' float contact=1.-.32*exp(-9.*max(.0,edge))*(1.-smoothstep(.0,.16,iRoom.y));',
+     ' outgoingLight=(outgoingLight+diffuseColor.rgb*vec3(1.,.907,.714)*sky*corridorLight.z)*contact;',
+     ' outgoingLight-=.58*max(outgoingLight-vec3(.81),vec3(0.));',
+     ' if(iRoom.y<.012){outgoingLight*=.99+.13*grain;outgoingLight+=vec3(.023,.027,.028)*smoothstep(.03,.41,edge);}',
+     ' if(iRoom.x>6.7 && iRoom.y>.11 && iRoom.y<1.06){',
+     '  vec2 tile=iRoom.zy*vec2(6.4,3.2);vec2 seam=abs(fract(tile)-.5);',
+     '  outgoingLight*=1.-.23*smoothstep(.47,.5,max(seam.x,seam.y));',
+     ' }',
+     '}',
      '#include <opaque_fragment>'].join('\n'));
     };
     m.material.customProgramCacheKey=()=>'classroom-side-ambient-1'

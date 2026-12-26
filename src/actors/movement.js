@@ -80,12 +80,21 @@ function moveTeam(dt){
   if(hypot(p.x-x,p.z-z)<.055){
    route.shift();
    if(!route.length){
-    if(walkingTo>=0){area=[0,1,2,3,1,1,2,0,1,1,1,1][walkingTo];quest.point(goal());if(walkingTo>=9){
+    if(walkingTo>=0){area=[0,1,2,3,1,1,2,0,1,1,1,1,2,1][walkingTo];quest.point(goal());if(schoolStop(walkingTo)&&walkingTo!==8){
        p.h=yaw=floorLink.toYaw(walkingTo===9?-2.852:walkingTo===10?-2.88:-pi/2);
        tilt=walkingTo===11?.08:.28;el('pupilToast').hidden=true;
      }else if(walkingTo===8){
        yaw=p.h=pi*167/180;tilt=.182;el('pupilToast').hidden=true;
-     }else hud.toast('已到达 · '+places[walkingTo][2]);matchUI()}
+     }else{
+       if(walkingTo===12||walkingTo===13||walkingTo===6){
+         // 走完抵达容差内的最后一小步，避免下一段寻路网格随帧率漂移。
+         [p.x,p.z]=ground.move(p.x,p.z,x-p.x,z-p.z);
+         p.y=ground.floor(p.x,p.z);
+         yaw=p.h=(walkingTo===12?-13:walkingTo===13?76:77)*pi/180;
+         tilt=.13;
+       }
+       hud.toast('已到达 · '+places[walkingTo][2]);
+     }matchUI()}
     cancelRoute()
    }
   }

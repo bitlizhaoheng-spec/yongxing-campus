@@ -120,6 +120,44 @@ function makeRoom(){
     }
     box(x-s*.15,3.34,-.18,.028,.034,8.89,iron);
   }
+  // 浅色墙裙、灰色踢脚线和水磨石分格。外廊内净宽不变。
+  for(let i=0;i<13;i++){
+    const z=4.31-i*.802;
+    for(let s of [-1,1])box(5.54+s*.906,-.012,z,.571,.022,.794,i%3?'#98978e':'#95948b');
+  }
+  for(const x of [4.37,6.691]){
+    for(const [u,v] of x<5?[[-4.81,2.18],[3.35,4.76]]:[[-5.48,4.76]]){
+      box(x,.047,(u+v)/2,.04,.092,v-u,'#716d64');
+      box(x,.106,(u+v)/2,.036,.016,v-u,'#bcb4a5');
+    }
+  }
+  // 拐角处的排水立管、卡箍和横向走线。
+  for(const z of [-5.05,1.37]){
+    rod(6.56,1.84,z,.044,3.69,'#b7b9b6');
+    for(const y of [.19,.91,2.49,3.32]){
+      rod(6.56,y,z,.053,.029,'#887562');
+      box(6.622,y,z,.12,.023,.052,'#706856');
+    }
+  }
+  for(let i=0;i<2;i++)box(4.378,3.405+i*.049,-.32,.024,.025,9.96,'#99978c');
+  for(let j=0;j<11;j++)box(4.397,3.429,4.33-.94*j,.015,.105,.025,'#747266');
+  for(const z of [-3.53,2.67]){
+    box(5.53,3.477,z,.19,.073,1.16,'#94958a');
+    for(const x of [5.486,5.574])rod(x,3.423,z,.019,1.096,'#fafbe6',half,0,1);
+    for(const s of [-1,1])box(5.53,3.432,z+.566*s,.191,.078,.055,'#bdbfb8');
+  }
+  // 旧窗的短横撑和门上亮窗，不增加班级名称。
+  box(4.25,2.85,2.76,.044,.688,1.087,'#7d9294');
+  for(const z of [2.49,2.76,3.03])box(4.29,2.85,z,.031,.71,.031,leg);
+  box(4.385,1.316,2.04,.065,.124,.09,'#d6cbb7');
+  box(4.426,1.315,2.04,.019,.061,.037,'#f2ead6');
+  for(let i=0;i<10;i++){
+    const z=-3.86+i*.244;
+    for(const y of [1.61,2.219])box(4.39,y,z,.028,.018,.237,'#75756b');
+  }
+  box(5.62,1.063,-5.43,1.79,.059,.22,'#b5b2a8');
+  for(let x of [5.19,5.62,6.05])box(x,2.23,-5.438,.046,2.023,.048,'#bbbeb6');
+  for(let y of [1.2,2.57,3.24])box(5.62,y,-5.416,1.58,.042,.044,'#afb2ae');
   // 走廊视角可以通过敞开的门看见课桌和对面窗帘。
   for(const z of [2.185,3.345])box(4.245,1.65,z,.209,3.3,.082,door);
   for(const y of [2.46,3.23])box(4.246,y,2.76,.209,.086,1.17,door);
@@ -201,7 +239,63 @@ function makeRoom(){
       books(x+.22,h,-4.208,.33,.36,h>1?2+Math.floor(rnd()*6):7+Math.floor(rnd()*3));
     }
   }
+  // 教室正面按校内照片的黑板、四字校训和挂钟排布，板书是课堂示意。
+  for(const [i,ch] of Array.from('勤实严活').entries()){
+    const x=[1.66,.69,-.69,-1.66][i];
+    box(x,2.77,4.688,.495,.509,.05,'#755344');
+    sign(x,2.77,4.657,.476,.49,pi,(p,w,h)=>{
+      p.fillStyle='#fffff5';p.fillRect(0,0,w,h);p.strokeStyle='#a34134';p.lineWidth=3;
+      p.strokeRect(7,7,w-14,h-14);p.strokeRect(13,13,w-26,h-26);
+      p.textAlign='center';p.textBaseline='middle';p.fillStyle='#9a282b';p.font='bold 179px KaiTi,STKaiti,serif';p.fillText(ch,w/2,h*.54);
+    },240,248);
+  }
+  rod(0,2.77,4.631,.212,.058,'#626569',half);
+  sign(0,2.77,4.598,.398,.398,pi,(p,w,h)=>{
+    p.translate(w/2,h/2);p.fillStyle='#f8f5df';p.beginPath();p.arc(0,0,126,0,2*pi);p.fill();
+    p.textAlign='center';p.textBaseline='middle';p.fillStyle='#343434';p.font='bold 24px serif';
+    for(let j=1;j<=12;j++)p.fillText(j,98*sin(j*pi/6),-98*cos(j*pi/6));
+    for(const [ang,len,width] of [[2.3,64,9],[.5,93,6]]){
+      p.beginPath();p.moveTo(0,0);p.lineTo(len*sin(ang),-len*cos(ang));p.lineWidth=width;p.stroke();
+    }
+  },256,256);
+  for(let s of [-1,1]){
+    box(s*3.11,2.79,4.554,.274,.398,.248,'#41464a');
+    rod(s*3.11,2.746,4.422,.101,.016,'#21282a',half);
+    rod(s*3.11,2.91,4.422,.029,.016,'#919694',half);
+    box(s*3.105,3.168,4.668,.018,.381,.021,'#85867e');
+  }
+  sign(.066,1.81,4.635,5.72,1.31,pi,(p,w,h)=>{
+    let state=406;const random=()=>((state=state*16807%2147483647)/2147483647);
+    p.fillStyle='#243e3c';p.fillRect(0,0,w,h);
+    for(let i=0;i<1300;i++){
+      p.fillStyle='rgba(210,225,209,'+random()*.026+')';p.fillRect(random()*w,random()*h,random()*134,random()*5);
+    }
+    p.font='42px KaiTi,serif';p.fillStyle='#e6e5cf';p.fillText('二次函数的图象',67,64);
+    p.font='italic 38px Georgia,serif';p.fillText('y = a ( x − h )² + k',84,135);
+    p.font='33px KaiTi,serif';p.fillText('顶点坐标  ( h , k )',87,205);p.fillText('对称轴   x = h',88,265);
+    p.strokeStyle='#dddcca';p.lineWidth=3;p.beginPath();p.moveTo(602,222);p.lineTo(1088,222);p.moveTo(731,300);p.lineTo(731,25);p.stroke();
+    p.beginPath();for(let u=-163;u<=163;u+=2)p.lineTo(863+u,261-.008*u*u);p.stroke();
+    p.setLineDash([8,6]);p.strokeStyle='#e3cf8b';p.beginPath();p.moveTo(863,22);p.lineTo(863,308);p.stroke();
+    p.font='31px KaiTi,serif';p.fillStyle='#eee5b7';p.fillText('随堂练习',1208,67);p.fillText('y = ( x − 2 )² − 1',1194,133);
+    p.fillText('描点　连线',1216,223);p.fillStyle='#f1eddd';Array.from('数英物化').forEach((c,i)=>p.fillText(c,w-63,64+43*i));
+    p.globalCompositeOperation='destination-out';
+    for(let i=0;i<12800;i++)p.clearRect(random()*w,random()*h,random()*2,1);
+  },1648,377);
+  // 讲桌靠墙摆，前排留出横向过道。
+  box(-.19,.904,4.392,1.77,.078,.548,'#9f6039');
+  box(-.19,.476,4.403,1.61,.797,.422,'#b07848');
+  box(-.19,.456,4.18,1.48,.56,.027,'#93593a');
+  box(-.19,.069,4.401,1.712,.118,.476,'#635047');
+  for(let j=0;j<6;j++){
+    box(-.626,.966+.036*j,4.366,.403,.033,.302,'#ebe4d0',j*.031);
+    box(-.626,.985+.036*j,4.366,.411,.005,.309,cover[j],j*.031);
+  }
+  box(.033,.948,4.307,.314,.008,.235,'#f6f1da',.08);
+  box(.078,.961,4.32,.013,.012,.18,dark,.39);
+  for(let j=0;j<3;j++)box(.343+.102*j,.985,4.38,.093,.083,.114,['#bf5643','#ecdf9f','#ece8d7'][j]);
+  for(let j=0;j<7;j++)box(1.33+j*.069,1.127,4.536,.052,.019,.019,j%3?'#eee8ce':'#e8c5a6',.22*j);
   function desk(x,z){
+    const starts=batches.map(b=>b.p.length);
     const h=.753+rnd()*.022,c=pick([oak,'#d6a23f','#dfab4b','#d6a854','#daad55']);
     shade(x,z+.153,.693,.913);
     box(x,h-.021,z,.671,.042,.496,c);
@@ -236,6 +330,13 @@ function makeRoom(){
       box(k,.456,seat+.385,.29,.161,.039,'#505a67');
       for(const s of [-1,1])box(k+.093*s,.67,seat+.232,.029,.231,.03,dark,0,.43);
     }
+    // 以每套桌椅中心转半圈，保留桌间距和通行线。
+    batches.forEach(({p,n},j)=>{
+      for(let k=starts[j];k<p.length;k+=3){
+        p[k]=2*x-p[k];p[k+2]=2*z+.476-p[k+2];
+        n[k]*=-1;n[k+2]*=-1;
+      }
+    });
   }
   for(let row=0;row<6;row++) for(let pair=0;pair<4;pair++) for(const s of [-1,1])
     desk((pair-1.5)*1.897+s*.342+(rnd()-.5)*.04,-3.21+row*1.135+(rnd()-.5)*.063);

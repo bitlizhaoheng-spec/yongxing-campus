@@ -2,6 +2,7 @@
 from pathlib import Path
 import base64
 import hashlib
+import json
 import re
 
 ROOT = Path(__file__).resolve().parent
@@ -16,6 +17,17 @@ def embed(match):
     return f"data:image/{mime};base64,{content}"
 
 
+def local_references():
+    """Optional, private photo previews for offline comparisons."""
+    photos = {}
+    for index in (21, 22, 33, 6):
+        path = ROOT / "references.local" / f"v{index}.jpg"
+        if path.is_file():
+            data = base64.b64encode(path.read_bytes()).decode("ascii")
+            photos[f"archive{index}"] = {"url": "data:image/jpeg;base64," + data}
+    return photos
+
+
 def main():
     files = (SOURCE / "order.txt").read_text(encoding="utf-8").splitlines()
     # Some fragments are adjacent parts of a single JS expression.
@@ -24,6 +36,9 @@ def main():
     html, images = TOKEN.subn(embed, body)
     if "@@asset:" in html:
         raise ValueError("Unresolved asset reference in src")
+    photos = local_references()
+    html = html.replace("/*local-photos*/{}", json.dumps(photos))
+    images += len(photos)
     data = html.replace("\n", "\r\n").encode("utf-8")
     target = ROOT / "dist" / "index.html"
     target.parent.mkdir(exist_ok=True)

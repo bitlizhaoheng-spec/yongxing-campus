@@ -1,4 +1,4 @@
-;// 放学后 · 12 名独立校服行人。坐标沿用校园模型，每米 1.75 单位。
+;// 校园生活 · 12 名独立校服行人。坐标沿用校园模型，每米 1.75 单位。
 // 仅从外层接收 dt，不设置定时器，不参与操控组的选人和碰撞。
 ;(()=>{
  const T=THREE,api=window.__play,ground=api.ground||api.schoolPath?.ground;
@@ -19,7 +19,7 @@
   const style=[0,2,1,3,4,2,0,3,1,2,0,4][i],blue=[2,4,6,7,9,11].includes(i);
   const white='#faf9f4',navy='#17253c',main=blue?'#19293e':'#bac0c8',shoulder=blue?'#2582c7':white;
   const pants=blue?'#bbc2cc':'#19243d',trim=blue?'#16354f':'#92364b',shoe=['#263648','#b93842','#eeeeee','#356689'][i%4];
-  const bag=['#713745','#263948','#327174','#4e5473'][i%4],hasBag=i%3!==2;
+  const bag=['#713745','#263948','#327174','#4e5473'][i%4],hasBag=i===6||i>=5&&i%3!==2;
   function rgb(col){if(!swatches.has(col))swatches.set(col,new T.Color(col));return swatches.get(col)}
   // y、半宽、半深、前移、横移。由下往上，逆时针外法线。
   function loft(b,c,rows,n=10){
@@ -109,19 +109,44 @@
   model.name='同学 '+(i+1);
   const scale=1.75*[1,.944,1.047,.957,.978,1.015,.958,.967,.993,.959,1.02,.976][i];
   model.scale.setScalar(scale);root.add(model);
+  // 球心在身体局部坐标中沿抛物线升降，最低点与场地相切。
+  let ball;
+  if(i===4){
+    ball=new T.Mesh(new T.SphereGeometry(.119,18,14),new T.MeshStandardMaterial({color:0xd47330,roughness:.85}));
+    ball.name='篮球 · 课间运球';
+    const seam=new T.TorusGeometry(.119,.0038,4,28),rubber=new T.MeshBasicMaterial({color:0x33251d});
+    for(let j=0;j<3;j++){
+      const band=new T.Mesh(seam,rubber);
+      band.rotation.set(j===1?PI*.5:0,j===2?PI*.5:0,0);ball.add(band);
+    }
+    model.add(ball);
+  }
   function pose(t,cycle,pace){
+   const jog=i<4,phase=t/.778%1,bounce=4*phase*(1-phase);
+   if(ball){
+     ball.position.set(-.363,.119+.742*bounce,.421);
+     ball.rotation.set(t*2.5,.4,t*.65);
+   }
    const dip=.051*(.5+.5*cos(cycle*4*PI))*pace;
    hips.position.y=.91-dip;hips.position.x=.018*sin(cycle*tau)*pace;
-   spine.rotation.set(.022+.039*pace,.081*cos(cycle*tau)*pace,-.016*sin(cycle*tau)*pace);
+   spine.rotation.set((jog?.104:ball?.12:.022)+.039*pace,.081*cos(cycle*tau)*pace,-.016*sin(cycle*tau)*pace);
    head.rotation.set(-.016+.025*sin(2.33*t),.109*sin(t*1.23)+.32*(1-pace)*sin(1.65*t),.017*cos(t*2.4));
    for(const {s,arm,elbow,thigh,shin,foot} of limbs){
     const f=(cycle+(s<0?.5:0))%1,u=f<.5?2*f:2*f-1;
-    const z=.313*pace*(f<.5?1-2*u:-cos(PI*u)),rise=f<.5?0:pace*.108*sin(PI*u)**2;
+    const z=(jog?.377:.313)*pace*(f<.5?1-2*u:-cos(PI*u)),rise=f<.5?0:pace*(jog?.237:.108)*sin(PI*u)**2;
     const v=hips.position.y-.082-rise,half=Math.acos(Math.min(.99999,hypot(v,z)/.842));
     thigh.rotation.x=-atan2(z,v)-half;shin.rotation.x=half*2;
     foot.rotation.x=-thigh.rotation.x-shin.rotation.x+rise*1.21;
     arm.rotation.x=.12+.30*pace*cos(tau*f);arm.rotation.z=s*(.124+.021*pace);
     elbow.rotation.x=-.18-.18*pace+.062*pace*cos(tau*f);
+    if(jog){
+      arm.rotation.x=.41+.61*cos(tau*f);elbow.rotation.x=-1.28-.11*cos(tau*f);
+    }else if(ball&&s<0){
+      arm.rotation.x=-.15-.24*bounce;arm.rotation.z=-.28;
+      elbow.rotation.x=-.34-.71*bounce;
+    }else if(i===5||i===6){
+      head.rotation.y=(i===5?-1:1)*.43*sin(t*1.29)**4;
+    }
    }
   }
   return {model,pose,scale}
@@ -137,10 +162,13 @@
  }
  const old=r=>path(296,336,104,120,r),newer=r=>path(622,630,13,71,r);
  const lane=(x,z,deg,L,offset)=>path(x-offset*sin(deg*PI/180),z+offset*cos(deg*PI/180),deg,L,0);
+ const circuit=old(70.64),startRun=.5+85/circuit.length;
+ const [cx,cz]=move(399,507,1,-14,14);
  const routes=[
-  [old(68.55),.102,2.34],[old(68.55),.1014,2.34],[old(65.4),.493,2.12],
-  [old(74.8),.677,2.57],[old(76.86),.796,2.18],
-  [lane(399,507,14,79,-31),.053,2.26],[lane(399,507,14,74,31),.638,2.43],
+  [circuit,startRun,4.75],[circuit,startRun,4.75],
+  [circuit,startRun-3.46/circuit.length,4.75],[circuit,startRun-3.46/circuit.length,4.75],
+  [path(cx,cz,104,14),.62,2.39],
+  [lane(459,646,14,75,-18.5),.16,2.31],[lane(459,646,14,75,-20.3),.155,2.31],
   [newer(30.7),.11,2.04],[newer(33.84),.537,2.31],[newer(36),.705,2.15],
   [lane(622,630,13,64,48),.099,2.52],[lane(622,630,13,62,-44.7),.656,2.21]
  ];
@@ -169,6 +197,7 @@
     if(!p.pause){p.dist=end%L;dir=0}
    }
    p.pace=Math.min(p.pace+dt*1.68,p.pause?0:Math.min(1,sqrt(d*.82)))
+  }else if(i<4){p.pace=1
   }else{
    if(p.pause)p.pause=Math.max(0,p.pause-dt);
    else if((p.walk-=dt)<=0){p.pause=2.3+(i<2?1:i%4*.67);p.walk=14+(i<2?5:(i*7)%13)}
@@ -177,9 +206,9 @@
   let delta=dt*p.pace*p.speed;
   if(r.straight)delta=Math.min(delta,L*.5-p.dist%(L*.5)-.00001);
   p.dist=(p.dist+delta)%L;
-  const [x,z,yaw]=r.point(p.dist,i===1?2.05:0);
+  const [x,z,yaw]=r.point(p.dist,i<4&&i%2?2.08:0);
   const prior=p.model.position;
-  if(dt>0)p.cycle=(p.cycle+hypot(prior.x-x,prior.z-z)/(1.252*p.scale))%1;
+  if(dt>0)p.cycle=(p.cycle+hypot(prior.x-x,prior.z-z)/((i<4?1.8:1.252)*p.scale))%1;
   p.model.position.set(x,ground.floor(x,z)+.016,z);p.model.rotation.y=yaw+dir;
   p.pose(p.time,p.cycle,p.pace);
  }
@@ -193,7 +222,14 @@
   }while(remaining>1e-8)
  }
  function toggle(visible){root.visible=!!visible;if(root.visible)update(0)}
- update(0);window.campusNPC={root,update,toggle};
+ // 进入活动近景时将该组放到可见的起点，离开后仍继续其路线。
+ function focus(id){
+   const group=id==='trackDay'?[0,1,2,3]:id==='basketDay'?[4]:id==='dorm'?[5,6]:[];
+   for(const i of group){
+     const p=crowd[i];p.dist=p.route.length*routes[i][1];p.pause=0;p.pace=1;step(p,0,i);
+   }
+ }
+ update(0);window.campusNPC={root,update,toggle,focus};
 })();
 
 

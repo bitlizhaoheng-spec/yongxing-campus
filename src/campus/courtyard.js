@@ -52,3 +52,54 @@
  }
 })();
 
+
+// 内院三面墙沿用原有开间。仅加贴墙细部，避开真实可进出的楼梯洞口。
+;(()=>{
+ const prev=active;
+ layer('一中 · 教学内院窗台及管线');
+ for(const [x,z,w,d,angle,floors,sign] of [[467,309,126,28,13,6,1],[441,377,99,23,13,5,-1],[509,356,68,20,103,5,1]]){
+   const place=axis(x,z,angle),count=Math.round((w-2)/7.4),pitch=(w-2)/count;
+   const p=(u,v,W,D,H,col,y)=>place(u,sign*(d/2+v),W,D,H,col,y);
+   for(let floor=0;floor<floors;floor++){
+     const y=floor*6.05;
+     if(x!==509){
+       p(0,2.79,w,.48,.098,'#a59e92',y+3.14);
+       p(0,2.96,w,.067,.077,'#bdbaad',y+1.9);
+       p(0,1.19,w,.06,.074,'#8a887e',y+6.56);
+       p(0,.88,w,.075,.047,'#9b9990',y+6.41);
+     }
+     for(let i=0;i<count;i++){
+       const u=-w/2+1+pitch*(i+.5);
+       if((x===467&&Math.abs(Math.abs(u)-39.06)<5.8)||(x===509&&Math.abs(u)<7.8))continue;
+       const door=x!==509 && i%4===1;
+       p(u,.58,pitch-.59,.58,.121,'#d5d4cd',y+2.23);
+       p(u,.56,pitch-.68,.27,.11,'#a4a29c',y+5.79);
+       if(door){
+         const t=u-pitch*.247;
+         p(t,.65,2.11,.11,3.9,'#5c554c',y+1.98);
+         p(t,.74,1.92,.085,3.66,i%3?'#775141':'#45665d',y+2.02);
+         p(t,.8,1.64,.06,.66,'#374e54',y+4.83);
+         p(t,.81,.61,.055,.19,'#d8bf84',y+4.29);
+         p(t+.76,.88,.08,.145,.27,'#b3b4ad',y+3.4);
+       }
+       if(x===509)continue;
+       for(const s of [-1,1]){
+         p(u+s*1.15,1.57,.082,.085,.37,'#91948e',y+6.94);
+         p(u+s*1.22,1.57,.14,.33,.14,'#8e9797',y+6.9);
+       }
+       p(u,1.57,2.41,.22,.12,'#f1f2e7',y+6.92);
+       if((i+floor*2)%5===2){
+         const t=u+1.71;
+         p(t,.71,1.58,.76,.97,'#c7c7bf',y+5.04);
+         for(let k=0;k<5;k++)p(t,1.1,1.26,.052,.064,'#797f7e',y+5.21+k*.14);
+       }
+     }
+   }
+   for(const side of [-1,1]){
+     const u=side*(w/2-1.45),v=x===509?1:3.26;
+     disk(...move(x,z,u,sign*(d/2+v),angle),.133,6.05*floors,'#d4d4c9',1.18);
+     for(let j=0;j<floors;j++)p(u,v,.32,.34,.104,'#807264',3.14+6.05*j);
+   }
+ }
+ active=prev;
+})();

@@ -95,7 +95,7 @@ function joinInterior(room,stair){
   item(.066,3.651,4.587,5.903,.045,.195,'#99a5a1');
   item(.822,3.711,4.565,.139,.063,.077,'#937259');
   item(.58,3.68,4.544,.085,.012,.017,'#f3eada');
-  item(.066,5.334,4.705,2.775,.086,.161,'#bebcb5');
+  item(.066,5.719,4.705,2.775,.086,.161,'#bebcb5');
   // 窗外由校园实体构成。
   for(let b=0;b<2;b++){
     const g=new G.BufferGeometry();
@@ -112,6 +112,7 @@ function joinInterior(room,stair){
     [-3.741,3.861,-3.739,4.245]
   ];
   const obstacles=Array.from({length:4},(_,i)=>[(i-1.5)*1.897-.862,(i-1.5)*1.897+.862,-3.683,3.65]);
+  obstacles.push([-1.266,.886,3.91,4.65]); // 讲桌及人物半径
   const within=(x,z,a)=>x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3];
   const ok=(x,z)=>walk.some(a=>within(x,z,a))&&!obstacles.some(a=>within(x,z,a));
   function move(x,z,dx,dz){
