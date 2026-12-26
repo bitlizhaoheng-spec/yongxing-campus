@@ -19,6 +19,9 @@
     const u=next(),w=(1-u)*next();
     const at=k=>p[j+k]+u*v(3,k)+w*v(6,k);
     const X=at(0),Y=at(1),Z=at(2),a0=next()*Math.PI*2,r=(large?.127:.082)*(.62+.8*next()),dx=r*C(a0),dz=r*S(a0);
+    // A second scale of leaves softens silhouettes in the teaching courtyard.
+    if(large&&green&&j%117===0&&i===0&&Y>1.3)
+      leafPositions.push([X,Y,Z,.32+.09*S(j),.28,.97,false]);
     const h=r*(next()-.26),color=(.73+next()*1.58);
     const tip=[X+dx,Y+h+.044,Z+dz],left=[X+.38*dz,Y-.011,Z-.38*dx],base=[X-dx,Y-h,Z-dz],right=[X-.38*dz,Y+.021,Z+.38*dx];
     for(const point of [tip,left,right,left,base,right]){

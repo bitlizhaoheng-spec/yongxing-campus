@@ -17,12 +17,13 @@
    if(m.material.vertexColors){
     m.material.onBeforeCompile=shader=>{
      shader.vertexShader='varying vec3 iRoom;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n iRoom=position;');
+     shader.uniforms.tripNight=tripNight;shader.uniforms.lightRows=lightRows;
      shader.uniforms.corridorLight={value:corridorLight};
-     shader.fragmentShader='uniform vec3 corridorLight;varying vec3 iRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
+     shader.fragmentShader='uniform vec4 lightRows;uniform float tripNight;uniform vec3 corridorLight;varying vec3 iRoom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
      'float windowGlow=.39*exp(-.31*abs(iRoom.x+4.2))+.25*exp(-.35*abs(iRoom.x-6.));',
      'float grad=1.-.22*exp(-3.5*abs(iRoom.y));',
      'float grain=fract(sin(dot(floor(iRoom*391.),vec3(16.734,24.921,76.815)))*16574.237)-.5;',
-     'outgoingLight=(outgoingLight*.64+diffuseColor.rgb*(windowGlow*.65+.16))*grad*(1.+grain*.073);',
+     'outgoingLight=(outgoingLight*.64+diffuseColor.rgb*(windowGlow*.65+.16)*(1.-.52*tripNight))*grad*(1.+grain*.073);',
      // 走廊局部坐标与窗洞一一对应，按太阳方向投射窗柱和矮墙遮光。
      'if(iRoom.x>4.32 && iRoom.x<6.98 && iRoom.z<4.8 && iRoom.z>-5.56){',
      ' float edge=min(6.72-iRoom.x,iRoom.x-4.33);',
@@ -39,6 +40,15 @@
      '  vec2 tile=iRoom.zy*vec2(6.4,3.2);vec2 seam=abs(fract(tile)-.5);',
      '  outgoingLight*=1.-.23*smoothstep(.47,.5,max(seam.x,seam.y));',
      ' }',
+     '}',
+     'if(tripNight>.001){',
+     ' vec2 row=mod(iRoom.xz+vec2(1.455,1.58),vec2(2.91,3.09))-vec2(1.455,1.545);',
+     ' float pool=exp(-.34*dot(row,row));',
+     ' float strength=iRoom.x<4.4?.54+.43*pool:.35+.24*pool;',
+     ' float lamps=mix(lightRows.x,lightRows.y,smoothstep(-2.77,-.15,iRoom.x));',
+     ' lamps=mix(lamps,lightRows.z,smoothstep(.15,2.77,iRoom.x));',
+     ' if(iRoom.x>4.36)lamps=lightRows.w;',
+     ' outgoingLight+=diffuseColor.rgb*vec3(1.,.944,.797)*strength*grad*lamps;',
      '}',
      '#include <opaque_fragment>'].join('\n'));
     };

@@ -13,12 +13,12 @@ const makePupil=(()=>{
  ['#b2b7bd','#202b40','#624d84','#b9a9ce']
  ];
  const shared=new Map(),parts=new Map();
- const cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.81,metalness:0});
+ const cloth=studentSurface(new T.MeshStandardMaterial({vertexColors:true,roughness:.81,metalness:0}));
  const ball=new T.SphereGeometry(1,12,9), small=new T.SphereGeometry(1,8,6);
  const pos=new T.Vector3(),nor=new T.Vector3(),q=new T.Quaternion(),mat=new T.Matrix4(),nm=new T.Matrix3(),rot=new T.Euler(),scale=new T.Vector3(),colour=new T.Color();
  // 合并同一骨节的几何。所有配色共享坐标、法线和索引，只替换颜色缓冲。
  function piece(female,variant,key,build){
-  const k=(female?'f':'m')+key,k2=k+variant;
+  const k=(female?'f':'m')+key+(key==='面部与发型'?variant:''),k2=k+'-'+variant;
   if(parts.has(k2))return parts.get(k2);
   if(!shared.has(k)){
    const p=[],n=[],ix=[],swatches=[];
@@ -54,23 +54,38 @@ const makePupil=(()=>{
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(tri);g.computeVertexNormals();put(g,c)
    }
    build(oval,line,form);
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(ix);
+   // All trim on a sleeve or trouser leg follows the same low folds.
+   const fabric=/^(上臂|小臂|运动裤|裤腿|运动外套)/.test(key);
+   if(fabric)for(let i=0;i<p.length;i+=3){
+     const y=p[i+1],a=atan2(p[i],p[i+2]),hem=key==='运动外套'?Math.max(0,1-y*1.45):1;
+     const fold=.022*sin(a*6+3*y)+.02*sin(54*y+1.8*sin(a*3));
+     p[i]*=1+hem*fold;p[i+2]*=1+hem*fold;
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(ix);if(fabric)g.computeVertexNormals();
    shared.set(k,{g,swatches})
   }
   const {g,swatches}=shared.get(k),mesh=new T.BufferGeometry();
   mesh.setAttribute('position',g.attributes.position);mesh.setAttribute('normal',g.attributes.normal);mesh.setIndex(g.index);
-  const colors=new Uint8Array(g.attributes.position.count*3);
+  const xyz=g.attributes.position,details=new Float32Array(xyz.count*4);
+  const colors=new Uint8Array(xyz.count*3);
   for(const [c,j,count] of swatches){
    colour.set(typeof c==='number'?palette[variant][c]:c);
    const r=Math.round(colour.r*255),a=Math.round(colour.g*255),b=Math.round(colour.b*255);
+   const face=key==='面部与发型',strand=key==='马尾辫'||face&&['#231f23','#2a211c','#211d1d','#342b2b'].includes(c);
+   const skin=face&&colour.r>.55&&colour.g<.65;
+   for(let i=j;i<j+count;i++){
+     details[4*i]=xyz.getX(i)*.52;details[4*i+1]=xyz.getY(i)*.52;details[4*i+2]=xyz.getZ(i)*.52;
+     details[4*i+3]=strand?2:skin?1:0;
+   }
    for(let i=3*j;i<3*(j+count);i+=3){colors[i]=r;colors[i+1]=a;colors[i+2]=b}
   }
+  mesh.setAttribute('studentDetail',new T.BufferAttribute(details,4));
   mesh.setAttribute('color',new T.BufferAttribute(colors,3,true));parts.set(k2,mesh);return mesh
  }
  return function makePupil(female=false,variant=0){
   variant=Math.abs(Math.trunc(Number(variant)||0))%palette.length||0;
   const root=new T.Group();root.name=female?'校服学生 · 女':'校服学生 · 男';
-  const skin='#e4af8c',warm='#cd8b70',lip='#9b5043',hair='#231f23',shine='#342b2b',ink='#241c20',white='#f2f5f2',grey='#c7d3d8',silver='#98abb5',sole='#32404c';
+  const skin=['#e4af8c','#e8b699','#d9a17e','#e9b999'][variant%4],warm='#cd8b70',lip='#9b5043',hair=['#231f23','#2a211c','#211d1d'][variant%3],shine='#342b2b',ink='#241c20',white='#f2f5f2',grey='#c7d3d8',silver='#98abb5',sole='#32404c';
   function part(parent,key,x,y,z,build){
    const obj=new T.Mesh(piece(female,variant,key,build),cloth);
    obj.name=key;obj.position.set(x,y,z);obj.castShadow=true;obj.receiveShadow=true;parent.add(obj);return obj
@@ -125,9 +140,18 @@ const makePupil=(()=>{
      l(shine,.012,[[s*.151,.324,.085],[s*.162,.225,.078],[s*.154,.133,.051],[s*.148,.087,.034]]);
     }
    }
-   for(let i=-3;i<=3;i++){
-    const x=i*.044,dip=female?Math.abs(i)*.013:.016*cos(i*1.4);
-    o(i%3===1?shine:hair,x,.338-dip,.119-.006*i*i,.054,.102,.06,.12,x*1.5,female?(i>0?.5:-.47):-.47);
+   const parting=(variant%2?1:-1)*.024;
+   for(let j=-6;j<=6;j++){
+     const x=.024*j,z=.188-.0019*j*j,y=.238+.014*sin(2.2*j+variant)-.018*Math.abs(j)/6+parting*j/6;
+     f(j%4===2?shine:hair,[[y,.001,.003,z,x+parting],[y+.035,.019,.012,z+.002,x+parting*.38],
+       [.336,.034,.026,z-.012,x],[.401-.0014*j*j,.034,.026,z-.047,x*.87],[.446-.0017*j*j,.008,.011,z-.116,x*.72]],9);
+   }
+   if(variant===2||variant===5){
+     for(const s of [-1,1]){
+       l(shine,.0032,[[.014*s,.17,.193],[.023*s,.205,.193],[.101*s,.205,.174],[.124*s,.178,.163],[.095*s,.137,.181],[.032*s,.141,.193],[.014*s,.17,.193]]);
+       l(shine,.003,[[.119*s,.189,.169],[.161*s,.187,.111],[.171*s,.18,0]]);
+     }
+     l(shine,.003,[[-.019,.177,.193],[.019,.177,.193]]);
    }
    for(let i=-2;i<=2;i++){
     const x=.061*i;
@@ -135,6 +159,7 @@ const makePupil=(()=>{
    }
    if(female)o(3,0,.248,-.212,.075,.071,.048)
   });
+  head.scale.set(.853+.024*(variant%3),.897+.013*(variant%4),.928);
   const pony=female?part(head,'马尾辫',0,.256,-.22,(o,l,f)=>{
    f(hair,[[-.327,.02,.022,-.092],[-.272,.055,.052,-.093],[-.136,.075,.059,-.088],[-.035,.065,.064,-.035],[0,.042,.046]],12);
    l(shine,.009,[[.022,-.042,-.1],[.024,-.172,-.144],[-.005,-.294,-.126]]);
@@ -193,12 +218,13 @@ const makePupil=(()=>{
   const ease=t=>t*t*(3-2*t);
   function pose(time=0,speed=0,phase=0,airborne=false){
    const m=Math.max(0,Math.min(1,speed)),run=ease(Math.max(0,(m-.32)/.68)),move=Math.min(1,m*3.8);
-   const breath=sin(time*2.5),bounce=cos(phase*2),swing=sin(phase),weight=airborne?1:move;
+   const breath=sin(time*(2.19+.055*variant)),bounce=cos(phase*2),swing=sin(phase),weight=airborne?1:move;
    const hip=airborne?1.43:1.436+move*(-.072-.037*bounce+run*(.035-.056*bounce));
    const shift=.027*move*cos(phase);
    body.position.set(shift,hip+.006*breath,0);
    body.rotation.set(.017+.16*m+(airborne?.12:0),-.123*swing*move,-shift*.95+.007*breath);
-   head.rotation.set(-.063*m+.016*breath-.016*bounce*move,.119*swing*move+.067*sin(time*.92)*(1-move),shift*.75);
+   const glance=Math.max(0,sin(.696*time+variant))**5*(1-.8*move);
+   head.rotation.set(-.063*m+.016*breath-.016*bounce*move+.052*glance,.119*swing*move+.067*sin(time*.92)*(1-move)+.35*glance*(variant%2?1:-1),shift*.75+.026*glance);
    pack.rotation.set(.018+.062*m*(1+sin(phase*2-.6)),.027*swing*move,.031*swing*move);
    pack.position.y=.744+.024*move*sin(phase*2-.84);
    if(pony)pony.rotation.set(.12+.11*sin(time*2.3)+.24*m*(1+bounce),0,.16*swing*move);

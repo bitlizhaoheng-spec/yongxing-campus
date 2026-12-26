@@ -14,3 +14,4 @@ Thumbs.db
 /校园总装/qa/
 *.zip
 *.glb
+!/assets/gate-walk.glb

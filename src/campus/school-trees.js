@@ -13,6 +13,8 @@
  layer('一中 · 校道枝梢与细叶');
  for(const [x,z,r] of treeOrigins){
    if(x<316||x>485||z<233||z>536)continue;
+   const onWalk=isWalkTree(x,z);
+   layer(onWalk?'旧校道 · 树冠和树干':'一中 · 校道枝梢与细叶');
    const h=4.4+r*1.08;
    for(let j=0;j<8;j++){
      const a=j*2.399+x,v=r*(.58+dice()*.39),u=x+v*C(a),w=z+v*S(a),y=h-r*(.07+.36*dice());
@@ -20,10 +22,11 @@
      for(let side of [-1,1]){
        const X=u+1.06*C(a+side),Z=w+1.06*S(a+side),Y=y+.24+dice();
        fork(u,y,w,X,Y,Z);
-       leafPositions.push([X,Y,Z,.71+dice()*.52,.61+dice()*.43,.97]);
+       leafPositions.push([X,Y,Z,.71+dice()*.52,.61+dice()*.43,.97,onWalk]);
      }
    }
  }
+ layer('一中 · 校道枝梢与细叶');
  // 内院东南角可辨的高树和修剪过的种植床，沿用已有植床位置。
  const at=(u,v)=>move(448,341,u,v,13);
  const [x,z]=at(28,10.2);

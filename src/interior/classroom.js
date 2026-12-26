@@ -205,8 +205,20 @@ function makeRoom(){
   rod(0,2.5,-4.53,.192,.094,'#34373a',half);
   rod(0,2.5,-4.475,.165,.022,'#f7ebd3',half);
   for(let i=0;i<12;i++)box(.135*sin(i*pi/6),2.5+.135*cos(i*pi/6),-4.455,.01,.028,.005,dark,0,0,-i*pi/6);
-  box(.042,2.526,-4.447,.014,.105,.01,dark,0,0,-1.02);
-  box(-.031,2.549,-4.44,.011,.123,.012,dark,0,0,.59);
+  // Pivot at each dial's centre. The front dial faces in the opposite direction.
+  const enamel=new G.MeshBasicMaterial({color:0x302f2c});
+  function hands(name,y,z,front){
+    const dial=new G.Group();dial.name=name;dial.position.set(0,y,z);
+    dial.rotation.y=front?pi:0;
+    for(const [length,width,rotation] of [[.097,.019,-1.02],[.137,.013,.59]]){
+      const shape=new G.BoxGeometry(width,length,.006).translate(0,length/2,0);
+      const hand=new G.Mesh(shape,enamel);
+      hand.rotation.z=rotation;dial.add(hand);
+    }
+    scene.add(dial);
+  }
+  hands('后墙挂钟',2.5,-4.447,false);
+  hands('黑板挂钟',2.77,4.591,true);
   box(3.54,1.23,-4.552,1.02,2.46,.12,'#886e58');
   box(3.54,1.215,-4.486,.912,2.343,.036,'#aa8f77');
   rod(3.9,1.02,-4.41,.04,.102,'#bfac86',half);
@@ -254,9 +266,7 @@ function makeRoom(){
     p.translate(w/2,h/2);p.fillStyle='#f8f5df';p.beginPath();p.arc(0,0,126,0,2*pi);p.fill();
     p.textAlign='center';p.textBaseline='middle';p.fillStyle='#343434';p.font='bold 24px serif';
     for(let j=1;j<=12;j++)p.fillText(j,98*sin(j*pi/6),-98*cos(j*pi/6));
-    for(const [ang,len,width] of [[2.3,64,9],[.5,93,6]]){
-      p.beginPath();p.moveTo(0,0);p.lineTo(len*sin(ang),-len*cos(ang));p.lineWidth=width;p.stroke();
-    }
+
   },256,256);
   for(let s of [-1,1]){
     box(s*3.11,2.79,4.554,.274,.398,.248,'#41464a');
@@ -294,6 +304,7 @@ function makeRoom(){
   box(.078,.961,4.32,.013,.012,.18,dark,.39);
   for(let j=0;j<3;j++)box(.343+.102*j,.985,4.38,.093,.083,.114,['#bf5643','#ecdf9f','#ece8d7'][j]);
   for(let j=0;j<7;j++)box(1.33+j*.069,1.127,4.536,.052,.019,.019,j%3?'#eee8ce':'#e8c5a6',.22*j);
+  const seats=scene.userData.seats=[];
   function desk(x,z){
     const starts=batches.map(b=>b.p.length);
     const h=.753+rnd()*.022,c=pick([oak,'#d6a23f','#dfab4b','#d6a854','#daad55']);
@@ -322,6 +333,7 @@ function makeRoom(){
     const stack=1+Math.floor(rnd()**1.2*6);
     books(x-.143,h+.002,z-.041,.264,.315,stack);
     const surface=rnd()>.21?books(x+.142,h+.001,z+.047,.233,.283,1+Math.floor(rnd()*2)):h;
+    seats.push({x,z:z+.476,top:h,surface,seatX:2*x-k,seatZ:2*z+.476-seat});
     if(rnd()<.28)bottle(x+.255,h,z-.165);
     if(rnd()<.39)box(x+.13,surface+.0065,z+.049,.014,.013,.178,dark,.51);
     if(rnd()<.23){

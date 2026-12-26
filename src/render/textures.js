@@ -459,7 +459,7 @@ Object.assign(sources,{"wx1801": {"w": 792, "h": 594, "url": "@@asset:textures-0
  patch('2018 · 操场东侧公告栏','wx1804',at(-49.656,-63.07),3.553,104,13.68,2.71,[[442,190],[486,187],[486,232],[442,227]]);
  patch('2018 · 校道边教学楼底层门','wx1804',at(-47.32,-53.892),3.07,14,1.91,4.33,[[507,194],[536,194],[536,257],[507,255]]);
  const q=patchGroup.children.length;
- patch('2018 · 红色引导牌','wx1804',at(-56.69,-32.65),2.16,48,1.317,2.827,[[643,238],[667,239],[632,320],[610,311]]);
+ patch('2018 · 红色引导牌','wx1804',at(-56.69,-32.65),2.16,fieldSignAngle,1.317,2.827,[[643,238],[667,239],[632,320],[610,311]]);
  let m=patchGroup.children[q];m.rotation.order='YXZ';m.rotation.x=-.28;m.translateZ(.083);
 }
 el('tex').onclick=()=>{patchGroup.visible=!patchGroup.visible;el('tex').textContent=patchGroup.visible?'实景贴图  ✓':'查看贴图';el('tex').classList.toggle('on',patchGroup.visible);draw()};
@@ -467,7 +467,10 @@ const presetsSun=[
  ['午后',[-682,609,521],0xffefd9,2.48,1.61,'#81b3d7','#f1ecd9'],
  ['清晨',[720,374,-230],0xffdcaa,3.5,1.56,'#99bad4','#fff1d7'],
  ['正午',[115,870,318],0xfff7ec,2.48,1.29,'#588fc0','#dfedf1'],
- ['阴天',[400,680,100],0xecf6ff,.35,2.65,'#aebdc8','#f1f3f3']
+ ['阴天',[400,680,100],0xecf6ff,.35,2.65,'#aebdc8','#f1f3f3'],
+ ['傍晚',[-835,193,419],0xffb977,3.92,1.31,'#6d90b9','#ffd8ae'],
+ ['雨后',[228,625,-418],0xd9e8fa,.83,2.05,'#7c94a9','#c5d6df'],
+ ['晚自习',[121,548,720],0xaec4f4,.31,.44,'#112449','#425e7a']
 ];
 const hemi=scene.children.find(i=>i.isHemisphereLight);
 hemi.color.set(0xe4efff);hemi.groundColor.set(0xb8b9b9);
@@ -513,6 +516,7 @@ skyCtx.putImageData(img,0,0);
 skymap.needsUpdate=true;
  el('daylight').textContent='☀  '+name+'  ›';el('daylight').setAttribute('aria-label','当前'+name+'，点击切换光照');
  refreshShade?.();
+ window.walkDaylight?.();
  renderer.shadowMap.needsUpdate=true
 }
 
@@ -582,6 +586,10 @@ skymap.needsUpdate=true;
    }
  }
  // 正对西看台时，+v 是左侧。留出楼缝让第二排高楼露出。
+ // Low silhouette beyond the southwest bend, illustrative only.
+ block(-253,262,34,3,-4,'#c3b9ae',1);
+ block(-245,304,45,5, 5,'#c5c0b8',2);
+ block(-269,376,60,4, 2,'#ceb5a0',3);
  block(-261,215,56,6, 3,'#d9cbb9',3);
  block(-248,153,54,7,-3,'#e3d8c4',2);
  block(-255, 96,49,7, 1,'#caaea2',1);
@@ -619,7 +627,8 @@ function actualRender(camera){
  let close=camera===pc;
  scene.fog.density=close?.00174:.000065;
  scene.background=close?skymap:new T.Color(0xe3eae9);
- renderer.render(scene,camera)
+ if(close&&window.walkDaylight&&view.lens&&!el('laneMemory').disabled)walkCamera.render(camera);
+ else renderer.render(scene,camera)
 }
 {
  const ratio=1.26;
@@ -685,7 +694,7 @@ for(const m of patchGroup.children){
     };
   }
 })();
-el('daylight').onclick=()=>{setLight((sunIndex+1)%4);draw()};
+el('daylight').onclick=()=>{setLight((sunIndex+1)%presetsSun.length);draw()};
 {
  const leaves=picture('v32').map;
  for(const m of scene.children){
@@ -756,13 +765,15 @@ setLight(0);
  }
  const map=new T.CanvasTexture(img);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  const g=new T.BufferGeometry(),pos=[],ns=[],tex=[],colors=[],ids=[];
- for(const [x,y,z,r,b,stretch] of leafPositions){
+ const keepIds=[];
+ for(const [x,y,z,r,b,stretch,onWalk] of leafPositions){
   for(let j=0;j<6;j++){
    let theta=(j*2.399+next()*.83),v=next()*1.69-.71,w=Math.sqrt(1-Math.min(.999,v*v)),a=w*C(theta),d=w*S(theta),r2=r*(.90+.2*next()),scale=r*(.72+next()*.25);
    let center=new T.Vector3(x+a*r2,y+b*v*.9,z+d*r2*stretch);
    let normal=new T.Vector3(a,v+.44,d).normalize(),nx=new T.Vector3(0,1,0).cross(normal).normalize(),ny=new T.Vector3().crossVectors(normal,nx);
    const base=pos.length/3,lum=.56+next()*.26+.17*v;
    ids.push(base,base+1,base+2,base,base+2,base+3);
+   if(!onWalk)keepIds.push(base,base+1,base+2,base,base+2,base+3);
    for(const [u,t] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
     const f=center.clone().addScaledVector(nx,scale*u).addScaledVector(ny,scale*t);
     pos.push(...f.toArray());ns.push(...normal.toArray());tex.push((u+1)/2,(t+1)/2);colors.push(.88*lum,lum,.94*lum);
@@ -772,6 +783,8 @@ setLight(0);
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(ns,3));g.setAttribute('uv',new T.Float32BufferAttribute(tex,2));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(ids);
  const foliageMat=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,map:map,alphaTest:.38,roughness:1});
  const foliage=new T.Mesh(g,foliageMat);foliage.receiveShadow=true;foliage.name='枝梢 · 细叶';scene.add(foliage);
+ const full=g.index,part=new T.Uint32BufferAttribute(keepIds,1);
+ window.walkFoliage=enabled=>g.setIndex(enabled?part:full);
 }
 
 
@@ -796,18 +809,22 @@ setLight(0);
   grd.addColorStop(0,'#0000009e');grd.addColorStop(.28,'#00000040');grd.addColorStop(.6,'#00000020');grd.addColorStop(1,'#00000000');
   ctx.fillStyle=grd;ctx.fillRect(x-rad0,z-rad0,2*rad0,2*rad0)
  }
- // 树荫随四档日照切换。局部阴影仅覆盖老一中，并与实时建筑阴影叠加。
- const canopy=document.createElement('canvas');canopy.width=canopy.height=1024;
+ // 树荫随日照切换。局部阴影仅覆盖老一中，并与实时建筑阴影叠加。
+ const canopy=document.createElement('canvas');const texels=2048;
+ canopy.width=canopy.height=texels;
+ const sunSlope={value:new T.Vector2()};
  const shadeCtx=canopy.getContext('2d'),leafShade=new T.CanvasTexture(canopy);
  leafShade.flipY=false;
- refreshShade=()=>{
-   shadeCtx.setTransform(1,0,0,1,0,0);shadeCtx.fillStyle='white';shadeCtx.fillRect(0,0,1024,1024);
-   const [,light]=presetsSun[sunIndex],dx=-light[0]/light[1],dz=-light[2]/light[1];
-   const strength=[.29,.3,.33,.054][sunIndex];
-   shadeCtx.setTransform(1024/400,0,0,1024/400,-132*1024/400,-207*1024/400);
+ refreshShade=(direction,weight)=>{
+   shadeCtx.setTransform(1,0,0,1,0,0);shadeCtx.fillStyle='white';shadeCtx.fillRect(0,0,texels,texels);
+   const light=direction||(walkMix.value&&sunIndex===0?[-815,652,188]:presetsSun[sunIndex][1]),dx=-light[0]/light[1],dz=-light[2]/light[1];
+   const strength=weight??[.29,.3,.33,.054,.145,.09,.023][sunIndex];
+   sunSlope.value.set(dx,dz);
+   const sc=texels/400;
+   shadeCtx.setTransform(sc,0,0,sc,-132*sc,-207*sc);
    let seed=1721;const r=()=>((seed=seed*16807%2147483647)/2147483647);
    for(const [x,z,R] of treeOrigins){
-     if(x<120||x>545||z<195||z>632)continue;
+     if(x<120||x>545||z<195||z>632||(walkMix.value&&isWalkTree(x,z)))continue;
      const h=4.4+R*1.04;
      shadeCtx.fillStyle='rgba(0,0,0,'+strength+')';
      for(let j=0;j<124;j++){
@@ -815,12 +832,28 @@ setLight(0);
        shadeCtx.beginPath();shadeCtx.ellipse(x+dx*y+q*C(t),z+dz*y+q*S(t),.21*R,.135*R,t,0,6.284);shadeCtx.fill();
      }
    }
+   // Project individual Blender branch tips along the current solar direction.
+   if(walkMix.value){
+     shadeCtx.fillStyle='rgba(0,0,0,'+Math.min(.31,strength*.93)+')';
+     for(const [x,y,z,radius] of walkLeafTips){
+       const cx=x+y*dx,cz=z+y*dz;
+       for(let i=0;i<12;i++){
+         const a=i*2.4+.42*r(),dr=radius*Math.sqrt(r()),h=radius*.43*(r()-.5);
+         const w=radius*(.14+.25*r());
+         shadeCtx.beginPath();
+         shadeCtx.ellipse(cx+dr*C(a)+dx*h,cz+dr*S(a)+dz*h,w,w*.52,a,0,6.2832);
+         shadeCtx.fill();
+       }
+     }
+   }
    leafShade.needsUpdate=true;
  };
  refreshShade();
  const mask=new T.CanvasTexture(mapEl);mask.flipY=false;
  const vertex='varying vec3 ap;varying vec3 an;\n';
- const head='uniform sampler2D leafShade;uniform sampler2D groundAO;\n'+vertex+
+ const walkLight=new T.TextureLoader().load('@@asset:walk-light.png@@',()=>{if(walkMix.value)draw()});
+ walkLight.flipY=false;
+ const head='uniform float tripNight;uniform sampler2D campusGrain;uniform vec3 wallTint,roadTint,rubberTint,pavingTint;uniform vec2 sunSlope;uniform sampler2D walkLight;uniform float walkMix;uniform sampler2D leafShade;uniform sampler2D groundAO;\n'+vertex+
  'float aHash(vec2 p){vec3 u=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));u+=dot(u,u.yzx+33.33);return fract((u.x+u.y)*u.z);}\n';
  const porcelain=`
  if(vertical>.8 && ap.y>1. && diffuseColor.r>.31 && abs(diffuseColor.r-diffuseColor.g)<.14){
@@ -834,6 +867,32 @@ setLight(0);
    float weather=exp(-2.7*mod(1.85-wall.y,6.05));
    diffuseColor.rgb*=1.-.55*max(grout.x,grout.y)-.12*weather*(.34+drip);
    diffuseColor.rgb*=.973+.044*aHash(floor(cell));
+   // Rain washes lime and dust from floor bands. Occasional replacement tiles stay pale.
+   float age=walkNoise(wall*vec2(.26,.44));
+   float sillDrop=mod(6.68-ap.y,6.05);
+   float ribs=walkNoise(vec2(wall.x*6.4+.19*sin(ap.y),ap.y*.39));
+   float track=smoothstep(.42,.79,.66*ribs+.34*age)*exp(-sillDrop*.89);
+   float heel=(1.-smoothstep(.8,1.78+age*.92,ap.y))*smoothstep(.33,.81,ribs+.22*age);
+   float calcium=.042*smoothstep(.73,.78,walkNoise(wall*4.7))*(heel+track);
+   float tileId=aHash(floor(cell));
+   float repair=smoothstep(.974,.993,tileId)*(1.-smoothstep(.12,.7,length(footprint)));
+   float dust=.075*age+.29*track+.39*heel+.053*walkNoise(wall*1.9);
+   diffuseColor.rgb*=mix(vec3(1.04,1.025,1.)-vec3(.98,.93,1.03)*dust,vec3(1.09,1.07,1.02),repair);
+   float chips=texture2D(campusGrain,wall*vec2(.41,.27)).g-.5;
+   float veil=texture2D(campusGrain,wall*vec2(.157,.042)).g-.5;
+   diffuseColor.rgb*=wallTint*(1.+.32*chips+.15*veil);
+   diffuseColor.rgb+=calcium;
+   if(walkMix>.5){
+     float run=walkNoise(vec2(2.9*wall.x+.12*ribs,.093*ap.y));
+     float stain=smoothstep(.51,.79,run)*smoothstep(.31,.86,age+.23*ribs);
+     float tide=1.-smoothstep(1.08,1.85+run,ap.y);
+     diffuseColor.rgb*=1.-vec3(.21,.18,.25)*(tide*(.27+age)+stain*exp(-sillDrop*.43));
+   }
+   if(walkMix>.5&&ap.y<14.){
+     vec2 uvSun=(ap.xz+sunSlope*ap.y-vec2(132.,207.))/400.;
+     float penumbra=1.-texture2D(leafShade,clamp(uvSun,.001,.999)).r;
+     diffuseColor.rgb*=1.-vec3(.26,.21,.15)*penumbra*(1.-smoothstep(5.,13.,ap.y));
+   }
  }
  if(vertical>.82 && ap.y>1. && diffuseColor.b>1.21*diffuseColor.r && diffuseColor.b>.046){
    float pane=sin(wall.x*28.+sin(wall.x*3.))*.5+.5;
@@ -843,11 +902,17 @@ setLight(0);
  `;
  const groundShade=`
  if(ap.y<1.72 && an.y>.61){
-   vec2 uv=(ap.xz-vec2(132.,207.))/400.;
+   vec2 uv=(ap.xz+sunSlope*ap.y-vec2(132.,207.))/400.;
    vec2 d=min(uv,1.-uv);
    float amount=smoothstep(.0,.032,min(d.x,d.y));
    float sky=texture2D(leafShade,uv).r;
    diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.64,.72),amount*(1.-sky));
+ }
+ `;
+ const walkNoise=`
+ float walkNoise(vec2 p){
+   vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+   return mix(mix(aHash(i),aHash(i+vec2(1.,0.)),f.x),mix(aHash(i+vec2(0.,1.)),aHash(i+1.),f.x),f.y);
  }
  `;
  const surf=`
@@ -878,12 +943,62 @@ setLight(0);
      diffuseColor.rgb+=vec3(.064,.084,.095)*(.24+1.4*f+.085*q+.012*ap.y)+blind*vec3(.064,.057,.043);
    }
   }
+  // Rain collects near the vine-covered beams, and splashes stain the column feet.
+  #ifdef YX_VINE
+   if(ap.y<6.36 && diffuseColor.r>=diffuseColor.g*.97 && diffuseColor.b>.08){
+     vec2 vineP=vec2(dot(ap.xz,vec2(.974,.225)),dot(ap.xz,vec2(-.225,.974)));
+     vec2 coord=mix(vineP,wall,vertical);
+     float mottled=texture2D(campusGrain,coord*vec2(.27,.15)).g-.5;
+     float line=walkNoise(coord*vec2(4.7,1.1));
+     float age=smoothstep(.14,.83,line*.62+.4*walkNoise(coord*1.4));
+     float base=1.-smoothstep(1.09,1.36+.79*age,ap.y);
+     float top=smoothstep(4.8,5.9,ap.y+.43*age);
+     diffuseColor.rgb*=pavingTint*(1.+.46*mottled-.33*base*age-.57*age*top);
+     if(vertical>.75)diffuseColor.rgb*=vec3(1.04,.965,.94);
+   }
+  #endif
+  // R near occlusion, G cosine sky exposure, B approximate diffuse bounce.
+  if(walkMix>.5 && ap.x>230. && ap.x<406. && ap.z>370. && ap.z<626.){
+    vec2 uv=(ap.xz-vec2(230.,370.))/vec2(176.,296.);
+    vec3 irradiance=texture2D(walkLight,uv).rgb;
+    vec2 uvEdge=min(uv,vec2(1.,512./592.)-uv);
+    float zone=smoothstep(.0,.05,min(uvEdge.x,uvEdge.y));
+    float nearSurface=(1.-smoothstep(1.2,5.,ap.y))*zone;
+    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.44,.56,.65),vec3(1.08,1.065,1.02),irradiance.g)*
+      (.48+.52*irradiance.r)+vec3(.15,.095,.048)*irradiance.b,nearSurface);
+    if(vertical>.76 && ap.y>.7 && ap.y<35. && ap.x>320.){
+      vec2 delta=ap.xz-vec2(399.,507.);
+      vec2 loc=vec2(dot(delta,vec2(.970296,.241922)),dot(delta,vec2(-.241922,.970296)));
+      float s=abs(an.x)>.65?loc.y+71.6:loc.x+67.13;
+      float depth=abs(an.x)>.65?abs(loc.x+49.13):abs(loc.y+53.6);
+      if(depth<1.89&&s>.01&&s<87.99&&ap.y<19.82){
+        vec3 baked=texture2D(walkLight,vec2(s/88.,(512.+4.*ap.y)/592.)).rgb;
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.49,.54,.59)+.28*baked.r+.36*baked.g+
+          vec3(.21,.137,.062)*baked.b,1.-smoothstep(.9,1.89,depth));
+      }
+      // Rain streaks start below each sill; pale mineral deposits remain at tile edges.
+      if(diffuseColor.r>.21 && abs(diffuseColor.g-diffuseColor.r)<.12){
+        float u=abs(an.x)>.65?loc.y:loc.x;
+        float course=mod(6.69-ap.y,6.05);
+        float speck=walkNoise(wall*4.6);
+        float runoff=walkNoise(vec2(u*3.71,ap.y*.33))*.64+walkNoise(vec2(u*12.,ap.y*.57))*.36;
+        float streak=smoothstep(.48,.79,runoff)*exp(-.87*course);
+        float patina=walkNoise(wall*vec2(.56,.97));
+        float foot=(1.-smoothstep(.72,1.98+.86*patina,ap.y))*smoothstep(.36,.78,runoff);
+        float sill=1.-smoothstep(.04,.22,course);
+        float grime=.45*streak+.14*sill+.107*speck+.135*patina+.41*foot;
+        diffuseColor.rgb*=vec3(1.033,1.025,1.004)-grime*vec3(.94,.98,1.02);
+      }
+    }
+  }
   if(ap.y<1.35 && an.y>.7){
    // 老校区路面颗粒、补丁与弯道上沿行进方向的磨损。
    vec2 d18=ap.xz-vec2(296.,336.);
    vec2 uv18=vec2(dot(d18,vec2(-.241922,.970296)),dot(d18,vec2(-.970296,-.241922)));
    float lane18=length(vec2(max(abs(uv18.x)-60.,0.),uv18.y));
    if(lane18>67.5 && lane18<80.5 && ap.y<.57){
+     float sand=texture2D(campusGrain,uv18*.277).r-.5;
+     diffuseColor.rgb*=rubberTint*(1.+.27*sand);
      float wear=sin((lane18-67.52)*3.021)*.5+.5;
      float patchy=sin(dot(ap.xz,vec2(.29,.16)))+cos(ap.x*.58+ap.z*.12);
      diffuseColor.rgb*=.94+.079*patchy+.11*wear+.21*(aHash(floor(ap.xz*28.))-.5);
@@ -895,19 +1010,72 @@ setLight(0);
    }
    float grad=aHash(floor(ap.xz*2.8));float fine=aHash(floor(ap.xz*19.));
    diffuseColor.rgb*=.94+.049*grad+.059*fine;
+   if(walkMix>.5 && ap.x>225. && ap.x<454. && ap.z>303. && ap.z<632. && abs(diffuseColor.r-diffuseColor.g)<.065){
+     vec2 p=ap.xz;
+     float px=max(.001,length(fwidth(p)));
+     float gritFine=texture2D(campusGrain,p*.49).r-.5;
+      float gritSoft=texture2D(campusGrain,p*.138).r-.5;
+      float variation=walkNoise(p*.42)*.12+walkNoise(p*1.55)*.07+walkNoise(p*.087)*.21;
+     if(ap.y>.851 && ap.y<.87 && ap.x>281. && ap.x<335. && ap.z>482. && ap.z<528.){
+       vec2 st=vec2(dot(p,vec2(.9703,.2419)),dot(p,vec2(-.2419,.9703)))/vec2(1.11,.56);
+       st.x+=.5*mod(floor(st.y),2.);
+       vec2 edge=(.5-abs(fract(st)-.5))*vec2(1.11,.56);
+       float grout=1.-smoothstep(.006,.014+px*.45,min(edge.x,edge.y));
+       diffuseColor.rgb*=pavingTint*vec3(.92,.85,.81)*(.74+.22*gritFine+variation*.54+.15*aHash(floor(st))-.44*grout*(1.-smoothstep(.1,.42,px)));
+     }else if(ap.x>390. && ap.z<356. && ap.y<1.08){
+       vec2 uv=mat2(.97437,-.22495,.22495,.97437)*(p-vec2(406.,330.));
+       vec2 st=uv/vec2(1.43,.91);
+       vec2 edge=(.5-abs(fract(st)-.5))*vec2(1.43,.91);
+       float groove=min(edge.x,edge.y);
+       float seam=(1.-smoothstep(.004,.018+px*.37,groove))*(1.-smoothstep(.06,.23,px));
+       float damp=(1.-smoothstep(.02,.22,groove))*smoothstep(.45,.84,walkNoise(p*1.61));
+       diffuseColor.rgb*=pavingTint*(.89+.14*aHash(floor(st))+.33*gritFine+.26*gritSoft+.25*variation-.34*seam-.22*damp);
+     }else if(ap.x<390. && diffuseColor.r<.44 && ap.y<1.08){
+       // Weathered sealcoat with faint patch boundaries, buffed aggregate and hairline splits.
+       float pxWeight=1.-smoothstep(.055,.41,px);
+       float islands=walkNoise(p*.16+5.*walkNoise(p*.047));
+       float aggregate=walkNoise(p*2.5)*.21+walkNoise(p*7.9)*.15+walkNoise(p*16.1)*.38;
+       float grit=.37*(aHash(floor(p*40.))-.5)+.32*(aHash(floor(p*19.2))-.5);
+       float crack=abs(walkNoise(p*.48+.065*walkNoise(p*3.8))-.45);
+       float hair=(1.-smoothstep(.001,.007+px*.04,crack))*smoothstep(.61,.76,islands);
+       float asphaltPatch=smoothstep(.63,.68,islands)*.081;
+       float fleck=smoothstep(.62,.72,aggregate)*.44;
+       float chips=(aggregate-.37+grit+fleck-.46*hair)*pxWeight;
+       float slate=dot(diffuseColor.rgb,vec3(.27,.54,.19));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13+.29*slate),.58)*
+         roadTint*vec3(1.044,1.03,.997)*(.78+variation+asphaltPatch+.74*chips+.38*gritFine+.22*gritSoft);
+       diffuseColor.rgb+=vec3(.011,.014,.018)*pow(1.-max(0.,normalize(cameraPosition-ap).y),5.);
+     }
+   }
   }
  `;
  for(const obj of scene.children){
   if(!obj.isMesh||!obj.material.vertexColors||obj.material.map)continue;
   const mat=obj.material,prior=mat.onBeforeCompile.bind(mat),key=mat.customProgramCacheKey();
-  const schoolWall=/一中 · (建筑 0[234]|勤学楼勤思楼|拱廊蓝窗|内院外廊|教学内院窗台|篮球场三层外廊|宿舍粉砖|宿舍背廊)/.test(obj.name);
-  const surface=(schoolWall?'#define YX_PORCELAIN\n':'')+surf+groundShade+(schoolWall?porcelain:'');
-  mat.customProgramCacheKey=()=>'ao-18-v2-'+schoolWall+'-'+key;
+  const schoolWall=/一中 · (建筑 0[234]|勤学楼勤思楼|拱廊蓝窗|内院外廊|教学内院窗台|篮球场三层外廊|三层楼西端|六层回廊|电视支架与山墙|宿舍粉砖|宿舍背廊)/.test(obj.name);
+  const vine=/花廊和庭院|石径与园凳|排水篦与石阶/.test(obj.name);
+   const surface=(vine?'#define YX_VINE\n':'')+(schoolWall?'#define YX_PORCELAIN\n':'')+surf+groundShade+(schoolWall?porcelain:'');
+  mat.customProgramCacheKey=()=>'ao-18-v3-'+vine+'-'+schoolWall+'-'+key;
   mat.onBeforeCompile=(sh,r)=>{
     prior(sh,r);
-    sh.uniforms.groundAO={value:mask};sh.uniforms.leafShade={value:leafShade};
+    sh.uniforms.tripNight=tripNight;sh.uniforms.campusGrain={value:campusGrain};
+     sh.uniforms.wallTint={value:sampleTint('wall',.59)};
+     sh.uniforms.roadTint={value:sampleTint('road',.78)};
+     sh.uniforms.rubberTint={value:sampleTint('track',.33)};
+     sh.uniforms.pavingTint={value:sampleTint('ground',.62)};
+     sh.uniforms.sunSlope=sunSlope;sh.uniforms.walkLight={value:walkLight};sh.uniforms.walkMix=walkMix;sh.uniforms.groundAO={value:mask};sh.uniforms.leafShade={value:leafShade};
     sh.vertexShader=vertex+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nap=position;an=normal;');
-    sh.fragmentShader=head+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+surface);
+    sh.fragmentShader=head+walkNoise+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+surface);
+    if(schoolWall)sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',`
+       if(tripNight>.001&&vertical>.66&&ap.y>1.2){
+         float suite=aHash(floor(vec2(wall.x/6.,(ap.y-.8)/6.05)));
+         float occupied=step(.29,suite)*smoothstep(.015,.19,tripNight-1.1*(suite-.29));
+         float windowBand=smoothstep(.61,1.9,mod(ap.y-.68,6.05))*(1.-smoothstep(4.98,5.92,mod(ap.y-.68,6.05)));
+         float glass=step(diffuseColor.r*1.28,diffuseColor.b)*step(.037,diffuseColor.b);
+         vec3 tube=mix(vec3(.78,.91,.87),vec3(1.,.768,.448),aHash(floor(wall/6.)));
+         outgoingLight+=tube*(.082*diffuseColor.rgb+.67*glass)*windowBand*occupied;
+       }
+       #include <opaque_fragment>`);
   };mat.needsUpdate=true;
  }
 }
@@ -917,25 +1085,43 @@ var readySun=true;{
 sources.sdFront={url:'@@asset:textures-067.png@@'};
 sources.sdGate={url:'@@asset:textures-068.png@@'};
 const pick={laneway:['wx1804','wx1817','wx1815','wx1803'],boards:['wx1803','a37'],gate1:['wx1801','wx2201','wx2210','b3','b8','b13','a3','v11'],archway:['wx2202','v24','a54','v26'],oldcourt:['wx1816','wx1807','wx1803','a37','wx2204','v50','b93'],library:['wx1808','v32','a55'],cliff:['wx2205','v64'],left:['wx1805','wx2208','b31','b98','v7'],all:['b81','b93','v7'],right:['b81','sdAir'],topv:['v7','b98'],quad:['a54','v28'],stone:['wx1802','b22','b3'],west:['wx1810','wx1805','v76','wx2203','b64'],gate2:['sdGate'],aerial:['sdAir','b81'],northwing:['sdAir','b81'],southwing:['sdFront','b84'],garden:['wx1814','wx2206','a50','b88'],dome:['b81','b84']};
- const localPhotos=/*local-photos*/{};
- Object.assign(sources,localPhotos);
- const captions={archive21:'南园 · 2026 年 10 月',archive22:'假山近景 · 2026 年 10 月',archive33:'藤廊 · 2026 年 7 月',archive6:'体艺馆 · 2026 年 7 月'};
- pick.garden.splice(1,0,...['archive21','archive22'].filter(k=>localPhotos[k]));
- if(localPhotos.archive6)pick.west.splice(1,0,'archive6');
+ const captions={};
  pick.underWest=pick.west;
  pick.courtWalk=pick.quad;
  pick.dorm=['b88','a50'];pick.dormRear=pick.dorm;
  pick.trackDay=['wx1805','wx1810'];pick.basketDay=pick.oldcourt;
- pick.arbor=localPhotos.archive33?['archive33']:pick.garden;
+ pick.arbor=pick.garden;pick.classFront=pick.quad;
+ const landRefs=location.protocol==='file:'?/*landscape-refs*/{}:{};
+ for(const k in gardenViews)pick[k]=pick[k==='camphorCliff'?'cliff':k==='stadium'?'west':k==='island'?'boards':'garden'].slice();
+ for(const [id,list] of Object.entries(landRefs)){
+   const k=id==='cliff'?'camphorCliff':id,ids=[];
+   for(const [key,label] of list){
+     if(!/^(local-[1-5]-\d{2}|campus-\d{2})$/.test(key))continue;
+     const dir=key.startsWith('campus-')?'local-campus/':'local-landscapes/';
+     sources[key]={url:dir+key+'.jpg'};captions[key]=label;ids.push(key);
+   }
+   const extras=ids.filter(key=>!pick[k]?.includes(key));
+   if(gardenViews[k]||['arbor','dorm','dormRear','courtWalk','classFront','underWest'].includes(k))pick[k]=[...extras,...pick[k]];
+   else if(pick[k])pick[k]=[...pick[k],...extras];
+   if(k!==id&&pick[id])pick[id]=[...pick[id],...ids];
+ }
+ pick.homeward=pick.laneway;
+ window.hasCampusRefs=!!landRefs.classFront;
  const choose=()=>document.querySelector('#menu button.on').id;
  let refIndex=0;
  function compare(next=false){
- const keys=pick[choose()]||pick.all;refIndex=next?(refIndex+1)%keys.length:0;
+ const frame=choose()==='journey'?({'老校门':'gate1','校训石':'stone','操场校道':'laneway','教学楼':'archway','楼梯口':'quad','二楼外廊':'courtWalk','教室':'classFront'}[campusTrip.label]):choose();
+ const keys=pick[frame]||pick.all;refIndex=next?(refIndex+1)%keys.length:0;
  const key=keys[refIndex],n=Number(key.slice(1));
+ el('refshot').onerror=captions[key]?()=>{
+   keys.splice(refIndex,1);refIndex--;compare(true);
+ }:null;
  el('refshot').src=sources[key].url;
  el('reftext').textContent=captions[key]?captions[key]+' · 本地参考　'+(refIndex+1)+' / '+keys.length:key.startsWith('wx')?('20'+key.slice(2,4)+' 年 · 永兴生活网　 '+(refIndex+1)+' / '+keys.length):Number.isFinite(n)?('视频 '+({v:'1',a:'2',b:'3'})[key[0]]+' · 约 '+(key.startsWith('v')?n-1:n-.5)+' 秒　 /　'+(refIndex+1)+' / '+keys.length):'树德中学 · 现场照片';
- if(choose()==='arbor'&&!localPhotos.archive33)el('reftext').textContent='南园周边参考 · '+el('reftext').textContent;
- if(choose()==='underWest')el('reftext').textContent='看台外观 · '+el('reftext').textContent;
+ if(choose()==='arbor'&&!captions[key])el('reftext').textContent='南园周边参考 · '+el('reftext').textContent;
+ if(choose()==='homeward')el('reftext').textContent='校道环境参考 · '+el('reftext').textContent;
+ if(choose()==='underWest'&&!captions[key])el('reftext').textContent='看台外观 · '+el('reftext').textContent;
+ if(choose()==='classFront'||choose()==='dormRear')el('reftext').textContent='建筑细节参考 · '+el('reftext').textContent;
  el('refNext').hidden=keys.length===1;
  }
  el('refNext').onclick=()=>compare(true);
@@ -946,9 +1132,8 @@ const pick={laneway:['wx1804','wx1817','wx1815','wx1803'],boards:['wx1803','a37'
 
 
 ;(()=>{
- // 原图只采样局部叶片和岩面，基于顶点位置铺在三维模型上。
- const tx=sources.archive21&&new T.TextureLoader().load(sources.archive21.url,()=>draw());
- if(tx){tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;}
+ // Only synthesised grains are packed. Photos stay in the local comparison directories.
+ const tx=campusGrain;
  const enabled={value:tx?1:0};
  const previous=el('tex').onclick;
  el('tex').onclick=()=>{enabled.value=tx&&!patchGroup.visible?1:0;previous()};
@@ -964,10 +1149,10 @@ const pick={laneway:['wx1804','wx1817','wx1815','wx1803'],boards:['wx1803','a37'
      vec2 uv26=vec2(dot(ap,vec3(.91,.06,.47)),dot(ap,vec3(.26,.92,-.48)));
      vec2 uvb=abs(fract(uv26*.73)*2.-1.);
      if(${leaf?'true':'false'} && diffuseColor.g>diffuseColor.r*1.075&&diffuseColor.g>diffuseColor.b*1.25){
-       vec3 leaves=texture2D(yxSurface,vec2(.109,.881)+uvb*vec2(.109,.086)).rgb;
+       vec3 leaves=vec3(texture2D(yxSurface,uv26*.33).b*.32);
        diffuseColor.rgb*=mix(vec3(1.),vec3(.79)+min(vec3(.41),1.35*leaves),detail26);
      }else if(${rock?'true':'false'}){
-       vec3 rock=texture2D(yxSurface,vec2(.539,.507)+uvb*vec2(.045,.094)).rgb;
+       vec3 rock=vec3(texture2D(yxSurface,uv26*.31).a*.31);
        diffuseColor.rgb*=mix(vec3(1.),.59+2.72*rock,detail26);
      }
      if(ap.y<1.25){

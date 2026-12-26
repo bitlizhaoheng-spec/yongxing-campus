@@ -7,7 +7,7 @@ function joinInterior(room,stair){
   scene.background=new G.Color(0xd9eaf3);
   const klass=new G.Group();klass.position.y=level;klass.name='教室、外廊';
   const steps=new G.Group();steps.rotation.y=pi/2;steps.position.set(px,0,pz);steps.name='留言楼梯';
-  scene.add(klass,steps);
+  scene.add(klass,steps);klass.userData.seats=room.scene.userData.seats;
   for(const src of room.scene.children){
     const m=src.clone();
     if(m.isLight){scene.add(m);continue}

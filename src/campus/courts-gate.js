@@ -220,6 +220,7 @@ function oldInk(txt,pt,y,a,w,h,color,vertical=false){
   const ink=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:m,transparent:true,depthWrite:false,alphaTest:.09}));
   ink.name=txt;ink.position.set(pt[0],y,pt[1]);ink.rotation.y=-a*rad;scene.add(ink);
 }
+const cliffCrowns=[];
 function oldCliff(){
   /* north-cliff-17-27 */
   // 17 远景用于定轮廓与字距，27 近景用于观察红褐岩缝、石栏和分层。尺度依原模型估计。
@@ -385,7 +386,9 @@ function oldCliff(){
   const crownGeo=new T.IcosahedronGeometry(1,0);
   function leaves(u,v,y,r,h,d,col){
     const [x,z]=pt(u,v);
-    stamp(crownGeo,x,z,y,r,d,h,360*R(),col);
+    const size=r>1?.79:1;
+    stamp(crownGeo,x,z,y,r*size,d*size,h*size,360*R(),col);
+    if(r>1)cliffCrowns.push([x,y,z,r,h,d,col,23]);
     if(typeof leafPositions!=='undefined')leafPositions.push([x,y,z,r*.93,h,d/r]);
   }
   const greens=['#4c7042','#45673d','#537b41','#40623b','#658246'];

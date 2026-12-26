@@ -197,7 +197,7 @@ function courtTrees(){
  }
  
  for(let v of [-29,-21,-13,-5,3,11])tree(...pt(85,v),4.25);
- for(let u=-47;u<=33;u+=3.4)if(Math.abs(u+29)>2)stamp(ball,...pt(u,-48.3),1.93,2.38,1.77,1.67,24,'#64824d');
+ for(let u=-47;u<=33;u+=3.4)if(Math.abs(u+29)>2)stamp(ball,...pt(u,-48.3),1.84,1.94,1.48,1.31,24,'#64824d');
 }
 
 
@@ -211,12 +211,16 @@ capsule(622,630,155,84,13,'#b15440',.27);capsule(622,630,136,65,13,'#84a766',.51
 layer('初中 · 楼群');
 building(562,501,51,22,3,13,0);building(704,560,101,20,6,13,0);building(664,568,38,20,6,103,0);building(742,586,39,18,6,103,0);gymRoof();southernBlock();building(667,756,110,23,3,13,3);building(787,588,80,19,4,106,3);
 layer('绿地与步道');box(445,588,164,47,.38,'#91aa74',13,.3);box(432,415,49,24,.34,'#84a878',13,.3);
+// All three layers of the freestanding athletics sign share the same rotation.
+const fieldSignAngle=67;
+const walkTrees=/*walk-trees*/[], walkMix={value:0},walkLeafTips=[];
+const isWalkTree=(x,z)=>walkTrees.some(([a,b])=>Math.hypot(x-a,z-b)<.17);
 const treeOrigins=[],leafPositions=[];const leafCluster=new T.IcosahedronGeometry(1,1);
 const branchGeo=new T.CylinderGeometry(.64,1,1,6).toNonIndexed();
 let fseed=7141;
 function rng(){fseed=fseed*16807%2147483647;return fseed/2147483647}
 function plant(x,z,r,k,d){treeOrigins.push([x,z,r]);
- const storePart=active;layer('校园绿化 · 树冠和树干');
+ const storePart=active,onWalk=isWalkTree(x,z);layer(onWalk?'旧校道 · 树冠和树干':'校园绿化 · 树冠和树干');
  const v=r*(.78+.28*k),h=r*(.92+.34*d)+4.4;
  const trunk=0x635343;
  stamp(branchGeo,x,z,h*.42,.335+r*.022,.335+r*.022,h*.84,k*130,trunk);
@@ -239,7 +243,7 @@ function plant(x,z,r,k,d){treeOrigins.push([x,z,r]);
  for(let j=0;j<15;j++){
   let phi=j*2.399+6*d,ax=j===0?0:(j<=9?.6:.36),u=ax*v*C(phi),w=ax*v*S(phi),b=(j===0?.11:(j<=9?-.23:.35))+.43*rng();
   const rr=v*(j===0?.74:.33+.2*rng()),hh=rr*(.74+.55*rng()),stretch=.8+rng()*.37;
-  leafPositions.push([x+u,h+b*v,z+w,rr,hh,stretch]);const lum=(.82+.42*rng())*(1+b*.36);
+  leafPositions.push([x+u,h+b*v,z+w,rr,hh,stretch,onWalk]);const lum=(.82+.42*rng())*(1+b*.36);
   let prev=-1;
   for(let n=0;n<p.length;n+=3){
    let nx=p[n],ny=p[n+1],nz=p[n+2],t=.95+.16*S(13.5*nx+25*nz+9.6*ny+j*3.76);

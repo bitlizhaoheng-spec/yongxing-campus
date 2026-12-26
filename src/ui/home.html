@@ -90,14 +90,151 @@ body:not(.inside) #indoors,#campusGuide [hidden],#indoors [hidden],#pupilHud #en
 }
 @media(max-width:580px){#campusGuide .up{top:78px;left:12px;right:auto}#campusGuide #pinLayer .pin:last-child{display:none}#campusGuide .rail button,#indoors .rail button{padding:8px}}
 @media(max-height:490px){#campusGuide .rail{display:flex}#campusGuide .hint,#indoors .hint{display:none}#indoors #joy{bottom:65px}#pupilHud #entryDoor{top:calc(var(--top) + 86px)}}
+
+#campusGuide #walkLocations,#campusGuide #gardenLocations{display:contents}
+#campusGuide.gardenMode #walkLocations,#campusGuide:not(.gardenMode) #gardenLocations,#campusGuide.gardenMode #laneSwap{display:none}
+#campusGuide #lanePlaces,#campusGuide #gardenLaunch{background:#efe4bd;color:#3f502b}
+#campusGuide #laneLaunch{background:#215945;color:#fff}
+#campusGuide #lanePanel{box-sizing:border-box;margin:auto;width:fit-content;max-width:96vw;flex-wrap:wrap;justify-content:center}
+#campusGuide:not(.routeMode) #lanePanel,#campusGuide.routeMode :is(.rail,.scenic){display:none}
+@media(min-width:731px) and (max-width:1020px){#campusGuide .rail button{font-size:12px;padding:9px 8px}}
+@media(max-height:490px){#campusGuide .rail{flex-wrap:wrap}#campusGuide.gardenMode #lanePanel button{padding:5px}}
+#campusGuide #lanePanel [data-map="homeward"]{background:#ffe1b6;color:#77391e}
+#campusGuide #lanePanel [data-map="homeward"][aria-pressed=true]{background:#974726;color:#fff8e4}
+#campusGuide #walkWith{background:#245447;color:#fff;min-width:80px}
+#campusGuide #lanePlay{background:#dceadd;color:#1e4536;min-width:76px}
+#laneTime{width:clamp(88px,14vw,200px);accent-color:#1b5a49;cursor:pointer}
+#campusGuide.routeMode .hint,#campusGuide.routeMode.laneClean > *{display:none!important}
+#campusGuide #lanePanel button{padding:9px 12px}
+#campusGuide:not(.nearview) #tones{display:none}
+#campusGuide #tones{position:absolute;right:22px;top:77px;padding:4px;gap:2px}
+#campusGuide #tones button{font-size:13px;padding:6px 11px}
+#campusGuide #laneMemory[aria-pressed=true]{background:#92523c;color:#fff}
+#campusGuide #tones button:disabled{opacity:.48;cursor:default}
+@media(max-width:930px){#campusGuide #tones{right:14px;top:68px}}
+@media(max-width:730px){#campusGuide #tones{right:10px;top:58px}#campusGuide #tones button{font-size:12px;padding:5px 9px}}
+@media(max-width:580px){#campusGuide #tones{right:auto;top:126px;left:12px}}
+#campusGuide #tripLaunch{background:#82422c;color:#fff}
+#campusGuide:not(.routeMode) :is(#tripRoute,#conditions),#campusGuide:is(.gardenMode,.withFriends) #tripRoute{display:none}
+#campusGuide :is(#tripRoute,#conditions){box-sizing:border-box;margin:0 auto 5px;max-width:96vw;width:fit-content;justify-content:center;flex-wrap:wrap}
+#campusGuide :is(#tripRoute,#conditions) button{font-size:13px;padding:6px 10px}
+#campusGuide #tripStops{display:contents}
+#campusGuide #tripClock{font-size:12px;min-width:115px;text-align:center;font-variant-numeric:tabular-nums}
+#campusGuide #conditions label{padding:0 7px;font-size:12px}
+#tripQuality{border:0;border-radius:6px;padding:5px;color:#194d43;background:#e0eee0;cursor:pointer;font:inherit}
+#campusGuide #tripRoute #lanePlay{background:#215945;color:white}
+#campusGuide #conditions #tripStudy[aria-pressed=true]{background:#354473}
+#campusGuide #conditions #tripRain[aria-pressed=true]{background:#376282}
+@media(max-width:1040px){#campusGuide .rail{flex-wrap:wrap;max-width:96vw;box-sizing:border-box}}
+@media(max-width:730px){#campusGuide .rail #tripLaunch{grid-column:span 2}
+#campusGuide :is(#tripRoute,#conditions) button{font-size:11px;padding:5px}
+#campusGuide #tripClock{min-width:90px;font-size:11px}
+#campusGuide #lanePanel button{padding:5px 6px!important}}
+@media(max-width:580px){#campusGuide #tripStops{display:flex;width:100%;overflow:auto;justify-content:safe center}
+#campusGuide #tripStops button{padding:4px}
+#campusGuide #lanePanel{display:flex;justify-content:start;flex-wrap:nowrap;overflow-x:auto}
+#campusGuide #conditions{gap:0}#campusGuide #conditions label{padding:0 3px}
+#campusGuide .rail #tripLaunch{grid-column:1/-1}}
+@media(max-height:490px){#campusGuide #tripStops{display:none}#campusGuide :is(#conditions,#tripRoute,#lanePanel){padding:2px;margin-bottom:2px}
+#campusGuide :is(#conditions,#tripRoute,#lanePanel) button{padding:3px 6px;font-size:11px}}
+/* The chapter row replaces the repeated viewpoint shortcuts on the continuous walk. */
+#campusGuide.inTrip #walkLocations [data-map]:not([data-map=homeward]),#campusGuide.inTrip #laneSwap{display:none}
+#campusGuide.inTrip .lower{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;column-gap:6px;width:min(920px,97vw)}
+#campusGuide.inTrip #tripRoute{width:100%;margin-bottom:7px}
+#campusGuide.inTrip #conditions,#campusGuide.inTrip #lanePanel{margin:0}
+#campusGuide.inTrip #lanePanel button{font-size:13px;padding:6px 10px}
+@media(max-width:900px){
+ #campusGuide #tripRoute button,#campusGuide.inTrip #lanePanel button,#campusGuide.inTrip #conditions button{font-size:12px;padding:5px 6px}
+ #campusGuide.inTrip #conditions,#campusGuide.inTrip #lanePanel{margin-bottom:3px}
+}
+@media(max-width:730px){#campusGuide #tripStops{width:100%;display:flex;justify-content:safe center;overflow-x:auto}#campusGuide #tripStops button{font-size:11px;padding:4px}}
+@media(max-height:490px){#campusGuide #tripStops{display:none}#campusGuide.inTrip #tripRoute{width:fit-content;margin:0 0 3px}}
+#campusGuide:not(.lifeMode) #lifeShots,#campusGuide.lifeMode :is(#tripRoute,#lifeLaunch,#lanePlaces),#campusGuide.gardenMode #lifeLaunch{display:none}
+#campusGuide #lifeShots{box-sizing:border-box;max-width:96vw;flex-wrap:wrap;justify-content:center;margin:0 auto 6px;padding:4px}
+#campusGuide #lifeShots button{font-size:13px;padding:6px 11px}
+#campusGuide #lifeShots [aria-pressed=true],#campusGuide #lifeLaunch{background:#8c482b;color:#fff}
+@media(max-width:520px){#campusGuide #lifeShots button{font-size:11px;padding:5px}}
+#campusGuide #laneSwap{background:#f2e6bd;color:#52421b}
+@media(max-width:930px){#campusGuide .rail :is(#laneLaunch,#gardenLaunch){grid-column:span 2}#campusGuide #lanePanel button{font-size:12px;padding:8px}}
+#campusGuide #clockLaunch,#campusGuide #timeLaunch{background:#754530;color:#fff}
+#campusGuide:not(.clockMode) #eveningPanel,#campusGuide.clockMode :is(#tripRoute,#lifeShots,#lanePanel,#skyToggle,#photos,#tools,#clockLaunch,#tripStudy,#tripRain,#tripDay),
+#campusGuide:not(.clockMode) :is(#clockClean,#clockExit){display:none!important}
+#campusGuide.clockMode .lower{display:flex;flex-direction:column;align-items:center;gap:6px}
+#campusGuide.clockMode #conditions{margin:0;gap:4px}
+#campusGuide #eveningPanel{flex-direction:column;gap:7px;padding:9px 12px;box-sizing:border-box;width:min(675px,96vw)}
+#eveningPanel :is(.timeRail,.clockChapters){display:flex;align-items:center;width:100%;gap:5px;justify-content:center}
+#campusGuide #eveningPanel button{font-size:13px;padding:6px 11px}
+#campusGuide #clockPlay{background:#174e43;color:#fff;min-width:76px}
+#clockNow{font-size:19px;letter-spacing:.03em;font-weight:750;font-variant-numeric:tabular-nums;margin:0 6px}
+#clockSeek{accent-color:#a75633;min-width:0;flex:1;cursor:pointer}
+#eveningPanel select{color:#204942;background:#eee8d8;font:inherit;font-size:13px;padding:6px 5px;border:none;border-radius:7px;cursor:pointer}
+#campusGuide #eveningPanel [aria-pressed=true]{background:#874726;color:#fff}
+#campusGuide #clockExit{background:#e2eddf}
+@media(max-width:730px){
+ #campusGuide #eveningPanel{width:min(96vw,570px);padding:6px}
+ #campusGuide #eveningPanel button,#campusGuide.clockMode #conditions button{padding:5px;font-size:11px}
+ #eveningPanel :is(.timeRail,.clockChapters){gap:1px;flex-wrap:wrap}
+ #eveningPanel select{font-size:11px;padding:5px 2px}
+ #clockNow{font-size:15px;margin:0 4px}
+ #campusGuide #clockPlay{min-width:57px}
+ #campusGuide.clockMode .up{top:12px;right:9px;left:auto}
+ #campusGuide.clockMode #tones{top:77px;left:auto;right:9px}
+ #campusGuide.clockMode .brand b{font-size:13px}
+ #campusGuide.clockMode .brand span{font-size:11px;letter-spacing:0}
+}
+@media(max-height:480px){#campusGuide.clockMode .lower{gap:2px}#campusGuide #eveningPanel{gap:1px;padding:3px}#campusGuide #eveningPanel button{padding:3px 8px}}
 </style>
 <section id="campusGuide" aria-label="校园总览">
  <div class="brand"><b>永兴一中老本部 · 树德中学</b><span>湖南永兴　/　2018 年校园复原　·　尺寸估算</span></div>
  <div class="up floater">
  <button id="crowdSwitch">路人 · 开</button><button id="skyToggle">午后</button><button id="photos">实景对照</button><button id="tools">全部地点与工具</button>
  </div>
+ <div id="tones" class="floater" role="group" aria-label="镜头色调">
+ <button id="laneNatural" aria-pressed="false" title="自然色调 · 保留现场光色">自然色调</button>
+ <button id="laneMemory" aria-pressed="true" title="回忆色调 · 轻柔暖光与细颗粒">回忆色调</button>
+ </div>
  <div id="pinLayer"></div>
  <div class="lower">
+ <div id="tripRoute" class="floater" role="group" aria-label="从校门到教室">
+  <button id="lanePlay">走到教室</button>
+  <input type="range" id="laneTime" min="0" max="1000" value="0" aria-label="校门至教室进度">
+  <span id="tripClock">老校门  0:00 / 2:13</span><div id="tripStops"></div>
+ </div>
+ <div class="floater" id="lifeShots" role="group" aria-label="课后片段">
+  <button data-life="wait">楼下等你</button><button data-life="books">送作业本</button><button data-life="game">放学打球</button>
+  <button id="lifeReturn">回到校道</button>
+ </div>
+ <div id="eveningPanel" class="floater" role="group" aria-label="校园作息">
+   <div class="timeRail">
+     <button id="clockPlay">开始播放</button>
+     <output id="clockNow" for="clockSeek">17:00</output>
+     <input id="clockSeek" type="range" min="0" max="150" value="0" step=".1" aria-label="校园时间">
+     <select id="clockRate" aria-label="时间流速"><option value=".5">慢放</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+     <select id="clockLens" aria-label="镜头位置">
+       <option value="auto">自动跟拍</option><option value="lane">操场校道</option>
+       <option value="wait">教学楼下</option><option value="game">篮球场</option><option value="west">西边天际</option>
+       <option value="quad">内院看楼</option><option value="books">二楼外廊</option><option value="room">教室</option>
+     </select>
+   </div>
+   <div class="clockChapters">
+    <button data-minute="0">下课铃</button><button data-minute="8">等同学</button><button data-minute="22">篮球场</button>
+    <button data-minute="43">放学路</button><button data-minute="65">日落</button><button data-minute="89">亮灯</button>
+    <button data-minute="120">晚自习</button>
+   </div>
+ </div>
+ <div id="conditions" class="floater" role="group" aria-label="校园环境">
+  <button id="tripDay" aria-pressed="true">晴天</button><button id="tripRain">雨后校园</button><button id="tripStudy">晚自习</button>
+  <button id="clockLaunch">校园作息</button><button id="clockClean" title="按 H 切换界面">隐藏界面</button><button id="clockExit">回到漫游</button>
+  <button id="tripAudio" aria-pressed="false">环境音 · 关</button>
+  <label>画质 <select id="tripQuality" aria-label="画质"><option value="0">流畅</option><option value="1" selected>均衡</option><option value="2">高清</option></select></label>
+ </div>
+ <div class="floater" id="lanePanel" role="group" aria-label="2018 校道试览">
+ <div id="walkLocations"><button id="meetPair" hidden aria-pressed="false">同学近景</button><button id="walkWith" hidden aria-pressed="false">一起走</button>
+ <button data-map="gate1">老校门</button><button data-map="stone">校训石</button>
+ <button data-map="boards">宣传栏</button><button data-map="laneway">操场弯道</button><button data-map="homeward" title="从操场沿着夕阳望向老校门">放学路上</button>
+ </div><div id="gardenLocations"></div><button id="lifeLaunch">课后片段</button><button id="lanePlaces">看园林</button>
+ <button id="laneSwap">看原版</button><button id="laneClean" title="隐藏界面（H），轻点画面恢复">隐藏界面</button><button id="laneExit">返回全景</button>
+ </div>
  <div class="scenic floater" role="group" aria-label="一中老校区近景">
  <button data-map="archway">教学楼</button><button data-map="courtWalk">内院</button><button data-map="laneway">操场校道</button><button data-map="classFront">教室</button><button data-map="dorm">宿舍楼</button><button data-map="trackDay">跑操</button><button data-map="basketDay">篮球场</button><button data-map="gate1">老校门</button><button data-map="arbor">藤廊</button><button data-map="garden">南园假山</button><button data-map="west">体艺馆</button><button data-map="underWest">看台下</button>
  <button id="rearScenic" hidden>看晾晒廊</button>
@@ -105,7 +242,7 @@ body:not(.inside) #indoors,#campusGuide [hidden],#indoors [hidden],#pupilHud #en
  </div>
  <div class="rail floater">
  <button data-map="all">两校全景</button><button data-map="left">一中本部</button><button data-map="right">树德中学</button><button data-map="topv">俯视图</button><i></i>
- <button id="walkInside">走去教室</button><button id="walkPeople">人物漫游 ↗</button>
+ <button id="laneLaunch">2018 写实校道</button><button id="tripLaunch">校门到教室</button><button id="timeLaunch">校园作息</button><button id="gardenLaunch">园林寻景</button><button id="walkInside">走去教室</button><button id="walkPeople">人物漫游 ↗</button>
  </div>
  <div class="hint">拖动旋转　·　滚轮缩放　·　右键平移　·　点击地标查看近景</div>
  </div>
