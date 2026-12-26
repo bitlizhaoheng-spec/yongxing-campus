@@ -80,7 +80,8 @@ function moveTeam(dt){
   if(hypot(p.x-x,p.z-z)<.055){
    route.shift();
    if(!route.length){
-    if(walkingTo>=0){area=[0,1,2,3,1,1,2,0,1,1,1,1][walkingTo];quest.point(goal());if(walkingTo>=9){
+    if(walkingTo===radioPath.id){faceRadio(p);matchUI()}
+    else if(walkingTo>=0){area=[0,1,2,3,1,1,2,0,1,1,1,1][walkingTo];quest.point(goal());if(walkingTo>=9){
        p.h=yaw=floorLink.toYaw(walkingTo===9?-2.852:walkingTo===10?-2.88:-pi/2);
        tilt=walkingTo===11?.08:.28;el('pupilToast').hidden=true;
      }else if(walkingTo===8){
@@ -169,6 +170,9 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','whee
  },{capture:true,passive:false});
 }
 const api=window.__play={active:false,paint,status,action};api.freeze=()=>{clearInput();unpainted.clear();cancelRoute();standDown();cancelAnimationFrame(raf);raf=0;api.active=false};
+api.clearInput=clearInput;
+api.visitRadio=(quick=false)=>visit(radioPath.id,quick);
+api.radioDesk=radioPath.desk;api.radioPoint=radioPath.point;
 api.thaw=()=>{api.active=true;paint();wake()};
 if(QA)api.schoolPath={ground,pathing,plan,places};
 api.pupils=()=>names.map((name,i)=>({name,female:hair[i],scale:groups[0][i].model.root.scale.x}));

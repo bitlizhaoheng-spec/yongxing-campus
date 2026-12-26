@@ -27,6 +27,7 @@ navigation/checkpoints.js
 football/campus-ball.js
 navigation/pathfinding.js
 actors/squads.js
+radio/access.js
 actors/controls.js
 navigation/route.js
 actors/movement.js
@@ -43,4 +44,8 @@ ui/home.html
 interior/world.js
 actors/pedestrians.js
 ui/home.js
+radio/booth.js
+radio/panel.html
+radio/sound.js
+radio/station.js
 ui/end.html

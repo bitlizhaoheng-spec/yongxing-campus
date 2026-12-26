@@ -64,7 +64,7 @@ const np=el('crowdSwitch');
 let nowVisible=true,frame=0,prev=performance.now(),countdown=0;
 np.hidden=!pedestrians;
 const updateCrowd=now=>{
- if(document.hidden||!nowVisible||body.classList.contains('inPractice')||body.classList.contains('gallery')||body.classList.contains('inSchool')){
+ if(document.hidden||!nowVisible||el('radioPanel')?.open||body.classList.contains('inPractice')||body.classList.contains('gallery')||body.classList.contains('inSchool')){
     prev=now;return
  }
  pedestrians?.update(Math.min(.18,(now-prev)/1000));prev=now;

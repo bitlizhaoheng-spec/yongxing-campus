@@ -1,19 +1,34 @@
 function plan(x,z,id=-1){
  const p=current(),f=window.floorLink;
- const inRoom=f.inside(p.x,p.z);
- if(id<0&&inRoom)return;
+ const inRoom=f.inside(p.x,p.z),radio=id===radioPath.id,onStage=radioPath.inside(p.x,p.z);
+ if(id<0&&(inRoom||onStage||radioPath.inside(x,z)))return;
  if(x<44||x>872||z<85||z>865)return;
  let lead=[],tail=[],a=p.x,b=p.z;
- if(inRoom&&id>=8){
+ if(radio&&onStage){
+  route=radioPath.stairs(a,b,true);
+ }else if(inRoom&&id>=8&&!radio){
   route=f.route(a,b,id);
  }else{
   if(inRoom){
    lead=f.route(a,b,8);[a,b]=f.exit;
   }
-  if(id>=9){
+  if(onStage){
+   lead=radioPath.stairs(a,b,false);[a,b]=lead.at(-1);
+   // 从中场穿到东侧过街口，避开大步长寻路在北梯与跑道间的死角。
+   if(id>=8){
+    const cross=pathing.find(a,b,311,333);
+    if(cross.length){lead.push(...cross);[a,b]=lead.at(-1)}
+   }
+  }
+  if(radio){
+   tail=radioPath.stairs(a,b,true);[x,z]=tail.shift();
+  }else if(id>=9){
    [x,z]=f.exit;tail=f.route(x,z,id);
   }
-  if(id>=8&&hypot(a-x,b-z)>18){
+  if(radio){
+   route=pathing.find(a,b,x,z);
+   if(!route.length)route=pathing.find(a,b,x,z,1.25);
+  }else if(id>=8&&hypot(a-x,b-z)>18){
     let q=pathing.find(a,b,412,329);
     if(!q.length)q=pathing.find(a,b,412,329,2.35);
     const last=q.length?pathing.find(...q.at(-1),x,z,.62):[];
@@ -26,12 +41,24 @@ function plan(x,z,id=-1){
  else if(id>=0)hud.toast('前往'+places[id][2]+' · 方向键可接管');
  routeUI();wake()
 }
+function faceRadio(p){
+ area=p.region=1;p.h=p.look=yaw=radioPath.yaw;tilt=.26;radius=8.55;
+ quest.point(goal());el('pupilToast').hidden=true;
+}
 function visit(id,quick=false){
  if(!api.active)action('enter');
  if(soccer)stopBall();
  if(photo)follow();
  clearInput();cancelRoute();standDown();
  const p=current(),f=window.floorLink;
+ if(id===radioPath.id){
+  el('pPlace').value=String(id);
+  if(quick){
+   [p.x,p.z]=radioPath.point;p.y=ground.floor(p.x,p.z);
+   p.vy=p.air=p.speed=0;faceRadio(p);pose(p);matchUI();
+  }else plan(...radioPath.point,id);
+  paint();wake();return;
+ }
  if(quick){
    [p.x,p.z]=f.exit;p.y=ground.floor(p.x,p.z);
    p.vy=p.air=p.speed=0;p.h=yaw=pi*167/180;tilt=.17;pose(p);

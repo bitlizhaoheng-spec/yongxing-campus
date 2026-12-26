@@ -13,6 +13,12 @@ for(let i=0;i<3;i++){
   const wa=a.testWalk(9),d=Math.hypot(...f.dest(9).map((n,k)=>n-[p.x,p.z][k]));
   const wb=a.testWalk(8),r=Math.hypot(...f.dest(8).map((n,k)=>n-[p.x,p.z][k]));
   if(d>.12||r>.12)out.bad.push([i,j,...src,d,r,wa,wb]);
+  // 教学楼门口到主席台，再进教室，返回主席台，走到中场。
+  for(const id of [12,9,12,4]){
+    const path=a.testWalk(id),[x,z]=id===9?f.dest(9):a.schoolPath.places[id];
+    if(Math.hypot(p.x-x,p.z-z)>.12||(id===12&&Math.abs(p.y-5.875)>.02))
+      out.bad.push([i,j,id,path,p.y]);
+  }
   out.total++;p.x=src[0];p.z=src[1];p.y=a.ground.floor(p.x,p.z);a.pose(p)
  }
 }

@@ -1,4 +1,4 @@
-function makeGround(scene) {
+function makeGround(scene,stage) {
   const size = 8, radius = .54, grid = new Map();
   const cell = x => Math.floor(x / size);
   const key = (i,j) => i + 65536*j;
@@ -47,6 +47,8 @@ function makeGround(scene) {
     }
   }
   function floor(x,z) {
+    const deck=stage?.floor(x,z);
+    if(deck!=null)return deck;
     const g=grid.get(key(cell(x),cell(z)));
     let y=0;
     if(g) for(const t of g.top) {
@@ -62,6 +64,8 @@ function makeGround(scene) {
     const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.32));
     dx/=n; dz/=n;
     for(let i=0;i<n;i++) {
+      const stair=stage?.step(x,z,dx,dz);
+      if(stair){[x,z]=stair;continue}
       const foot=floor(x,z);
       let a=x+dx, b=z+dz;
       for(let j=0;j<3;j++) {

@@ -2,7 +2,7 @@ const areas=gameAreas(), pi=Math.PI, {sin,cos,hypot,atan2}=Math;
 areas[1].start=[225.777,359.716,1.854602];
 areas[2].start=[367.472,509.445,1.631898];
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
-const ground=makeGround(scene), team=new T.Group(), quest=gameQuest(scene,ground);
+const ground=makeGround(scene,radioPath), team=new T.Group(), quest=gameQuest(scene,ground);
 const gc=new T.PerspectiveCamera(47,1,.1,2000), QA=location.hash==='#qa';
 const accountKey='yx-actors-world-2018-v2',saved=(()=>{try{return JSON.parse(localStorage.getItem(accountKey))||{}}catch{return {}}})();
 const names=Array.from({length:7},(_,i)=>typeof saved.names?.[i]==='string'?saved.names[i].trim().slice(0,10):['曹轩','曹航','王伯柱','杨俊杰','李兆亨','史昀斌','黄世康'][i]);
@@ -122,7 +122,7 @@ function setSquad(to){
 const current=()=>people[selected], goal=()=>areas[area].goals[done[area]];
 function status(){
  const p=current(),g=goal();
- return {active:api.active,area,squad,selected,photo,names:rosterNames[squad],numbers:jerseyNos[squad-1],female:!squad&&hair[selected],x:p.x,z:p.z,y:p.y,air:p.air,done:done[area],target:g?.[2]||'',distance:g?Math.round(hypot(g[0]-p.x,g[1]-p.z)/1.75):0}
+ return {active:api.active,area,squad,selected,photo,yaw,names:rosterNames[squad],numbers:jerseyNos[squad-1],female:!squad&&hair[selected],x:p.x,z:p.z,y:p.y,air:p.air,done:done[area],target:g?.[2]||'',distance:g?Math.round(hypot(g[0]-p.x,g[1]-p.z)/1.75):0}
 }
 function positionTeam(){
  photo=true;clearInput();cancelRoute();standDown();
@@ -144,6 +144,7 @@ function paint(){
  const width=canvas.clientWidth,height=canvas.clientHeight;
  if(!width||!height)return;
  const ar=width/height;gc.aspect=ar;
+ if(gc.view?.enabled)gc.clearViewOffset();
  if(photo){
   const [x,z]=groupShot;
   const f=ground.floor(x,z),r=clamp((squad?17.3:10.1)/Math.max(ar,.48),squad?12.1:9.9,squad?37:23)*radius;
@@ -154,6 +155,28 @@ function paint(){
  }else{
   if(window.onSchoolLevel?.(current().x,current().z)){
    window.floorLink.viewCamera(gc,current(),yaw,tilt,!!route.length)
+  }else if(radioPath.inside(current().x,current().z)){
+   const p=current();
+   if(p.y<5.86){
+    // 狭窄的台阶下方有挑檐，改用人眼高度避免镜头穿过混凝土。
+    gc.near=.045;gc.fov=71;
+    const up=route.length?Math.atan2(ground.floor(...route[0])-p.y,hypot(p.x-route[0][0],p.z-route[0][1]))*.69:.2-tilt;
+    gc.position.set(p.x,p.y+2.62+p.air*.36,p.z);
+    gc.lookAt(p.x+sin(yaw),gc.position.y+Math.tan(up),p.z+cos(yaw));
+    p.model.root.visible=false;
+   }else{
+    const y=p.y+1.86+p.air*.48,d=Math.min(6.1,radius*.68);
+    const dx=-sin(yaw)*d+cos(yaw)*2.44,dz=-cos(yaw)*d-sin(yaw)*2.44;
+    const h=y+d*tilt+.7,t=ground.camera(p.x,p.z,dx,dz,y,h);
+    // 竖屏多留一些水平视野。打开调音面板时为右侧控件留出空间。
+    gc.near=.075;gc.fov=2*atan2(.499*clamp(.89/ar,1,1.95),1)*180/pi;
+    if(width>730&&el('radioPanel')?.open){
+     gc.setViewOffset(width,height,clamp(321-width*.17,74,184),0,width,height);
+    }
+    gc.position.set(p.x+t*dx,y+(h-y)*t,p.z+t*dz);
+    gc.lookAt(p.x+sin(yaw)*1.62,y+.15,p.z+cos(yaw)*1.62);
+    p.model.root.visible=t*d>.92;
+   }
   }else{
   gc.near=.1;
   const p=current(), dx=-sin(yaw)*radius-(soccer?2.95:0)*cos(yaw),dz=-cos(yaw)*radius+(soccer?2.95:0)*sin(yaw),origin=p.y+1.93+p.air*.53,end=origin+radius*tilt;
@@ -209,6 +232,7 @@ const st=document.createElement('style');st.textContent=[
 ].join('');document.head.appendChild(st);
 const places=areas.map((v,i)=>[...v.start.slice(0,2),v.name]);
 places.push([311,333,'足球场中场'],[344,235,'校训石壁'],[375,571.86,'藤架花廊'],[322,513,'树池旁'],[424.71,318.53,'教学楼入口'],[424.71,318.53,'二层教室'],[424.71,318.53,'二层外廊'],[424.71,318.53,'留言楼梯']);
+places.push([...radioPath.point,'校园广播站']);
 walkButtons.innerHTML='<select id="pPlace" aria-label="步行目的地"></select><button id="pRoute">跑过去</button><button id="pFollow">结伴走</button>';
 places.forEach(([x,z,n],i)=>el('pPlace').add(new Option(n,String(i))));
 el('pPlace').value='9';
