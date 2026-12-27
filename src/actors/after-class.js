@@ -129,14 +129,14 @@ function makeAfterClass({person,ground,cloth,ink,quad}){
  const toss=(a,b,t,d)=>a.clone().lerp(b,t).addScaledVector(up,.5*gravity*d*d*t*(1-t));
  const up=vec(0,1,0),bounceTimes=[1.49,2.17,5.46];
  const board=vec(-3.9,3.08,-16.48),wing=vec(5.61,3.05,-14.56),release=vec(-3.82,4.89,-16.56);
- const cradle=vec(1.52,2.92,-22.8),floor=vec(.32,1.21,-24.01);
+ const cradle=vec(1.52,2.92,-22.8),floor=vec(.32,sportY+.208,-24.01);
  function ballAt(t){
    if(t<.34)return wing.clone();
    if(t<1.06)return toss(wing,board,(t-.34)/.72,.72);
    if(t<1.15)return board.clone();
    if(t<2.51){
      const f=((t-1.15)/.68)%1;
-     return vec(-4.23+.33*cos(2*PI*f),1.21+1.87*(1-4*Math.min(f,1-f)**2),-16.48+.15*sin(2*PI*f));
+     return vec(-4.23+.33*cos(2*PI*f),floor.y+(board.y-floor.y)*(1-4*Math.min(f,1-f)**2),-16.48+.15*sin(2*PI*f));
    }
    if(t<3.23)return board.clone().lerp(release,s(t,2.64,3.23)).addScaledVector(up,-.41*cue(t,2.48,3.01,.25));
    if(t<4.36)return toss(release,rim,(t-3.23)/1.13,1.13);

@@ -47,7 +47,7 @@ function flatUV(label,source,cx,cz,u,v,w,h,a,y,quad,tilt=0){
  for(let i=-10;i<10;i++){
   let n=12,lo=Math.max(-67.84,i*96/14),hi=Math.min(67.84,(i+1)*96/14),off=(i%2)?414:520;
   for(let j=0;j<n;j++){
-   let p=(c,s)=>{let u=lo+(hi-lo)*c/n,v=s*edge(u);return [u,v,.875,548+v*4.0,off+30*c/n]};
+   let p=(c,s)=>{let u=lo+(hi-lo)*c/n,v=s*edge(u);return [u,v,sportY,548+v*4.0,off+30*c/n]};
    quad(p(j,-1),p(j,1),p(j+1,1),p(j+1,-1))
   }
  }
@@ -57,17 +57,17 @@ function flatUV(label,source,cx,cz,u,v,w,h,a,y,quad,tilt=0){
   for(let j=0;j<64;j++){
    function p(k,w){
     let ang=-Math.PI/2+Math.PI*(j+k)/64,r=32.55+w*9.38;
-    return asphalt(s*(35.5+C(ang)*r),s*S(ang)*r,.491,k,w)
+    return asphalt(s*(35.5+C(ang)*r),s*S(ang)*r,sportY,k,w)
    }
    quad(p(0,1),p(0,0),p(1,0),p(1,1))
   }
   for(let i=0;i<8;i++){
-   let p=(k,w)=>asphalt(s*(-35.5+71*(i+k)/8),-s*(32.53+w*9.36),.492,k,w);
+   let p=(k,w)=>asphalt(s*(-35.5+71*(i+k)/8),-s*(32.53+w*9.36),sportY,k,w);
    quad(p(0,1),p(0,0),p(1,0),p(1,1))
   }
  }
  for(let i=0;i<21;i++){
-  let p=(k,w)=>asphalt(-108.37+(i+k)*198.74/21,-46.66+w*9.9,.535,k,w);
+  let p=(k,w)=>asphalt(-108.37+(i+k)*198.74/21,-46.66+w*9.9,sportY,k,w);
   quad(p(0,0),p(0,1),p(1,1),p(1,0))
  }
  panel('树德 · 田径场连续胶面','#ebc2b8');
@@ -159,16 +159,16 @@ for(let j=-22;j<=22;j++){
   for(let i=0;i<stripes;i++){
     const id=i%2?'yxTurfB':'yxTurfA',q=full(id,9);
     flatUV('一中 · 草坪 '+(i+1),id,296,336,(i+.5-stripes/2)*164/stripes,0,
-      164/stripes+.002,114,104,.895,[q[0],q[3],q[2],q[1]]);
+      164/stripes+.002,114,104,sportY,[q[0],q[3],q[2],q[1]]);
   }
-  // 两直两弯接合在 u=±60。胶面在原场地顶 .47 与分道线底 .53 之间。
+  // 两直两弯接合在 u=±60。胶面与分道线共面。
   const r0=67.52,r1=79.79;
   for(const s of [-1,1]){
-    flatUV('一中 · 塑胶直道 '+s,'yxTrack',296,336,0,s*(r0+r1)/2,120,r1-r0,104,.498,full('yxTrack',4));
+    flatUV('一中 · 塑胶直道 '+s,'yxTrack',296,336,0,s*(r0+r1)/2,120,r1-r0,104,sportY,full('yxTrack',4));
     const g=new T.RingGeometry(r0,r1,80,1,s<0?Math.PI/2:-Math.PI/2,Math.PI);
     for(let i=0;i<g.attributes.uv.count;++i)g.attributes.uv.setXY(i,(i%81)*6/80,Math.floor(i/81));
     const m=new T.Mesh(g,picture('yxTrack')), [x,z]=move(296,336,s*60,0,104);
-    m.position.set(x,.498,z);
+    m.position.set(x,sportY,z);
     m.rotation.set(-Math.PI/2,-104*rad,0,'YXZ');
     m.name='一中 · 塑胶弯道 '+s;
     m.userData.src='yxTrack';
@@ -188,14 +188,15 @@ for(let j=-22;j<=22;j++){
  surface.map.generateMipmaps=false;
  surface.map.minFilter=T.LinearFilter;
  surface.map.anisotropy=1;
- function courtPatch(label,u,v,w,h,y,quad){
-  flatUV('一中 · 篮球场'+label,'court',399,507,u,v,w,h,14,y,quad);
+ function courtPatch(label,u,v,w,h,order,quad){
+  flatUV('一中 · 篮球场'+label,'court',399,507,u,v,w,h,14,sportY,quad);
   patchGroup.children.at(-1).material=surface;
+  patchGroup.children.at(-1).userData.paintOrder=order;
  }
- courtPatch('外围红面',0,0,105,68,.675,red);
+ courtPatch('外围红面',0,0,105,68,1,red);
  for(let i=-1;i<=1;i++){
-  courtPatch((i+2)+' 绿面',i*33,0,28,57,.926,green);
-  for(const side of [-1,1])courtPatch((i+2)+(side<0?' 北禁区':' 南禁区'),i*33,side*23,10,10,1.066,red);
+  courtPatch((i+2)+' 绿面',i*33,0,28,57,3,green);
+  for(const side of [-1,1])courtPatch((i+2)+(side<0?' 北禁区':' 南禁区'),i*33,side*23,10,10,4,red);
  }
 }
 
@@ -651,6 +652,8 @@ for(const m of patchGroup.children){
   if(['v24','v26','v28'].includes(m.userData.src))mat.color.setScalar(1.95);if(m.userData.src==='wx1808')mat.color.setScalar(1.29);if(m.name.includes('绿瓦前坡'))mat.color.setScalar(.59);litTextures.set(old,mat)
  }
  m.material=litTextures.get(old);m.receiveShadow=true;m.castShadow=false;
+ if(m.userData.paintOrder)groundPaint(m,m.userData.paintOrder);
+ else if(['yxTurfA','yxTurfB','yxTrack','grass'].includes(m.userData.src))groundPaint(m,3);
 }
 
 ;(()=>{
@@ -1050,7 +1053,7 @@ setLight(0);
   }
  `;
  for(const obj of scene.children){
-  if(!obj.isMesh||!obj.material.vertexColors||obj.material.map)continue;
+  if(!obj.isMesh||obj.userData.groundPaint||!obj.material.vertexColors||obj.material.map)continue;
   const mat=obj.material,prior=mat.onBeforeCompile.bind(mat),key=mat.customProgramCacheKey();
   const schoolWall=/一中 · (建筑 0[234]|勤学楼勤思楼|拱廊蓝窗|内院外廊|教学内院窗台|篮球场三层外廊|三层楼西端|六层回廊|电视支架与山墙|宿舍粉砖|宿舍背廊)/.test(obj.name);
   const vine=/花廊和庭院|石径与园凳|排水篦与石阶/.test(obj.name);

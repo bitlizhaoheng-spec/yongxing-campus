@@ -178,9 +178,9 @@
 }
 {
  layer('树德 · 两端羽毛球线');
- const q=axis(622,630,13),lw=.2;
+ const q=paintAxis(622,630,13),lw=.2;
  for(let s of [-1,1]){
-   const mark=(u,v,w,d)=>q(55.2*s+u,v,w,d,.042,'#e0edd7',.926);
+   const mark=(u,v,w,d)=>q(55.2*s+u,v,w,d,'#e0edd7');
    for(let t of [-1,1]){
      for(let u of [5.58,4.72])mark(t*u,0,lw,24.58);
      for(let v of [12.22,10.84,3.62])mark(0,t*v,11.22,lw);
@@ -190,18 +190,22 @@
  }
  layer('一中 · 三片篮球场红色中圈');
  for(let i=-1;i<=1;i++){
-   disk(...move(399,507,i*33,0,14),4.09,.06,'#b95153',.958);
+   decal(flatCircle,...move(399,507,i*33,0,14),4.09,4.09,'#b95153',0,sportY,5);
  }
 }
 {
  layer('一中 · 南弯道草地与外侧车道');
  const xy=(u,v)=>move(296,336,u,v,14),p=axis(296,336,14);
- const segment=(data,h,c,y)=>shape(data.map(a=>xy(...a)),h,c,y);
+ const ink=paintAxis(296,336,14);
+ const segment=(data,c)=>{
+   const g=new T.ShapeGeometry(new T.Shape(data.map(a=>new T.Vector2(a[0],-a[1])))).rotateX(-Math.PI/2).toNonIndexed();
+   decal(g,296,336,1,1,c,14,sportY,2);
+ };
  // 双三角所有顶点均位于内道半径67.52之内。
  for(let s of [-1,1]){
-   segment([[0,99],[s*44,99],[s*13,123],[0,110]],.074,'#75a246',.709);
-   p(s*36.5,90,18,10,.066,'#cba18b',.697);
-   p(s*36.5,90,16.5,8.5,.047,'#ddbaa1',.765);
+   segment([[0,99],[s*44,99],[s*13,123],[0,110]],'#75a246');
+   ink(s*36.5,90,18,10,'#cba18b',2);
+   ink(s*36.5,90,16.5,8.5,'#ddbaa1',3);
  }
  const curve=(theta,r)=>xy(r*C(rad*theta),60+r*S(rad*theta));
  function ribbonRoad(r1,r2,y,col){
@@ -211,8 +215,8 @@
    shape(pts,.057,col,y);
  }
  ribbonRoad(80.9,94.3,.407,'#747b85');
- ribbonRoad(81,81.5,.471,'#deded7');
- ribbonRoad(93.6,94,.472,'#dddcd7');
+ for(const [r,w] of [[81.25,.5],[93.8,.4]])
+   roadStripes.push([Array.from({length:81},(_,i)=>curve(11+i*2,r)),w,'#deded7']);
  for(let a=15;a<=162;a+=7){
    const [x,z]=curve(a,82.52),r=a<60?3.35:a<90?5.23:7.3;if(a>67&&a<86)continue;if(a>=60)plant(x,z,r,.51,.46+.24*C(a));
    if(isWalkTree(x,z))layer('旧校道 · 附加树干');
@@ -238,18 +242,18 @@
  const white='#ecede7',green='#285c49',asphalt='#646b71',curb='#acada6',steel='#626f70';
  const arc=(a,r=81.13)=>[r*C(a*rad),60+r*S(a*rad)];
  const poly=(ls,h,col,y)=>shape(ls.map(u=>xy(...u)),h,col,y);
- function link(points,w,c,h,y){for(let j=1;j<points.length;j++)line(...xy(...points[j-1]),...xy(...points[j]),w,c,h,y)}
+ function link(points,w){roadStripes.push([points.map(a=>xy(...a)),w,white])}
  layer('一中 · 东校道及球场岔路');
  p(86.94,-6,11.94,132,.14,asphalt,.436);
  const rim=[[81,60]],outer=[[92.91,60],[92.91,89],[95,91],[103,92],[138,92],[138,106],[92.3,106],[89.4,106.4],[86.4,108.4],[85.1,111.1],[85.1,172],[73.6,172],[73.6,137],[71,133],[54,136],[47,138]];
  for(let a=2;a<=56;a+=2)rim.push(arc(a,81));
  poly([...outer,...rim.slice().reverse()],.15,asphalt,.433);
  p(139,98.92,102,12.7,.055,asphalt,.608);
- link([[82.99,-72],[82.99,60],...Array.from({length:29},(_,i)=>arc(2*i+2,82.99))],.21,white,.045,.596);
- for(const [a,b] of [[-72,-42],[-21,7],[16,54],[66,87]])p(91.35,(a+b)/2,.19,b-a,.04,white,.59);
- link([[91.35,87],[91.75,89.64],[93,91.15],[95.8,92.88],[172,92.88]],.21,white,.038,.667);
- link([[172,104.44],[91.5,104.44],[88,105.26],[85.86,106.86],[84.32,110.38],[84.32,170]],.215,white,.035,.668);
- link([[74.55,170],[74.55,136.8],[73.57,134.35],[70.2,132.43],[67.22,132.4],[50.7,138.2]],.21,white,.034,.601);
+ link([[82.99,-72],[82.99,60],...Array.from({length:29},(_,i)=>arc(2*i+2,82.99))],.21);
+ for(const [a,b] of [[-72,-42],[-21,7],[16,54],[66,87]])link([[91.35,a],[91.35,b]],.19);
+ link([[91.35,87],[91.75,89.64],[93,91.15],[95.8,92.88],[172,92.88]],.21);
+ link([[172,104.44],[91.5,104.44],[88,105.26],[85.86,106.86],[84.32,110.38],[84.32,170]],.215);
+ link([[74.55,170],[74.55,136.8],[73.57,134.35],[70.2,132.43],[67.22,132.4],[50.7,138.2]],.21);
  layer('一中 · 2018绿白圆管护栏');
  // 圆管用六边形截面，开口留在门厅和弯道入口。
  const tube=new T.CylinderGeometry(1,1,1,6,1,true).toNonIndexed();

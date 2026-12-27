@@ -15,7 +15,37 @@ function disk(x,z,r,h,col,y=0){stamp(cyl,x,z,y+h/2,r,r,h,0,col)}
 function move(x,z,u,v,a){return [x+u*C(a*rad)-v*S(a*rad),z+v*C(a*rad)+u*S(a*rad)]}
 function axis(x,z,a){return (u,v,w,d,h,col,y=0)=>box(...move(x,z,u,v,a),w,d,h,col,a,y)}
 function shape(points,h,col,y=0){let sh=new T.Shape(points.map(q=>new T.Vector2(q[0],-q[1])));let geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2);stamp(geo,0,0,y,1,1,1,0,col)}
-function capsule(x,z,L,W,a,col,y){let p=axis(x,z,a);p(0,0,L-W,W,.19,col,y);for(let v of [-1,1])disk(...move(x,z,(L-W)/2*v,0,a),W/2,.19,col,y)}
+// One physical slab per playing surface. Colour, photos and markings share its Y.
+const sportY=.72,gymY=1.54,roadStripes=[];
+const flatRect=new T.PlaneGeometry().rotateX(-Math.PI/2).toNonIndexed();
+const flatCircle=new T.CircleGeometry(1,128).rotateX(-Math.PI/2).toNonIndexed();
+function groundPaint(mesh,order){
+ mesh.userData.groundPaint=true;
+ mesh.castShadow=false;
+ mesh.renderOrder=order;
+ Object.assign(mesh.material,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,depthWrite:false});
+}
+function decal(g,x,z,w,d,col,a,y,order=6){
+ const prev=active;
+ layer('地面涂绘 '+order);
+ active.paintOrder=order;
+ stamp(g,x,z,y,w,d,1,a,col);
+ active=prev;
+}
+function paintAxis(x,z,a,y=sportY){
+ return (u,v,w,d,col,order)=>decal(flatRect,...move(x,z,u,v,a),w,d,col,a,y,order);
+}
+function stadium(x,z,L,W,a,base,inner,colour){
+ const D=(L-W)/2,points=[];
+ for(const s of [-1,1])for(let i=0;i<=96;i++){
+   const t=Math.PI*(i/96-.5);
+   points.push(move(x,z,s*(D+W/2*C(t)),s*W/2*S(t),a));
+ }
+ active.floorOnly=true;
+ shape(points,sportY-.24,base,.24);
+ paintAxis(x,z,a)(0,0,D*2,inner,colour,1);
+ for(const s of [-1,1])decal(flatCircle,...move(x,z,s*D,0,a),inner/2,inner/2,colour,0,sportY,1);
+}
 function line(x,z,X,Z,w,col,h=.1,y=.24){box((x+X)/2,(z+Z)/2,Math.hypot(X-x,Z-z),w,h,col,Math.atan2(Z-z,X-x)/rad,y)}
 let B=[];
 function building(x,z,w,d,f,a,kind=0){
@@ -78,8 +108,7 @@ layer('底座');let outline=[[78,254],[266,129],[397,156],[435,241],[564,279],[5
 shape(outline,10,'#93a59e',-10);shape(outline,2,'#c5c7b4',-1.98);
 layer('本部 · 场地');
 shape([[117,251],[292,157],[419,206],[412,268],[550,302],[508,425],[544,463],[514,641],[356,603],[229,517],[158,462],[179,353]],.22,'#d8d3c7');
-capsule(296,336,281,161,104,'#b35b46',.28);capsule(296,336,255,135,104,'#bb6954',.49);
-box(296,336,110,157,.2,'#629365',14,.57);
+stadium(296,336,281,161,104,'#b35b46',135,'#bb6954');
 layer('本部 · 楼群');
 building(174,306,63,65,3,14,2);building(467,309,126,28,6,13,0);building(441,377,99,23,5,13,0);building(509,356,68,20,5,103,0);building(463,426,47,22,2,103,2);
 ;{
@@ -204,10 +233,18 @@ function courtTrees(){
 
 
 
-layer('本部 · 球场');box(399,507,105,68,.32,'#b37255',14,.32);
-for(let i=-1;i<=1;i++){let [x,z]=move(399,507,i*33,0,14),p=axis(x,z,14);p(0,0,29,58,.12,'#f4e2c5',.65);p(0,0,28,57,.12,'#609686',.8);p(0,0,28,.5,.14,'#fbefd5',.93);for(let s of [-1,1])p(0,s*23,10,10,.12,'#c78062',.93)}
+layer('本部 · 球场');active.floorOnly=true;
+box(399,507,105,68,sportY-.32,'#b37255',14,.32);
+for(let i=-1;i<=1;i++){
+ const p=paintAxis(...move(399,507,i*33,0,14),14);
+ p(0,0,29,58,'#f4e2c5',2);
+ p(0,0,28,57,'#609686',3);
+ p(0,0,28,.5,'#fbefd5',4);
+ for(const s of [-1,1])p(0,s*23,10,10,'#c78062',4);
+}
 layer('初中 · 运动场');shape([[536,477],[784,533],[799,573],[751,767],[527,703],[511,599]],.22,'#c9c5b9');
-capsule(622,630,155,84,13,'#b15440',.27);capsule(622,630,136,65,13,'#84a766',.51);box(...move(622,630,-9,-41.7,13),199,10,.26,'#b15440',13,.26);
+stadium(622,630,155,84,13,'#b15440',65,'#84a766');
+box(...move(622,630,-9,-41.7,13),199,10,sportY-.26,'#b15440',13,.26);
 layer('初中 · 楼群');
 building(562,501,51,22,3,13,0);building(704,560,101,20,6,13,0);building(664,568,38,20,6,103,0);building(742,586,39,18,6,103,0);gymRoof();southernBlock();building(667,756,110,23,3,13,3);building(787,588,80,19,4,106,3);
 layer('绿地与步道');box(445,588,164,47,.38,'#91aa74',13,.3);box(432,415,49,24,.34,'#84a878',13,.3);
@@ -260,22 +297,25 @@ function plant(x,z,r,k,d){treeOrigins.push([x,z,r]);
 function tree(x,z,r){if(z>477&&z<497&&x>266&&x<290)return;if(x<375&&z>400&&z<477){let dx=x-281, dz=z-394, dd=Math.hypot(dx,dz);if(dd<82)return}if(x>508&&x<710&&z>560&&z<695){let u=(x-622)*.974+(z-630)*.225,v=-(x-622)*.225+(z-630)*.974;if(Math.hypot(Math.max(0,Math.abs(u)-36),v)<43||v<0&&v>-49)return}let k=rand(),d=rand();plant(x,z,r,k,d)}
 for(let [x,z,X,Z,n] of [[385,394,450,410,8],[368,423,440,441,8],[234,481,294,491,7],[360,555,433,571,9],[378,591,502,620,10],[548,662,683,693,12],[552,479,676,506,12],[730,724,749,728,3],[268,186,341,180,8],[139,384,153,448,7]])for(let j=0;j<n;j++)tree(x+(X-x)*j/n+rand()*3,z+(Z-z)*j/n+rand()*3,4.4+rand()*4.8);
 function stripe(x,z,L,W,a,y,c1,c2){
- let p=axis(x,z,a),N=x===296?24:14;
- for(let k=0;k<N;k++)p(-L/2+(k+.5)*L/N,0,L/N+.03,W,.08,k%2?c1:c2,y)
+ let p=paintAxis(x,z,a,y),N=x===296?24:14;
+ for(let k=0;k<N;k++)p(-L/2+(k+.5)*L/N,0,L/N+.03,W,k%2?c1:c2,2)
 }
 function track(x,z,A,R,n,step,a,y){
- let pts=[],p=axis(x,z,a),col='#efdcc8';
+ let p=paintAxis(x,z,a,y),col='#efdcc8';
  for(let j=0;j<=n;j++){
   let r=R-j*step;for(let s of [-1,1]){
-  p(0,s*r,A,.34,.035,col,y);
+  p(0,s*r,A,.34,col);
   for(let i=0;i<40;i++){
    let a1=-1.570796+Math.PI*(i+.5)/40;
-   box(...move(x,z,s*(A/2+r*C(a1)),r*S(a1),a),Math.PI*r/40+.03,.34,.035,col,a+90+s*a1/rad,y)
+   decal(flatRect,...move(x,z,s*(A/2+r*C(a1)),r*S(a1),a),Math.PI*r/40+.03,.34,col,a+90+s*a1/rad,y)
   }}
  }
 }
-function arc(x,z,r,a,b,y,w=.38,col='#f2eee2',N=36){
- for(let i=0;i<N;i++){let t=(a+(b-a)*(i+.5)/N)*rad;box(x+r*C(t),z+r*S(t),r*(b-a)*rad/N+.05,w,.065,col,90+t/rad,y)}
+function arc(x,z,r,a,b,y,w=.38,col='#f2eee2',N=36,rim=false){
+ for(let i=0;i<N;i++){let t=(a+(b-a)*(i+.5)/N)*rad;const X=x+r*C(t),Z=z+r*S(t),len=r*(b-a)*rad/N+.05;
+  if(rim)box(X,Z,len,w,.065,col,90+t/rad,y);
+  else decal(flatRect,X,Z,len,w,col,90+t/rad,y);
+ }
 }
 
 function yxRoundGoal(x,z,a,y,gx,s,span){
@@ -286,7 +326,7 @@ function yxRoundGoal(x,z,a,y,gx,s,span){
   };
   const white='#f1f3f1',base='#d6deda',tie='#805741',r=.117,wide=span/2;
   const prev=active;
-  layer('一中 · 白色钢管球门');
+  layer('一中 · 白色钢管球门');active.obstacleOnly=true;
   function pipe(A,B,radius,color,n=10){
     const P=point(...A),Q=point(...B),vec=Q.clone().sub(P);
     const g=new T.CylinderGeometry(radius,radius,vec.length(),n).toNonIndexed();
@@ -354,7 +394,7 @@ function yxRoundGoal(x,z,a,y,gx,s,span){
 }
 function pitch(x,z,L,W,a,y,big){
  let p=axis(x,z,a),lw=big?.255:.36,clr=big?'#eceddf':'#f6f2de';
- const mark=(u,v,dx,dz)=>p(u,v,dx,dz,.05,clr,y);
+ const ink=paintAxis(x,z,a,y),mark=(u,v,dx,dz)=>ink(u,v,dx,dz,clr);
  let rr=big?14:8;
  arc(x,z,rr,0,360,y,lw,clr);mark(0,0,lw,W);
  for(let s of [-1,1]){
@@ -369,14 +409,19 @@ function pitch(x,z,L,W,a,y,big){
     // 罚球弧和点球点。
     const spot=s*(gx-16),phi=a+(s>0?180:0);
     arc(...move(x,z,spot,0,a),14,phi-60,phi+60,y,.255,clr,24);
-    disk(...move(x,z,spot,0,a),.25,.055,clr,y);
+    decal(flatCircle,...move(x,z,spot,0,a),.25,.25,clr,0,y);
     continue;
   }
+  const prev=active;layer('树德 · 足球门架');active.obstacleOnly=true;
   for(let d of [-1,1]){p(s*gx,net*d/2,.46,.46,big?4.5:3.6,'#fff9ed',y);p(s*(gx+1.5),net*d/2,3,.35,.35,clr,y);p(s*(gx+3),net*d/2,.25,.25,2.5,clr,y)}
   p(s*gx,0,.38,net+.36,.4,clr,y+(big?4.35:3.5));p(s*(gx+3),0,.26,net,.2,clr,y+2.5);
   for(let k=0;k<=net;k+=1.25)p(s*(gx+3),k-net/2,.11,.11,2.5,clr,y)
+  active=prev;
  }
 }
 function hoop(x,z,a,y,s){
- let p=axis(x,z,a);p(0,0,2.15,1.35,.61,'#46504f',y);p(0,0,.33,.39,5.5,'#e8e9e6',y);p(0,-s,.31,2.2,.28,'#e9ebea',y+5.32);for(let i of [-1,1]){let g=new T.BoxGeometry(.12,.15,2.83).rotateX(s*.79).toNonIndexed();stamp(g,...move(x,z,i*.1,-s,a),y+4.28,1,1,1,a,'#e3e7e4')}p(0,-s*2,3.5,.24,1.93,'#e9efe4',y+4.98);arc(...move(x,z,0,-s*2.56,a),.51,0,360,y+5.34,.14,'#b75038',10)
+ const prev=active;layer('篮球架');active.obstacleOnly=true;
+ const foot=y;y=foot===gymY?1.85:1.15;
+ let p=axis(x,z,a);p(0,0,2.15,1.35,.61+y-foot,'#46504f',foot);p(0,0,.33,.39,5.5,'#e8e9e6',y);p(0,-s,.31,2.2,.28,'#e9ebea',y+5.32);for(let i of [-1,1]){let g=new T.BoxGeometry(.12,.15,2.83).rotateX(s*.79).toNonIndexed();stamp(g,...move(x,z,i*.1,-s,a),y+4.28,1,1,1,a,'#e3e7e4')}p(0,-s*2,3.5,.24,1.93,'#e9efe4',y+4.98);arc(...move(x,z,0,-s*2.56,a),.51,0,360,y+5.34,.14,'#b75038',10,true);
+ active=prev;
 }
