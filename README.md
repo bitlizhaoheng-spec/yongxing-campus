@@ -2,9 +2,18 @@
 
 永兴一中老本部、树德中学和一间可进出的教室。7 位同学、两队 22 名原创球员和 12 名校园路人共用一个场景。
 
-**[下载广播站试玩包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.2.0/yongxing-play.zip)**　·　[下载含广播站的三维模型](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.2.0/yongxing-model.zip)　·　[操作说明](PLAY.txt)　·　[版本记录](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases)
+**[自由走动](https://yukil555.github.io/yongxing-campus/?v=walk2#freewalk)**　·　[从下课到晚自习](https://yukil555.github.io/yongxing-campus/#evening)　·　[协作开发](#一起开发)
+
+本仓库的 `main` 包含 2018 年老校区写实校道、校园作息和自由走动。电脑按 WASD 或方向键，手机用左侧摇杆，拖动画面转向。
+
+<details>
+<summary>上游广播站旧版下载与操作说明</summary>
+
+**[上游 v0.2.0 试玩包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.2.0/yongxing-play.zip)**　·　[下载含广播站的三维模型](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.2.0/yongxing-model.zip)　·　[操作说明](PLAY.txt)　·　[上游版本记录](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases)
 
 解压试玩包，用电脑上的 Chrome 或 Edge 打开「永兴校园_同一世界.html」即可离线游玩。建模时可将模型包中的静态 GLB 导入 Blender。行走、寻路和播放功能在网页里运行。
+
+</details>
 
 ## 主席台广播站
 
@@ -30,11 +39,13 @@
 
 ## 一起开发
 
-从 [main 分支](https://github.com/bitlizhaoheng-spec/yongxing-campus/tree/main) 克隆项目。只想体验或在 Blender 里查看模型时，直接下载页首对应的 ZIP 即可。当前版本支持多人协作开发，游戏在本机单人运行。
+安装 Git 和 Python 3.11，然后直接克隆本仓库。默认分支是 `main`。普通构建只需 Python 标准库，无需另找照片或安装 Blender。
 
-安装 Python 3.11 后在项目根目录运行以下命令。打包只用 Python 标准库。
-
-    python build.py
+```sh
+git clone https://github.com/yukil555/yongxing-campus.git
+cd yongxing-campus
+python build.py
+```
 
 双击 dist/index.html 试玩。每次改完代码或贴图，重新运行上面的命令并刷新浏览器。请将改动保存在源文件里，重新打包会覆盖 dist 中的生成文件。
 
@@ -65,9 +76,9 @@
 
 ### 分工示例
 
-1. 开工前在 Issues 里认领一个区域，写清负责的楼或功能。每个人从最新 main 建自己的分支，例如 model/gate 和 gameplay/ball。
+1. 先和队友商量各自负责的区域。在 `main` 上执行 `git pull --ff-only`，然后用 `git switch -c feature/campus-trees` 为本次改动创建分支。
 2. 在各自分支修改小范围源文件并重新打包。Blender 中的整校 GLB 用作比例和位置参照。单独编辑的物件请记录尺寸、坐标和朝向，当前网页不会自动读取另存的 GLB。
-3. 推送分支并发起 Pull Request，附上前后截图和复现视角，邀请队友检查后合并。请勿提交整个导出包、个人配置或未经许可的照片。
+3. 协作者可用 `git push -u origin feature/campus-trees` 推送自己的分支。提交 Pull Request 时，目标选 `yukil555/yongxing-campus` 的 `main`。线上试玩使用独立的 `gh-pages` 分支。请勿提交整个导出包、个人配置或未经许可的照片。
 
 ### 可选的回归测试和模型导出
 
