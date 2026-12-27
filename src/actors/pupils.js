@@ -215,7 +215,8 @@ const makePupil=(()=>{
    });
    limbs.push({s,arm,elbow,thigh,shin,shoe})
   }
-  const ease=t=>t*t*(3-2*t);
+  const ease=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
+  const ramp=(a,b,t)=>ease(Math.max(0,Math.min(1,(t-a)/(b-a))));
   function pose(time=0,speed=0,phase=0,airborne=false){
    const m=Math.max(0,Math.min(1,speed)),run=ease(Math.max(0,(m-.32)/.68)),move=Math.min(1,m*3.8);
    const breath=sin(time*(2.19+.055*variant)),bounce=cos(phase*2),swing=sin(phase),weight=airborne?1:move;
@@ -226,9 +227,11 @@ const makePupil=(()=>{
    const glance=Math.max(0,sin(.696*time+variant))**5*(1-.8*move);
    head.rotation.set(-.063*m+.016*breath-.016*bounce*move+.052*glance,.119*swing*move+.067*sin(time*.92)*(1-move)+.35*glance*(variant%2?1:-1),shift*.75+.026*glance);
    pack.rotation.set(.018+.062*m*(1+sin(phase*2-.6)),.027*swing*move,.031*swing*move);
+   pack.scale.z=1;
    pack.position.y=.744+.024*move*sin(phase*2-.84);
    if(pony)pony.rotation.set(.12+.11*sin(time*2.3)+.24*m*(1+bounce),0,.16*swing*move);
-   for(const {s,arm,elbow,thigh,shin,shoe} of limbs){
+   for(const leg of limbs){
+    const {s,arm,elbow,thigh,shin,shoe}=leg;
     const t=((phase/tau+(s<0?.5:0)+.5)%1+1)%1-.5;
     const stance=.599-.255*run,travel=2.06+1.32*run,u=(Math.abs(t)-stance/2)/(1-stance);
     let z,y,tip;
@@ -244,18 +247,86 @@ const makePupil=(()=>{
     }
     if(airborne){z=s*.46;y=s>0?.466:.522;tip=s>0?.1:1.04}
     z*=weight;y=.14+(y-.14)*weight;tip*=weight;
+    // 保留此帧步态的踝目标，互动时从同一目标重新解膝关节。
+    leg.stepZ=z;leg.stepY=y;leg.tip=tip;
     const h=hip-y,L=Math.max(.12,Math.min(1.3199,sqrt(h*h+z*z)));
     const bend=acos((L*L-.666*.666-.654*.654)/(2*.666*.654));
     const upper=-atan2(z,h)-atan2(.654*sin(bend),.666+.654*cos(bend));
     thigh.position.set(.134*s*width+shift,hip,0);
-    thigh.rotation.set(upper,0,.018*s-shift*.68);
+    thigh.rotation.set(upper,0,.018*s-shift*.68,'XYZ');
     shin.rotation.x=bend;shoe.rotation.set(tip-upper-bend,.075*s,0);
     const a=s*sin(phase+.095);
     arm.rotation.set(-.016-(.18+.48*m)*a*move+.16*m+(airborne?.33*s:0),0,s*(.126+.066*m+.019*breath+(airborne?.26:0)));
     elbow.rotation.x=-.176-.98*m-.096*a*weight-.017*breath;
    }
   }
-  pose();return {root,pose}
+  // 每帧在 pose 之后叠加。所有变化都在角色局部坐标内，根节点仍由联机移动控制。
+  function interact({crouch=0,guard=0,grab=0,held=0,hit=0,fall=0,action='',phase=0,side=1}={}){
+   const kick=action==='kick',punch=action==='punch',push=action==='push',miss=action==='miss';
+   const wind=(kick||punch||push||miss)?ramp(0,kick?.28:.19,phase)*(1-ramp(.64,1,phase)):0;
+   const strike=wind*ramp(kick?.23:.13,kick?.48:.4,phase)*(1-ramp(kick?.51:.43,kick?.75:.79,phase));
+   const reach=kick?0:strike,extend=kick?strike:0,lift=kick?wind:0;
+   const active=Math.max(wind,crouch,guard,grab,held,hit,fall);
+   if(!active)return;
+   const brace=Math.max(guard,grab,held,hit,wind);
+   const base=limbs[0].thigh.position.y;
+   const shift=mix(body.position.x,-side*.139*lift,Math.max(lift,fall))*(1-fall);
+   const lean=.47*crouch+.13*guard+.12*grab+.15*held-.32*hit-.23*extend+(.19+(push?.07:0))*reach;
+   const turn=side*((punch?.19:0)*wind-(punch?.51:0)*reach+.19*lift+.14*hit);
+   const hip=mix(base-(.62*crouch+.092*brace*(1-crouch)),.332,fall);
+   const back=mix(-.26*crouch+.096*reach+.058*grab-.084*hit,-.16,fall);
+   const pitch=mix(body.rotation.x*(1-brace*.78)+lean,-1.37,fall);
+   body.position.set(shift,hip+(body.position.y-base)*(1-fall),back);
+   body.rotation.set(pitch,mix(body.rotation.y*(1-brace)+turn,0,fall),
+    mix(body.rotation.z+side*(.081*lift-.11*hit),0,fall));
+   head.rotation.set(mix(head.rotation.x*(1-brace)-.71*lean+.09*guard-.08*hit,.37,fall),
+    mix(head.rotation.y*(1-brace)-turn*.84,.125*side,fall),mix(head.rotation.z+.12*hit*side,0,fall));
+   pack.rotation.set(mix(pack.rotation.x+.051*reach-.055*hit,0,fall),
+    mix(pack.rotation.y-.17*turn,0,fall),pack.rotation.z*(1-fall));
+   pack.scale.z=1-.32*fall; // 仰倒时书包压扁，垫住背部。
+   if(pony)pony.rotation.x=mix(pony.rotation.x+.33*reach+.13*extend,-.41,fall);
+   for(const {s,arm,elbow,thigh,shin,shoe,stepZ,stepY,tip} of limbs){
+    // 先屈膝提腿，再伸小腿，最后循原路收脚。另一只脚始终支撑。
+    const kicking=s===side?ramp(.2,1,lift):0,straight=s===side?extend:0;
+    const planted=Math.max(ramp(0,.2,lift),held,fall);
+    let z=stepZ*(1-planted)*(1-.42*crouch)+.13*s*side*brace*(1-lift)-back;
+    let angle=tip*(1-planted)*(1-.6*crouch);
+    let rise=Math.max(0,stepY-.14*cos(tip)-(tip>0?.25:-.097)*sin(tip))*(1-planted)*(1-.56*crouch);
+    z=mix(mix(z,.28,kicking)+1.025*straight,1.07+s*.096,fall);
+    angle=mix(mix(angle,.62,kicking)-1.73*straight,-1.17+s*.13,fall);
+    rise=mix(mix(rise,.53,kicking)+.58*straight,0,fall);
+    const heel=angle<0?Math.max(.14*cos(angle)-.102*sin(angle),.122*cos(angle)-.117*sin(angle))
+      :Math.max(.14*cos(angle)+.248*sin(angle),.122*cos(angle)+.273*sin(angle));
+    const h=hip-heel-rise,span=sqrt(Math.max(0,1.3199**2-h*h));
+    z=Math.max(-span,Math.min(span,z));
+    const bend=acos(Math.max(-1,Math.min(1,(h*h+z*z-.666**2-.654**2)/(2*.666*.654))));
+    const upper=-atan2(z,h)-atan2(.654*sin(bend),.666+.654*cos(bend));
+    thigh.position.set(.134*s*width+shift,hip,back);
+    thigh.rotation.set(upper,s*(.155*fall+.19*crouch*(1-fall)),mix(thigh.rotation.z,s*(.074-.105*lift*(1-fall)),active),'YXZ');
+    shin.rotation.x=bend;shoe.rotation.set(angle-upper-bend,.075*s,0);
+
+    // 上臂沿局部 -Y 向下，绕 X 负转才向前。防守时两肘内收，另一手留在胸前。
+    const cover=Math.max(guard,wind,grab);
+    let armX=mix(arm.rotation.x,-.91,crouch),armY=0,armZ=mix(s*arm.rotation.z,.29,crouch);
+    let flex=mix(elbow.rotation.x,-.92,crouch);
+    armX=mix(armX,-.91,cover);armY=mix(armY,-.49,cover);
+    armZ=mix(armZ,.052,cover);flex=mix(flex,-2.03,cover);
+    const out=Math.max(grab,punch&&s!==side?0:reach);
+    armX=mix(armX,-1.54-Math.max(0,pitch)+.24*grab,out);
+    armY=mix(armY,punch?.07:-.09-.03*grab,out);
+    armZ=mix(armZ,miss?.21:push?-.105:.018-.072*grab,out);flex=mix(flex,-.102-.37*grab,out);
+    if(kick&&s===side){
+     armX=mix(armX,.45,lift);armY=mix(armY,.18,lift);
+     armZ=mix(armZ,.73,lift);flex=mix(flex,-.58,lift);
+    }
+    const recoil=Math.max(hit,held);
+    armX=mix(armX,.21-.79*held,recoil);armY=mix(armY,.05,recoil);
+    armZ=mix(armZ,.86-.27*held,recoil);flex=mix(flex,-.8-.57*held,recoil);
+    arm.rotation.set(mix(armX,.59,fall),s*mix(armY,.18,fall),s*mix(armZ,.74,fall));
+    elbow.rotation.x=mix(flex,-.49,fall);
+   }
+  }
+  pose();return {root,pose,interact}
  }
 })();
 globalThis.makePupil=makePupil;

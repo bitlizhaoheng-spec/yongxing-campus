@@ -1,0 +1,43 @@
+<style>
+body.roomPlay #pupilHud #pupilMission{display:none!important}
+#duelPanel{position:absolute;top:calc(var(--top) + 59px);left:var(--left);background:#103d36ed;color:#fdfded;border:1px solid #f7ffe036;border-radius:16px;padding:11px 14px;width:192px;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums;box-shadow:0 2px 12px #19322924;pointer-events:none}
+#duelPanel div{display:flex;align-items:center;gap:8px}
+#duelPanel div:first-child{margin-bottom:5px}
+#duelState{flex:1;font-size:13px}
+#duelMass{color:#ceebdf}
+#duelPanel i{display:block;flex:1;height:6px;background:#eefffc30;border-radius:6px;overflow:hidden}
+#duelPanel i b{display:block;height:100%;border-radius:6px;transition:width .1s linear;background:#dcfa7f}
+#duelPanel i #duelBalance{background:#7eedd7}
+#duelPanel i+span{text-align:right;min-width:24px}
+#duelPanel[data-stun=yes] #duelState{color:#ffcf83}
+.roomTag[data-hit=yes]:before{background:#ffb469}
+#duelPad{display:none}
+@media(pointer:coarse),(max-width:760px){
+ body.roomPlay #pupilHud:not(.posing) #pupilTouch{bottom:calc(var(--bot) + 117px)}
+ #pupilHud #duelPad{display:grid;position:absolute;right:var(--right);bottom:calc(var(--bot) + 207px);grid-template-columns:repeat(3,48px);gap:7px;pointer-events:none}
+ #pupilHud #duelPad button{height:48px;min-width:0;min-height:0;touch-action:none;pointer-events:auto;border-radius:50%;padding:0;font-size:16px;font-weight:bold;background:#153e39e8;color:#fffef4;border:1px solid #fdfff989;box-shadow:0 2px 7px #00191126;-webkit-touch-callout:none}
+ #pupilHud #duelPad button:nth-child(n+4){background:#fffbebee;color:#173f36}
+ #pupilHud #duelPad button:is([aria-pressed=true],:active){color:#123b32;background:#dcfa7f}
+ body.roomPlay #pupilHud #pupilTouch .line{gap:12px;padding-right:4px}
+ body.roomPlay #pupilHud #pupilTouch button{height:54px;width:54px;border-radius:50%;font-size:12px}
+ body.roomPlay #pupilHud #pupilTouch #pupilRun{margin-bottom:0}
+}
+@media(max-width:850px){
+ #duelPanel{top:calc(var(--top) + 129px);padding:7px 10px;width:154px;font-size:11px;border-radius:12px}
+ #duelPanel div{gap:6px}
+ #duelState{font-size:12px}
+ #duelPanel div:first-child{margin-bottom:2px}
+ #duelPanel i{height:5px}
+}
+@media(max-width:480px){
+ body.roomPlay #pupilHud #pupilToast{top:calc(var(--top) + 199px);font-size:12px;padding:6px 12px}
+}
+@media(max-height:575px){
+ #duelPanel{top:calc(var(--top) + 48px);padding:6px 10px;width:152px;font-size:11px}
+ body.roomPlay #pupilHud #duelPad{grid-template-columns:repeat(3,43px);gap:5px;bottom:calc(var(--bot) + 132px)}
+ body.roomPlay #pupilHud #duelPad button{height:43px;font-size:15px}
+ body.roomPlay #pupilHud:not(.posing) #pupilTouch{bottom:calc(var(--bot) + 62px)}
+ body.roomPlay #pupilHud #pupilTouch button{height:46px;width:46px;font-size:11px}
+ body.roomPlay.inSchool #pupilHud #duelPanel{top:calc(var(--top) + 92px)}
+}
+</style>

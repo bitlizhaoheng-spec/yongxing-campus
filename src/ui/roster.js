@@ -282,7 +282,8 @@ const mobile=matchMedia('(pointer:coarse),(max-width:760px)');
   distance.hidden=complete||!Number.isFinite(s.distance);distance.textContent=s.distance+' 米';
   bars.forEach((b,i)=>b.classList.toggle('filled',i<s.done));
   const prompt=s.photo?'点选角色出发 · 也可以直接按 W 前进':mobile.matches?'左侧摇杆移动，拖动画面转视角':'点地面或 WASD 移动　·　Shift 跑　·　空格跳　·　拖动或 Q E 转向　·　点击号码换人';
-  if(help.textContent!==prompt)help.textContent=prompt;
+  const tip=isCampusRoom?(mobile.matches?'按住蹲、防、抓 · 跳跃挣脱':'WASD 移动　Shift 跑　空格跳 / 挣脱　C 蹲　左键拳　右键踢　Q 推　按住 E 抓、F 防　Alt + 点击寻路'):prompt;
+  if(help.textContent!==tip)help.textContent=tip;
  }
  return {set,toast}
 }

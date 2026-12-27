@@ -1,0 +1,46 @@
+<style>
+body.roomPlay #pupilHud :is(#ballLaunch,#practiceHere,#toPitchExhibit,#pupilGo,#pFollow,#teamMenu,#pupilExit,#pupilPhoto){display:none!important}
+body.roomPlay #pupilHud #pupilTitle{display:flex!important;padding:8px 15px;gap:10px!important;background:#123e36ed;color:#feffed;border:1px solid #def2d755;border-radius:16px;font-size:14px;min-height:44px}
+#roomLamp{height:8px;width:8px;background:#ffc474;border-radius:50%;box-shadow:0 0 0 4px #efc15726}
+#pupilTitle[data-live=yes] #roomLamp{background:#dfff77;box-shadow:0 0 0 4px #e5ff7324}
+#roomStatus{font-variant-numeric:tabular-nums}
+body.roomPlay #pupilHud #pupilTop #pupilAreas{margin:0}
+@media(min-width:851px){body.roomPlay #pupilHud #pupilTop #pupilAreas{position:absolute;left:50%;transform:translateX(-50%)}}
+body.roomPlay #pupilHud #roomButtons{display:flex!important;gap:2px;padding:3px}
+body.roomPlay #pupilHud #roomButtons button{font-size:13px;padding:0 12px;min-height:36px}
+body.roomPlay #pupilHud #roomInvite{background:#e4f67b}
+body.roomPlay #pupilHud #roomQuit{color:#4b6058}
+body.roomPlay #pupilHud #pupilRoster button[data-present=empty]{color:#647a71}
+body.roomPlay #pupilHud #pupilRoster button[data-present=empty] .num{color:#59746b;background:transparent;border:1px dashed #8da599;line-height:21px}
+body.roomPlay #pupilHud #pupilRoster button[data-present=friend] .num{box-shadow:0 0 0 2px #fffef0,0 0 0 4px #59b587}
+body.roomPlay #pupilHud #pupilRoster button[data-present=friend]{background:#e6f2eb}
+body.roomPlay #pupilHud #pupilRoster button[data-present=self] .nick:before{content:'我 · '}
+body.roomPlay #pupilHud #roomCover{display:grid;position:absolute;inset:0;z-index:50;place-items:center;background:#092f2ecc;pointer-events:auto}
+body.roomPlay #roomCard{width:min(350px,90vw);padding:30px;border-radius:22px;background:#faf9ef;color:#143e37;box-shadow:0 16px 66px #06181348}
+#roomCard small{font-size:12px;letter-spacing:2px;color:#598077}
+#roomCard strong{display:block;margin:14px 0 8px;font-size:24px}
+#roomCard p{margin:0;color:#52736b;line-height:1.8}
+body.roomPlay #pupilHud #roomRetry{margin-top:20px;background:#174c40;color:#fff;min-height:42px;width:100%}
+.roomTag{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font-size:12px;font-weight:600;color:white;white-space:nowrap;max-width:144px;overflow:hidden;text-overflow:ellipsis;padding:4px 10px;background:#103e38e8;border-radius:12px;border:1px solid #f7f6cd70;box-shadow:0 2px 6px #1726173d;z-index:-1}
+.roomTag:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 6px 1px 0;background:#dfff77}
+@media(max-width:850px){
+ body.roomPlay #pupilHud #pupilTop{flex-wrap:wrap;gap:5px}
+ body.roomPlay #pupilHud #pupilTitle{padding:6px 12px;min-height:38px;font-size:13px}
+ body.roomPlay #pupilHud #roomButtons button{font-size:12px;padding:0 10px;min-height:32px}
+ body.roomPlay #pupilHud #pupilAreas{order:3;width:100%;padding:2px}
+ body.roomPlay #pupilHud #pupilAreas button{min-height:29px;font-size:12px;padding:0 3px}
+ body.roomPlay #pupilHud #walkingBar{top:calc(var(--top) + 85px);left:50%;transform:translateX(-50%);width:max-content}
+ body.roomPlay #pupilHud #pupilMission{display:none}
+ body.roomPlay #pupilHud #pupilRoster button[data-present=self] .nick:before{content:''}
+ body.roomPlay.inSchool #pupilHud #pupilTop{justify-content:space-between}
+ body.roomPlay.inSchool #pupilHud #walkingBar{top:calc(var(--top) + 48px);left:var(--left);transform:none}
+ body.roomPlay.inSchool #pupilHud #entryDoor{left:auto;right:var(--right);transform:none}
+}
+@media(max-height:510px){
+ body.roomPlay #pupilHud #pupilTop{flex-wrap:nowrap}
+ body.roomPlay #pupilHud #pupilAreas{order:0;flex:1;max-width:400px}
+ body.roomPlay #pupilHud #walkingBar{top:calc(var(--top) + 45px)}
+ body.roomPlay #pupilHud #pupilMission{display:none}
+ body.roomPlay #pupilHud #pupilRoster button .num{display:inline-block}
+}
+</style>

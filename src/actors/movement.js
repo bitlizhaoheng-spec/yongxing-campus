@@ -8,6 +8,7 @@ function serve(keep){
 }
 function matchUI(){
  routeUI();
+ basketball.available();
  ballUI.hidden=area!==1&&area!==3;
  playBall.textContent=soccer?'退出练习':'足球练习';
  shootBall.hidden=restartBall.hidden=!soccer;
@@ -16,6 +17,8 @@ function matchUI(){
 }
 function stopBall(){soccer=false;fb.group.visible=false;nextServe=0;kick=false;matchUI()}
 function action(k,v){
+ if(basketball.interceptAction(k,v))return;
+ if(roomSession?.action(k,v))return;
  if(k==='enter'){if(window.__detail?.active)window.__detail.close(true);enter();matchUI();return}
  if(!api.active)return;
  if(k==='exit'){stopBall();exitGame();return}
@@ -52,13 +55,21 @@ function moveTeam(dt){
  clock+=dt;
  if(photo)return;
  const p=current(),key=(a,b)=>+(heldKeys.has(a)||heldKeys.has(b));
- const f=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')+stick[1],r=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+stick[0];
- if(heldKeys.has('KeyQ'))yaw+=dt*1.8;if(heldKeys.has('KeyE'))yaw-=dt*1.8;
+ // While aiming, new arrow presses go to the wrist before reaching heldKeys.
+ const up=key('KeyW','ArrowUp'),down=key('KeyS','ArrowDown');
+ const left=key('KeyA','ArrowLeft'),right=key('KeyD','ArrowRight');
+ const f=up-down+stick[1],r=right-left+stick[0];
+ if((!roomSession||basketball.active)&&!basketball.aiming){if(heldKeys.has('KeyQ'))yaw+=dt*1.8;if(heldKeys.has('KeyE'))yaw-=dt*1.8}
  const L=hypot(f,r);
  if(L>.001&&route.length)cancelRoute();
  const run=sprint||heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight');
  let pace=0;
- if(L>.001){
+ if(basketball.active){
+   pace=basketball.feet.move(p,dt,f,r,run,yaw,ground,basketball.aiming,!!((up&&down)||(left&&right)),basketball.crouched);
+ }else if(roomSession&&(!route.length||roomSession.duel.interrupted(p))){
+  if(route.length)cancelRoute();
+  pace=roomSession.duel.step(p,dt,f,r,L,run);
+ }else if(L>.001){
   const dx=f*sin(yaw)-r*cos(yaw),dz=f*cos(yaw)+r*sin(yaw),d=(window.onSchoolLevel?.(p.x,p.z)?(run?3.24:1.97):run?7.35:2.95)*dt/Math.max(1,L);
   const [x,z]=ground.move(p.x,p.z,d*dx,d*dz);
   const dist=hypot(x-p.x,z-p.z);
@@ -69,7 +80,7 @@ function moveTeam(dt){
   p.phase+=dist*2*pi/(2.06+1.32*u*u*(3-2*u));
   p.y=ground.floor(p.x,p.z);
   }else if(route.length){
-  const [x,z]=route[0],dx=x-p.x,dz=z-p.z,L=hypot(dx,dz),d=Math.min((window.onSchoolLevel?.(p.x,p.z)?2.8:7.35)*dt,L);
+  const [x,z]=route[0],dx=x-p.x,dz=z-p.z,L=hypot(dx,dz),d=Math.min((roomSession?roomSession.duel.walkSpeed(p):window.onSchoolLevel?.(p.x,p.z)?2.8:7.35)*dt,L);
   if(L>.001){
    const [u,v]=ground.move(p.x,p.z,dx*d/L,dz*d/L);
    const moved=hypot(u-p.x,v-p.z);p.x=u;p.z=v;steer(p,dx,dz,dt,moved);pace=p.speed;
@@ -102,11 +113,13 @@ function moveTeam(dt){
   if(stuck>.55){cancelRoute();hud.toast('遇到障碍，可用方向键绕行')}
  }else if(kick)p.h=yaw;
  friends(dt);
- p.speed+=(pace-p.speed)*(1-Math.exp(-16*dt));
+ if(basketball.active)p.speed=pace;
+ else p.speed+=(pace-p.speed)*(1-Math.exp(-16*dt));
  if(p.vy||p.air){
   p.vy-=17.2*dt;p.air=Math.max(0,p.air+p.vy*dt);
   if(!p.air)p.vy=0
  }
+ if(basketball.active){basketball.step(dt);return}
  if(soccer){
   const event=fb.step(dt,p,kick);kick=false;
   if(event==='kick')p.kicking=.39;
@@ -127,7 +140,8 @@ function moveTeam(dt){
 function advance(dt){
  if(!api.active)return;
  let n=Math.max(1,Math.ceil(dt*60));for(let i=0;i<n;i++)moveTeam(dt/n);
- for(const p of people)pose(p);paint();
+ roomSession?.tick(dt);
+ for(const p of people)pose(p);if(basketball.active)basketball.extraPoses();paint();
 }
 function wake(){
  idle=performance.now()+(soccer?5800:1150);
@@ -140,13 +154,14 @@ function frame(now){
   unpainted.clear();
   advance(clamp((now-last)/1000,.005,.12));last=now;
  }
- if(route.length||heldKeys.size||hypot(...stick)>.01||current().air||nextServe||now<idle)raf=requestAnimationFrame(frame)
+ if(basketball.active||route.length||heldKeys.size||hypot(...stick)>.01||current().air||nextServe||now<idle)raf=requestAnimationFrame(frame)
 }
 window.addEventListener('blur',clearInput);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();cancelAnimationFrame(raf);raf=0}else if(api.active)paint()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();cancelAnimationFrame(raf);raf=0}else if(api.active){paint();if(basketball.active)wake()}});
 window.addEventListener('keydown',e=>{
- if(!api.active||e.ctrlKey||e.metaKey||e.altKey||!el('pupilEditShade').hidden||e.isComposing||(e.target?.tagName==='INPUT'&&e.target.type!=='range'))return;
+ if(!api.active||((e.ctrlKey&&!roomSession)&&!basketball.active)||e.metaKey||e.altKey||!el('pupilEditShade').hidden||e.isComposing||(e.target?.tagName==='INPUT'&&e.target.type!=='range'))return;
  const c=e.code;
+ if(basketball.key(e))return;
  if(/^Digit[0-9]$/.test(c)||c==='Minus'){
    if(!e.repeat)action('select',c==='Minus'?10:c==='Digit0'?9:+c.slice(-1)-1);return
  }
@@ -159,6 +174,7 @@ window.addEventListener('keydown',e=>{
  heldKeys.add(c);wake()
 });
 window.addEventListener('keyup',e=>{
+ basketball.keyup(e.code);
  if(!QA&&api.active&&!photo&&heldKeys.has(e.code)&&unpainted.has(e.code)){
    const dt=clamp((performance.now()-unpainted.get(e.code))/1000,.016,.12);
    unpainted.clear();last=performance.now();advance(dt)
@@ -169,12 +185,20 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','whee
  canvas.addEventListener(type,e=>{
   if(!api.active)return;
   e.stopImmediatePropagation();e.preventDefault();
+  if(basketball.pointerInput(e))return;
   if(type==='pointerdown'){canvas.setPointerCapture(e.pointerId);pointer=[e.pointerId,e.clientX,e.clientY,e.clientX,e.clientY];return}
   if(type==='wheel')radius=photo?clamp(radius*Math.exp(.0009*e.deltaY),.62,1.75):clamp(radius*Math.exp(.001*e.deltaY),4.2,21);
   else if(pointer?.[0]===e.pointerId&&type==='pointermove'){
    yaw-=(e.clientX-pointer[1])*.005;tilt=clamp(tilt+(e.clientY-pointer[2])*.0027,photo?-.13:-.072,photo?.15:1.05);
    pointer[1]=e.clientX;pointer[2]=e.clientY;
-  }else{if(type==='pointerup'&&pointer&&hypot(e.clientX-pointer[3],e.clientY-pointer[4])<6)walkClick(e);if(type!=='pointermove')pointer=null;return}
+  }else{
+   if(!basketball.active&&type==='pointerup'&&pointer?.[0]===e.pointerId&&hypot(e.clientX-pointer[3],e.clientY-pointer[4])<6){
+    if(roomSession&&e.pointerType==='mouse'&&!e.altKey&&(e.button===0||e.button===2))roomSession.duel.strike(e.button?'kick':'punch');
+    else walkClick(e)
+   }
+   if(type!=='pointermove'&&pointer?.[0]===e.pointerId)pointer=null;
+   return
+  }
   if(QA)paint();else wake();
  },{capture:true,passive:false});
 }
@@ -194,6 +218,10 @@ if(QA){api.advance=advance;api.testPaths=()=>places.map(([x,z,n])=>{let t=perfor
  api.testWalk=(i)=>{let [x,z]=places[i];plan(x,z,i);let j=0;while(route.length&&j++<5600)moveTeam(1/40);return [i,j,Number(current().x.toFixed(1)),Number(current().z.toFixed(1)),Math.round(hypot(current().x-x,current().z-z))]};
  api.positions=()=>people.map(p=>[p.x,p.z]);api.scores=()=>fb.score();api.ready=true}
 if(location.hash==='#qa'||location.hash==='#play'||location.pathname.includes('Seven'))action('enter');
+if(QA)api.basketball=basketball;
+if(!isCampusRoom&&location.hash==='#basketball')window.addEventListener('load',()=>{
+ action('enter');action('area',2);basketball.input('start');
+},{once:true});
 
 
 ;

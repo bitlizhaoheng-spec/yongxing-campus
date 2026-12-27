@@ -2,9 +2,23 @@
 
 永兴一中老本部、树德中学和一间可进出的教室。7 位同学、两队 22 名原创球员和 12 名校园路人共用一个场景。
 
-**[自由走动](https://yukil555.github.io/yongxing-campus/?v=walk2#freewalk)**　·　[从下课到晚自习](https://yukil555.github.io/yongxing-campus/#evening)　·　[协作开发](#一起开发)
+**[七人联机房主包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.3.0-beta.1/yongxing-room-windows.zip)**　·　[联机操作说明](七人联机说明.md)　·　[协作开发](#一起开发)
 
-本仓库的 `main` 包含 2018 年老校区写实校道、校园作息和自由走动。电脑按 WASD 或方向键，手机用左侧摇杆，拖动画面转向。
+## 七人联机试玩
+
+**加入房间**　用手机或电脑浏览器打开房主发来的本次邀请链接。七个位置包含房主。旧房间、GitHub 仓库地址和单机试玩页都不能连接新版房间。
+
+**自己开房**　下载上面的 Windows 房主包，解压后按[开服步骤](七人联机说明.md)准备 Python、aiohttp 和 Node.js。双击「启动校园服务器.cmd」，先在本机进入校园。需要邀请朋友时，在房主管理页点「开启临时外网」，只把邀请链接发给朋友。玩的时候保持面板打开。
+
+| 玩法 | 怎么进入 |
+| --- | --- |
+| 校园互动 | 进入漫游，C 蹲下，左键出拳，右键踢腿，Q 推，按住 E 抓人、F 防御，空格挣脱 |
+| 篮球 | 点「一中篮球场 → 打篮球」，F 挑球，左右键分手运球，举球后按住 F 蓄力、松开投篮 |
+| 捉迷藏 | 点「改造型」旁的「捉迷藏」，可单人练习或 2–7 人开局 |
+
+三种玩法可以在同一个房间同时进行。自由足球尚未接入联机。广播站的歌只在自己的设备上播放。
+
+**单机在线试玩**　[自由走动](https://yukil555.github.io/yongxing-campus/?v=walk2#freewalk)　·　[从下课到晚自习](https://yukil555.github.io/yongxing-campus/#evening)
 
 <details>
 <summary>上游广播站旧版下载与操作说明</summary>
@@ -39,11 +53,21 @@
 
 ## 一起开发
 
-安装 Git 和 Python 3.11，然后直接克隆本仓库。默认分支是 `main`。普通构建只需 Python 标准库，无需另找照片或安装 Blender。
+联机开发使用 Python 3.11 或更新版本、Node.js 18 或更新版本。克隆联机分支并在仓库根目录运行以下命令。
 
 ```sh
-git clone https://github.com/yukil555/yongxing-campus.git
+git clone -b feature/room-seven https://github.com/bitlizhaoheng-spec/yongxing-campus.git
 cd yongxing-campus
+python -m pip install -r requirements-room.txt
+python -B tools/build_preview.py
+python -B launcher.py
+```
+
+匿名联机页面生成在 `dist/trial/index.html`。修改捉迷藏源码或场地碰撞后，先运行 `node tools/build_hide.cjs`，再构建页面、重启房间。运行 `python -B tools/package_room.py` 可从源码生成独立房主包。
+
+仅构建单机完整版时，在仓库根目录运行以下命令，只需 Python 标准库。
+
+```sh
 python build.py
 ```
 
@@ -76,9 +100,9 @@ python build.py
 
 ### 分工示例
 
-1. 先和队友商量各自负责的区域。在 `main` 上执行 `git pull --ff-only`，然后用 `git switch -c feature/campus-trees` 为本次改动创建分支。
+1. 先和队友商量各自负责的区域。在 `feature/room-seven` 上执行 `git pull --ff-only`，然后用 `git switch -c feature/campus-trees` 为本次改动创建分支。
 2. 在各自分支修改小范围源文件并重新打包。Blender 中的整校 GLB 用作比例和位置参照。单独编辑的物件请记录尺寸、坐标和朝向，当前网页不会自动读取另存的 GLB。
-3. 协作者可用 `git push -u origin feature/campus-trees` 推送自己的分支。提交 Pull Request 时，目标选 `yukil555/yongxing-campus` 的 `main`。线上试玩使用独立的 `gh-pages` 分支。请勿提交整个导出包、个人配置或未经许可的照片。
+3. 协作者可用 `git push -u origin feature/campus-trees` 推送自己的分支。联机改动的 Pull Request 先提交到 `bitlizhaoheng-spec/yongxing-campus` 的 `feature/room-seven`。单机网页由同学的 `gh-pages` 分支独立维护。请勿提交整个导出包、个人配置或未经许可的照片。
 
 ### 可选的回归测试和模型导出
 

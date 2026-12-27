@@ -1,4 +1,7 @@
 const areas=gameAreas(), pi=Math.PI, {sin,cos,hypot,atan2}=Math;
+const isCampusRoom=/^https?:$/.test(location.protocol)&&/^\/r\/[a-zA-Z0-9_-]{24,64}\/$/.test(location.pathname);
+let roomSession=null;
+if(isCampusRoom&&location.hash!=='#freewalk')history.replaceState(null,'','#freewalk');
 areas[1].start=[225.777,359.716,1.854602];
 areas[2].start=[367.472,509.445,1.631898];
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -32,6 +35,8 @@ function shadow(){
 function pose(p){
  const root=p.model.root;root.position.set(p.x,p.y+p.air+.012,p.z);root.rotation.y=p.h;
  p.model.pose(clock+p.i*1.17,p.speed,p.phase,p.air>.03,soccer?p.kicking||0:0);
+ if(isCampusRoom&&p.duelPose)p.model.interact?.(p.duelPose);
+ if(isCampusRoom||basketball.active)basketball.pose(p);
  if(!p.sport&&p.kicking>0&&soccer){const kickLeg=root.children.filter(m=>m.name.includes('运动裤')).pop();if(kickLeg)kickLeg.rotation.x-=1.13*Math.sin(pi*p.kicking/.39)}
  const v=sun.position,w=sun.target.position,k=1/Math.max(50,v.y-w.y);
  const dx=(w.x-v.x)*k,dz=(w.z-v.z)*k,d=hypot(dx,dz);
@@ -138,14 +143,15 @@ function follow(){
  if(photo){yaw=areas[area].start[2];tilt=.206;radius=8.55;photo=false}
  p.h=yaw;pose(p);quest.point(goal());routeUI();
 }
-function clearInput(){heldKeys.clear();stick=[0,0];sprint=false;pointer=null}
+function clearInput(){heldKeys.clear();stick=[0,0];sprint=false;pointer=null;roomSession?.duel.reset();basketball.clear()}
 function paint(){
  if(!api.active)return;
  const width=canvas.clientWidth,height=canvas.clientHeight;
  if(!width||!height)return;
  const ar=width/height;gc.aspect=ar;
  if(gc.view?.enabled)gc.clearViewOffset();
- if(photo){
+ if(basketball.active)basketball.camera();
+ else if(photo){
   const [x,z]=groupShot;
   const f=ground.floor(x,z),r=clamp((squad?17.3:10.1)/Math.max(ar,.48),squad?12.1:9.9,squad?37:23)*radius;
   const rise=r*(.19+tilt);
@@ -179,7 +185,7 @@ function paint(){
    }
   }else{
   gc.near=.1;
-  const p=current(), dx=-sin(yaw)*radius-(soccer?2.95:0)*cos(yaw),dz=-cos(yaw)*radius+(soccer?2.95:0)*sin(yaw),origin=p.y+1.93+p.air*.53,end=origin+radius*tilt;
+  const p=current(), dx=-sin(yaw)*radius-(soccer?2.95:0)*cos(yaw),dz=-cos(yaw)*radius+(soccer?2.95:0)*sin(yaw),origin=p.y+1.93+p.air*.53-(p.duelPose?.drop||0),end=origin+radius*tilt;
   const t=ground.camera(p.x,p.z,dx,dz,origin,end);
   gc.fov=49;
   const x=p.x+t*dx,z=p.z+t*dz;
@@ -188,9 +194,10 @@ function paint(){
   p.model.root.visible=t*radius>.87;}
  }
  gc.updateProjectionMatrix();
+ gc.updateMatrixWorld();basketball.draw();
  scene.background=skymap;scene.fog.density=.00174;
  if(walkMix.value)walkCamera.render(gc);else renderer.render(scene,gc);
- hud.set(status());window.indoorMode?.near(status());
+ hud.set(status());window.indoorMode?.near(status());roomSession?.labels(gc);
 }
 // Switch from a guided shot into the same controller used by the full game.
 let handoff=null;

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>七人互动版 · 永兴校园</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif;color:#143c34;background:#e7eee7}
+body{margin:0;padding:clamp(12px,4vw,52px) 16px;min-height:100dvh;display:grid;place-items:center}
+main{width:min(860px,100%);min-width:0;border-radius:24px;overflow:hidden;background:#fffef8;box-shadow:0 26px 68px #23423821}
+header{background:linear-gradient(90deg,#0b332ff0 0,#103f3799 42%,#16382f0a 98%),url(cover.jpg) 54% 47%/cover;color:white;padding:30px clamp(20px,4vw,42px) 38px}
+nav,section,.links,footer,.line{display:flex;align-items:center;gap:12px;justify-content:space-between}
+nav{font-weight:600;letter-spacing:2px}
+#phase{display:flex;align-items:center;gap:8px;background:#0e312bdc;border:1px solid #fffffe48;padding:6px 13px;border-radius:30px;color:#fff;font-size:12px;letter-spacing:.3px}
+#phase:before{content:'';width:7px;height:7px;border-radius:50%;background:#f8ca7f}#phase[data-phase=online]:before{background:#e0f874}
+h1{font-size:clamp(30px,6vw,54px);font-weight:700;letter-spacing:2px;line-height:1.28;margin:34px 0 4px}
+header p{margin:0 0 22px;color:#f3f4de;font-size:15px;letter-spacing:1px}
+a,button{background:#184e41;border:0;border-radius:11px;color:white;font:600 14px/1.6 inherit;font-family:inherit;font-size:14px;font-weight:600;display:inline-flex;justify-content:center;align-items:center;text-decoration:none;min-height:43px;padding:9px 17px;cursor:pointer;white-space:nowrap;gap:20px}
+a{background:#e4fa75;color:#153a30;padding:12px 22px;font-size:16px;gap:22px}
+a svg{width:19px;height:19px}button:hover,a:hover{filter:brightness(1.08)}
+button:disabled,a[aria-disabled=true]{opacity:.6;pointer-events:none}
+section,footer{margin:0 clamp(20px,4vw,42px);padding:22px 0}
+section{border-bottom:1px solid #dce5dd}section>div{min-width:0}
+h2{font-weight:700;font-size:18px;margin:0}h2 span{font:600 14px Arial;letter-spacing:2px;color:#51766b;margin-left:8px}
+p{color:#597369;margin:4px 0 0;font-size:13px}
+.track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center}
+.track div{display:flex;gap:7px;align-items:center;min-width:0;font-size:12px;color:#788e84;padding:10px 7px;border:1px dashed #c0cfc4;border-radius:10px}
+.track div.in{background:#e6f2ec;color:#124c3f;font-weight:600;border:1px solid #b6d5be}
+.track span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track b{background:#ebefe8;border-radius:50%;font:600 12px/21px Arial;width:21px;flex:none}
+.track .in b{background:#175a44;color:white}
+#public{display:block}
+#public p{max-width:535px}
+#err{color:#a4402d}
+.links{margin-top:14px;gap:8px}
+input{border:1px solid #c9d7cc;background:#f2f6ee;color:#214d40;border-radius:10px;padding:12px;font-size:13px;min-width:0;flex:1}
+footer{gap:10px;font-size:12px;color:#63776f;line-height:1.7}
+#stop{background:transparent;color:#9d402c;border:1px solid #e1ccc7;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:670px){.track{grid-template-columns:repeat(4,minmax(0,1fr))}.track div{flex-direction:column}.track span{max-width:100%}.line{align-items:stretch;flex-direction:column}footer{align-items:flex-start}.links{flex-wrap:wrap}section,footer{padding:16px 0}nav{font-size:12px}#phase{font-size:11px}}
+</style>
+<main>
+<header>
+<nav>永兴校园　/　房主管理 <span id="phase">连接中</span></nav>
+<h1>老地方见</h1>
+<p>2018 · 永兴一中与树德中学　/　七人互动版</p>
+<a id="play" target="_blank" rel="noopener noreferrer" aria-disabled="true">进入校园<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+</header>
+<section style="display:block">
+<h2>在线同学 <span id="count">0 / 7</span></h2>
+<div id="roster" class="track"></div>
+</section>
+<section id="public">
+<div class="line"><div><h2 id="h">邀请朋友</h2>
+<p id="tip">开启临时外网后，把邀请链接发给同学。首次使用会下载并校验 Cloudflare 官方隧道程序。</p></div>
+<button id="switch" disabled>开启临时外网</button></div>
+<p id="err" role="status"></p>
+<div id="share" class="links" hidden><input aria-label="房间邀请链接" id="link" readonly><button id="copy">复制邀请链接</button></div>
+</section>
+<footer><span><span id="lifetime">请保留此面板，保持电脑联网且不休眠。面板断开约 4 分钟后自动关服。</span><br>只分享邀请链接，别转发面板地址。</span><button id="stop">结束开服</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const slots=Array.from({length:7},(_,i)=>{
+ const item=document.createElement('div'),number=document.createElement('b'),tag=document.createElement('span');
+ number.textContent=i+1;item.append(number,tag);$('roster').append(item);return {item,tag}
+});
+const phases={local:'仅本机',starting:'正在开通外网',online:'外网已开启',closed:'已关服'};
+let last='local',seq=0,failures=0,dead=false;
+function render(s){
+ last=s.phase;
+ if(s.expires)$('lifetime').textContent='本次开服将于 '+new Date(s.expires*1000).toLocaleTimeString('zh-CN',{hour12:false})+' 自动结束。请保持电脑联网且不休眠。';
+ const closed=last==='closed',live=last==='online',connecting=last==='starting';
+ $('phase').textContent=phases[last];$('phase').dataset.phase=last;
+ $('play').setAttribute('aria-disabled',String(closed));
+ if(!closed)$('play').href=s.local;else $('play').removeAttribute('href');
+ $('count').textContent=Object.keys(s.seats).length+' / 7';
+ slots.forEach(({item,tag},i)=>{tag.textContent=s.seats[i]||'空位';item.classList.toggle('in',!!s.seats[i])});
+ $('switch').textContent=live?'关闭外网':connecting?'取消连接':'开启临时外网';
+ $('switch').disabled=$('stop').disabled=closed;
+ $('share').hidden=!live;
+ if($('link').value!==s.url)$('link').value=s.url;
+ $('err').textContent=s.progress||s.error;
+ $('h').textContent=closed?'房间已关闭':live?'邀请朋友一起逛校园':connecting?'正在建立临时连接':'邀请朋友';
+ $('tip').textContent=closed?'需要再玩时，双击「启动校园服务器」即可。':
+  live?'持链接即可进入，最多七人。仅分享给同学。关闭外网后，远程玩家会断开。':
+  connecting?'正在建立隧道并测试远程连接，首次可能还需下载程序。可以先进入校园。':
+  '开启临时外网后，把邀请链接发给同学。首次使用会下载并校验 Cloudflare 官方隧道程序。';
+}
+async function sync(op='state'){
+ if(dead)return;
+ const n=++seq;
+ try{
+  const r=await fetch(op,op==='state'?{cache:'no-store'}:{method:'POST',headers:{'X-Campus':'host'}});
+  if(!r.ok)throw Error('inactive');
+  const s=await r.json();if(n!==seq)return;
+  failures=0;
+  if(s.phase==='closed'){dead=true;s.seats={};s.url=''}
+  render(s)
+ }catch{
+  if(n===seq&&++failures>=2){
+   render({phase:'closed',seats:{},url:'',error:'面板无法连接，请检查开服程序。'});
+  }
+ }
+}
+$('switch').onclick=()=>{ $('switch').disabled=true;sync(last==='local'?'share':'private') };
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='已复制'}
+ catch{$('link').select();$('copy').textContent='按 Ctrl+C 复制'}
+ setTimeout(()=>$('copy').textContent='复制邀请链接',2200)
+};
+$('stop').onclick=()=>{if(confirm('结束开服后，所有同学都会离开，邀请链接失效。确认关服？'))sync('stop')};
+sync();setInterval(()=>sync(),3000);
+</script>
+</html>
