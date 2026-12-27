@@ -97,7 +97,8 @@ function makeBasketballView(T,scene,game,physics,shade){
    lastTime=time;
    const mix=(a,b)=>a+(b-a)*blend;
    const back=mix(radius*(tall?1.19:1),tall?11.7:9.85);
-   const side=mix(tall?3.8:4.65,tall?1.85:2.45);
+   // Keep both hands visible on either side of the backpack while dribbling.
+   const side=mix(0,tall?1.85:2.45);
    const low=p.basketLow||0,eye=mix(4.28+back*tilt-.30*low,5.42);
    const dx=-du*back-dv*side,dz=-dv*back+du*side;
    const f=ground.camera(p.x,p.z,dx,dz,p.y+2,p.y+eye);
@@ -105,7 +106,7 @@ function makeBasketballView(T,scene,game,physics,shade){
    gc.fov=mix(tall?65:54,tall?65:58);
    gc.near=.075;
    const target=mix(2.47-.25*low,tall?4.05:2.68);
-   const ahead=mix(1.55,tall?2.75:4.25),offset=mix(.30,tall?.54:0);
+   const ahead=mix(1.55,tall?2.75:4.25),offset=mix(0,tall?.54:0);
    gc.lookAt(p.x+du*ahead-dv*offset,p.y+target,p.z+dv*ahead+du*offset);
    p.model.root.visible=f*back>.75;
  }

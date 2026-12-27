@@ -46,6 +46,26 @@ function makeBasketballPhysics(){
     b.live=true;
     return true;
   }
+  // While dribbling, guide horizontal velocity toward the chosen hand.
+  // Vertical motion still comes from gravity and floor contact.
+  function guideHand(b,p,h,side,dt,ready){
+    const sx=Math.sin(p.h),cx=Math.cos(p.h),run=7.35*clamp(p.speed||0,0,1);
+    const ex=(sx*.82-cx*side*.55)*h-(b.x-p.x),ez=(cx*.82+sx*side*.55)*h-(b.z-p.z);
+    const k=Math.min(1,dt*14);
+    b.vx+=(sx*run+3.4*ex-b.vx)*k;
+    b.vz+=(cx*run+3.4*ez-b.vz)*k;
+    const low=p.basketLow||0,gap=b.y-ground,top=(1.52-.44*low)*h;
+    if(!ready||b.vy>.40||gap>(2.10-.46*low)*h)return false;
+    if(gap<.35*h){
+      if(b.vy>=-.85)b.vy=Math.sqrt(2*gravity*(top-gap));
+      return false;
+    }
+    // Replace the energy lost on the next floor hit, even on a late tap.
+    b.vx=sx*run*1.11+ex/.55;b.vz=cx*run*1.11+ez/.55;
+    b.vy=-Math.sqrt(Math.max(2,2*gravity*(top/(.82**2)-gap)));
+    b.live=true;
+    return true;
+  }
   function sight(ball,heading){
     const fx=Math.sin(heading),fz=Math.cos(heading);
     let score=Infinity,hoop,d,alignment;
@@ -182,6 +202,6 @@ function makeBasketballPhysics(){
     return {...predict(b,a.hoop,side,lift,a.power,a.heading),side,lift,power:a.power,heading:a.heading,
       x:b.x,y:b.y,z:b.z};
   }
-  return {hoops,floor,radius,launch,step,predict,shotAim,sight,meter,setAim,guide,gather,beatWindow,pushBall};
+  return {hoops,floor,radius,launch,step,predict,shotAim,sight,meter,setAim,guide,gather,beatWindow,pushBall,guideHand};
 }
 ;

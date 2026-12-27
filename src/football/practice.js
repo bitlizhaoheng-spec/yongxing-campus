@@ -214,12 +214,12 @@ function createTouchGame(){
  const setMessage=(m,t=.65)=>{s.info=m;notice=s.time+t};
  const side=i=>i===0?-1:1;
  const rel=(x,z)=>[x*cos(s.yaw)+z*sin(s.yaw),x*sin(s.yaw)-z*cos(s.yaw)];
- function clear(){clearStroke();keys.clear();held.length=0;if(s.manual>=0)s.release=.24;s.manual=-1;pending=0;gesture=0;auto=null}
+ function clear(){s.aimCarry=null;clearStroke();keys.clear();held.length=0;if(s.manual>=0)s.release=.24;s.manual=-1;pending=0;gesture=0;auto=null}
  function reset(full=false,where='penalty'){
    clear();
    if(full){stamina=burst=legs[0]=legs[1]=1;s.goals=s.outs=s.total=0;runCooldown=0}
    Object.assign(s,{x:0,z:where==='mid'?0:where==='close'?-35:-29.5,y:0,vy:0,vx:0,vz:0,look:0,yaw:0,speed:0,lean:0,drive:0,phase:0,air:0,manual:-1,held:0,mode:0,locked:false,settle:0,release:0,cool:0,over:'',wait:0,flash:0,info:'',swing:0,auto:-1,stamina,burst,legs,cap:3,effort:0,touches:0,lastFoot:-1,impact:0,ballSpeed:0});
-   s.feet=[0,1].map(i=>({x:.132*side(i),f:.087,h:.003,angle:.047*side(i),pitch:0,dx:0,df:0,dh:0}));
+   s.quickTime=0;s.quickFoot=1;s.feet=[0,1].map(i=>({x:.132*side(i),f:.087,h:.003,angle:.047*side(i),pitch:0,dx:0,df:0,dh:0}));
    s.knees=[];s.contactPart='';s.juggles=0;s.juggleReady=false;s.best=full?0:s.best||0;s.serveSide=null;s.preparing=false;
    s.shoes=[];touchWait=0;auto=null;prevSide=1;
    ball.reset(0,s.z-.61);
@@ -399,6 +399,11 @@ function createTouchGame(){
   }
   // Deep flexion brings the ankle forward of the hip. Limit folds that
   // would drive the heel through the thigh, with no canned knee motion.
+
+  if(s.quickTime>0&&i===s.quickFoot&&!reach){
+    const q=sin(pi*(1-s.quickTime/.32));
+    X=.109*sign;F=.128+.37*q;H=.044+.185*q;A=0;P=.18*q;top=6.4;
+  }
   if(H>.32){
     const high=clamp((H-.32)/.42,0,1);
     F=max(F,.405*high-.052);
@@ -422,7 +427,7 @@ function createTouchGame(){
  function step(){
   s.time+=dt;s.flash=max(0,s.flash-dt);if(s.time>notice)s.info='';
   if(s.over){s.wait-=dt;if(s.wait<=0)reset(false,s.start);return}
-  playStroke();body();planTouch();
+  s.quickTime=max(0,s.quickTime-dt);playStroke();body();planTouch();
   for(let i=0;i<2;i++)foot(i);
   s.settle=pending;s.swing=gesture;gesture=max(0,gesture-dt*3.3);s.auto=auto?.i??-1;
   if(s.solveKnees)s.solveKnees(s,dt);
@@ -430,6 +435,16 @@ function createTouchGame(){
     if(keys.has('KeyJ')&&s.speed<.15&&!s.y)return;
     s.preparing=false
   }
+
+  // 仅快捷鼠标模式辅助横向带球。原手动模式仍完全依靠球鞋接触。
+  if(s.aimCarry&&s.manual<0&&!s.y&&!s.preparing&&!s.over){
+    const {right,front}=s.aimCarry;
+    const x=s.x+cos(s.look)*right+sin(s.look)*front,z=s.z+sin(s.look)*right-cos(s.look)*front;
+    if(abs(x)<28.0 && abs(z)<42.8){
+      ball.reset(x,z);s.ballSpeed=0;return;
+    }
+  }
+  s.aimCarry=null;
   const result=ball.step(dt,s.shoes,s);
   s.ballSpeed=hypot(b.vx,b.vy,b.vz);
   if(b.y<=.11001||result.event==='bounce'){s.juggles=0;s.juggleReady=false}
@@ -452,9 +467,20 @@ function createTouchGame(){
     else{s.outs++;setMessage('出界 · 重新开球',1)}
   }else if(result.event==='post')setMessage('击中门框',.52);
  }
+  // 快捷踢球保留原先所有物理碰撞，主动释放控脚后才允许使用。记为一次触球。
+ function quick(state,foot=1){
+   clear();
+   Object.assign(b,state);
+   s.ballSpeed=hypot(b.vx,b.vy,b.vz);
+   s.touches++;s.total++;s.lastFoot=foot;s.quickFoot=foot;s.contactPart='脚';s.flash=.27;
+   s.quickTime=.32;touchWait=.17;
+   s.juggles=0;s.juggleReady=false;
+ }
+
+
  function restart(where=s.start,fresh=false){s.start=where;reset(fresh,where)}
  restart('penalty',true);
- return {s,b,keys,held,dt,step,press,steer,motion,wall:0,lift,jump,serveJuggle,restart,clear,ball,controllers}
+ return {quick,notify:setMessage,s,b,keys,held,dt,step,press,steer,motion,wall:0,lift,jump,serveJuggle,restart,clear,ball,controllers}
 }
 
 
@@ -736,6 +762,88 @@ const tip=el('captureTip'),q=el('tlSense').getContext('2d');
 const rates=[.5,.75,1],strideNames=['自主带球','手动推进','加速跑','冲刺突破'];
 function textSlot(id,v){const t=el(id);if(t.textContent!==v)t.textContent=v}
 function arc(x,y,r,col){q.fillStyle=col;q.beginPath();q.arc(x,y,r,0,PI*2);q.fill()}
+// 半速训练仍保留原有脚、膝、球碰撞。N / M 仅在玩家主动使用快捷键时赋予初速度。
+// 触球之后按当前线速度和角速度外推。白线代表不再触球时的剩余路径。
+const guide=window.pitchGuides(world);
+const previewBall=makeBallPhysics();
+const readyForQuick=()=>{
+  const x=b.x-s.x,z=b.z-s.z;
+  const front=x*sin(s.look)-z*cos(s.look);
+  return !s.over&&!s.preparing&&s.manual<0&&s.y<.15&&front>.14&&front<1.10&&
+    b.y<.51&&Math.abs(x*cos(s.look)+z*sin(s.look))<.57&&s.quickTime<=0;
+};
+function initial(kind,boost=0,bend=0){
+  const pass=kind==='pass',speed=pass?4.1:20.6*(1+boost*(.38/.62));
+  const vx=speed*sin(s.look),vz=-speed*cos(s.look);
+  return {...b,vx,vz,vy:pass?0:4.55+2.8*boost,wx:pass?vz/.11:0,wz:pass?-vx/.11:0,wy:pass?0:-175*bend};
+}
+function trajectory(kind,boost=0,bend=0){
+  const state=kind?initial(kind,boost,bend):b;
+  const sample=previewBall.reset(state.x,state.z);
+  Object.assign(sample,state);
+  const points=[[sample.x,sample.y,sample.z]];
+  for(let i=1;i<=720;i++){
+    const {event}=previewBall.step(g.dt);
+    const stop=event==='out'||event==='goal'||
+      (sample.y<.1101&&hypot(sample.vx,sample.vy,sample.vz)<.035);
+    if(i%2===0||stop)points.push([sample.x,sample.y,sample.z]);
+    if(stop)break;
+  }
+  return points;
+}
+function drawAssist(){
+  const held=labMouse.draw();
+  if(!guide.root.visible||s.over||s.preparing){
+    guide.hide();return;
+  }
+  if(readyForQuick()){
+    guide.draw(eye,held?{[held.kind]:trajectory(held.kind,held.boost,held.bend)}:
+      {shoot:trajectory('shoot'),pass:trajectory('pass')});
+  }else{
+    guide.draw(eye,s.ballSpeed>.1||b.y>.12?{live:trajectory(null)}:{});
+  }
+}
+function quick(kind,foot=1,boost=0,bend=0) {
+  if(paused||!active)return;
+  flush();
+  if(labMouse.active()){labMouse.cancel();s.aimCarry=null}
+  if(!readyForQuick()){
+    g.notify(s.manual>=0?'先松开鼠标，结束控脚':'让球停在身前，再出脚',.76);
+  }else{
+    g.quick(initial(kind,boost,bend),foot);
+    paint();wake();return true;
+  }
+  paint();wake();return false;
+}
+function flipLines(){
+  guide.root.visible=!guide.root.visible;
+  el('labLines').textContent='线路 '+(guide.root.visible?'开':'关')+' · L';
+  paint();wake();
+}
+el('labPass').onclick=()=>quick('pass');
+el('labShoot').onclick=()=>quick('shoot');
+el('labLines').onclick=flipLines;
+
+let quickMouse=location.hash==='#pitch';
+const labMouse=window.makeFootHold(lab,'labHold',(dx,dy)=>drag(dx,dy),
+  ({kind,foot,boost,bend})=>quick(kind,foot,boost,bend),()=>{if(test)paint();else wake()},g.keys);
+function setMouseMode(){
+  labMouse.show(quickMouse);
+  el('labMouse').textContent=quickMouse?'切到控脚 · K':'快捷出脚 · K';
+}
+function flipMouse(){
+  release();unlock();quickMouse=!quickMouse;
+  setMouseMode();paint();wake();
+}
+setMouseMode();
+el('labMouse').onclick=flipMouse;
+window.addEventListener('mousemove',e=>{
+  if(active&&!paused&&quickMouse&&labMouse.active()){
+    consume(e);labMouse.drag(e);if(!labMouse.active())s.aimCarry=null;
+  }
+},true);
+
+
 function livePanel(){
  const isManual=s.manual>=0;
  textSlot('runVal',(s.speed*rate).toFixed(1));textSlot('runMode',s.air>.08?'腾空':s.speed<.035?'站立':strideNames[s.mode]);
@@ -746,7 +854,7 @@ function livePanel(){
  textSlot('footMode',isManual?(s.manual?'右脚':'左脚')+(s.settle>0?'换重心':s.locked?' · 锁踝':'接管'):s.release>0?'收脚中':'自动带球');
  textSlot('footText',isManual?'脚 '+Math.round(s.feet[s.manual].h*100)+' · 膝 '+Math.round((s.knees[s.manual]?.y??0)*100)+' cm':s.flash>0?(s.lastFoot?'右':'左')+(s.contactPart||'脚')+'触球':s.release>0?'恢复自然步态':'双脚自然交替');
  textSlot('juggleNum',String(s.juggles));textSlot('juggleBest',String(s.best));
- textSlot('manualHint',isManual?'滚轮或 X / Z 升降脚':'左右键分别控脚');
+ textSlot('manualHint',isManual?'滚轮或 X / Z 升降脚':quickMouse?'K 切换为手动控脚':'左右键分别控脚');
  textSlot('ballVal','画面球速 '+(s.ballSpeed*rate).toFixed(1)+' m/s');
  textSlot('gameVal','原速 '+s.ballSpeed.toFixed(1)+' m/s');
  const msg=el('tlNotify');msg.hidden=!s.info&&!s.preparing;
@@ -755,7 +863,7 @@ function livePanel(){
    landing.material.color.set(aligned?0xbaff72:0xffcd5b);
    textSlot('tlNotify',aligned?'松开 J 落球 · 临近脚面时上滚':'按住'+(s.serveSide?'右':'左')+'键，向前移到圈内')
  }else if(s.info)textSlot('tlNotify',s.info);
- tip.hidden=locked||freeLook||s.time>5;el('lowCam').style.color=lowLatch?'#defb75':'';
+ tip.hidden=quickMouse||locked||freeLook||s.time>5;el('lowCam').style.color=lowLatch?'#defb75':'';
  // Pitch-relative body sense. Dot is ground projection of the ball, not a target.
  q.clearRect(0,0,210,180);q.lineWidth=1.7;
  q.strokeStyle='#d1ffe640';q.beginPath();q.ellipse(105,102,79,69,0,0,Math.PI*2);q.stroke();
@@ -800,7 +908,7 @@ function paint(){
  shade(1,b.x,b.z,.31,.31,0,.66/(1+8*height));
  shade(2,b.x+v.x*b.y,b.z+v.z*b.y,.27,.43,az,.46/(1+height));
  for(let i=0;i<2;i++){const u=s.shoes[i];shade(3+i,u.x,u.z,.255,.42,-s.yaw-s.feet[i].angle,.58/(1+10*(s.feet[i].h+s.y)))}
- scene.background=skymap;scene.fog.density=.0017;renderer.render(scene,eye);livePanel()
+ scene.background=skymap;scene.fog.density=.0017;drawAssist();renderer.render(scene,eye);livePanel()
 }
 function update(t){
  g.wall+=t;
@@ -824,14 +932,14 @@ function run(now){
  flush(performance.now());
  frameId=0;if(!active||paused||document.hidden)return;
  paint();
- if(g.keys.size||s.manual>=0||s.speed>.003||s.y>0||b.y>.11001||s.ballSpeed>.013||s.wait>0||s.flash>0||s.info||s.release>0||s.burst<.999||s.stamina<.995||s.legs.some(x=>x<.998)||now<focusTime)frameId=requestAnimationFrame(run)
+ if(labMouse.active()||g.keys.size||s.manual>=0||s.speed>.003||s.y>0||b.y>.11001||s.ballSpeed>.013||s.wait>0||s.flash>0||s.info||s.release>0||s.burst<.999||s.stamina<.995||s.legs.some(x=>x<.998)||now<focusTime)frameId=requestAnimationFrame(run)
 }
 function wake(){
  if(test||paused||!active)return;
  focusTime=performance.now()+850;
  if(!frameId){prev=performance.now()-8;frameId=requestAnimationFrame(run)}
 }
-function release(){g.clear();sideKey=pressedLow=false;freeLook=false;hot=false;g.keys.clear();s.stickF=s.stickX=0}
+function release(){labMouse.cancel();g.clear();sideKey=pressedLow=false;freeLook=false;hot=false;g.keys.clear();s.stickF=s.stickX=0}
 function unlock(){if(document.pointerLockElement===surface)document.exitPointerLock();locked=false}
 function pause(value){
  if(!active)return;
@@ -860,6 +968,15 @@ function down(e){
  consume(e);surface.focus({preventScroll:true});
  if(e.button===3||e.button===4||e.button===1)sideKey=true;
  else if(e.button===0||e.button===2){
+
+  if(quickMouse){
+    labMouse.begin(e);
+    if(readyForQuick()&&b.y<=.115&&s.ballSpeed<2){
+      const x=b.x-s.x,z=b.z-s.z;
+      s.aimCarry={right:x*cos(s.look)+z*sin(s.look),front:x*sin(s.look)-z*cos(s.look)};
+    }
+    wake();return
+  }
   if(!locked&&!test){freeLook=true;clickLock()}
   g.press(e.button===0?0:1,true)
  }
@@ -868,6 +985,8 @@ function down(e){
 function up(e){
  if(!active||paused)return;
  flush();
+
+ if(quickMouse&&labMouse.active()){labMouse.end(e);s.aimCarry=null;return}
  if(e.button>=3||e.button===1)sideKey=false;
  else if((e.button===0&&g.held.includes(0))||(e.button===2&&g.held.includes(1)))g.press(e.button===0?0:1,false);
  wake()
@@ -895,7 +1014,7 @@ surface.addEventListener('wheel',e=>{
  wake()
 },{passive:false});
 for(const evt of ['auxclick','contextmenu','dragstart'])surface.addEventListener(evt,consume);
-const allowed=new Set('KeyW KeyA KeyS KeyD ArrowRight ArrowLeft ArrowDown ArrowUp KeyQ KeyE KeyF KeyC KeyX KeyZ KeyJ ControlLeft ControlRight ShiftLeft ShiftRight Space KeyR KeyT KeyV KeyP KeyH Escape'.split(' '));
+const allowed=new Set('KeyW KeyA KeyS KeyD ArrowRight ArrowLeft ArrowDown ArrowUp KeyQ KeyE KeyF KeyC KeyX KeyZ KeyJ ControlLeft ControlRight ShiftLeft ShiftRight Space KeyR KeyT KeyV KeyP KeyH KeyM KeyN KeyL KeyK Escape'.split(' '));
 window.addEventListener('keydown',e=>{
  if(!active||e.metaKey||e.altKey)return;
  const k=e.code;
@@ -909,6 +1028,11 @@ window.addEventListener('keydown',e=>{
  consume(e);if(e.repeat)return;flush();
  switch(k){
  case 'KeyH':case 'KeyP':pause(true);return;
+
+ case 'KeyL':flipLines();return;
+ case 'KeyK':flipMouse();return;
+ case 'KeyN':quick('pass');return;
+ case 'KeyM':quick('shoot');return;
  case 'KeyR':restart();return;
  case 'KeyT':toggleRate();return;
  case 'KeyV':toggleCamera();return;
@@ -969,7 +1093,12 @@ trainFromWalk.onclick=enter;
 el('pupilTop').insertBefore(trainFromWalk,el('toPitchExhibit'));
 const enterBtn=document.createElement('button');enterBtn.id='openTouch';enterBtn.textContent='球感训练';enterBtn.onclick=enter;
 el('dControls').insertBefore(enterBtn,el('dPlay'));
-if(test)window.touchCheck={g,enter,leave,paint,move:drag,tick:t=>{update(t);paint()},fp:()=>fp,status:()=>({active,paused,rate,locked,fp})};
+if(test)window.touchCheck={g,trajectory,quick,enter,leave,paint,move:drag,tick:t=>{update(t);paint()},fp:()=>fp,status:()=>({active,paused,rate,locked,fp})};
+
+// 从自由踢球进来的横屏玩家先看侧后方，避免传球和射门线路重叠。
+if(location.hash==='#pitch' && innerWidth>=innerHeight){
+ fp=false; textSlot('perspective','跟随视角');
+}
 if(!school.active&&['#pitch','#friends','#check'].includes(location.hash)){
  if(location.hash==='#friends'||(!location.hash&&OPEN_WITH_FRIENDS))groupPhoto();
  else enter();

@@ -158,10 +158,16 @@ def hand(p, side, height, ahead, heading=None):
 
 def validate(data):
     act = data.get("act")
-    if act not in ("join", "leave", "reach", "bounce", "aim", "adjust", "cancel", "shoot", "pass", "find"):
+    if act not in ("join", "leave", "reach", "bounce", "handle", "aim", "adjust", "cancel", "shoot", "pass", "find"):
         raise ValueError
     if act == "bounce" and (type(data.get("hand")) is not int or data["hand"] not in (-1, 1)):
         raise ValueError
+    if act == "handle":
+        side, cancel = data.get("hand"), data.get("cancel", False)
+        if type(side) is not int or side not in (-1, 0, 1):
+            raise ValueError
+        if type(cancel) is not bool or (cancel and side):
+            raise ValueError
     if act in ("aim", "adjust", "shoot") and "heading" in data:
         heading = data["heading"]
         if type(heading) not in (int, float) or not -3.142 <= heading <= 3.142:
@@ -198,7 +204,7 @@ class Court:
 
     def reset(self, where=SPAWN):
         self.ball = Ball(where[0], GROUND, where[1])
-        self.owner = self.aim = self.flight = None
+        self.owner = self.aim = self.flight = self.handle = None
         self.end_bounce()
         self.protected = self.released = self.tap_ready = 0
         self.settled = True
@@ -211,6 +217,51 @@ class Court:
     def end_bounce(self):
         self.bounce = None
         self.bounce_start = 0
+
+    def set_handle(self, side, cancel):
+        # Only the latest press is pending. A quick release lets that first
+        # contact finish, while losing focus must cancel even a pending tap.
+        if side:
+            if not self.handle or not self.handle["held"] or self.handle["hand"] != side:
+                self.handle = {"hand": side, "held": True, "pending": True}
+        elif self.handle and self.handle["pending"] and not cancel:
+            self.handle["held"] = False
+        else:
+            self.handle = None
+
+    def guide_dribble(self, p, now, dt):
+        b, h, low = self.ball, HEIGHTS[p.id], self.low[p.id]
+        side = self.handle["hand"]
+        x, _, z, heading, speed, _, _ = p.state
+        px, pz = sin(heading), cos(heading)
+        run = 7.35*clamp(speed, 0, 1)
+        ex = (px*.82-pz*side*.55)*h-(b.x-x)
+        ez = (pz*.82+px*side*.55)*h-(b.z-z)
+        k = min(1, dt*14)
+        b.vx += (px*run+3.4*ex-b.vx)*k
+        b.vz += (pz*run+3.4*ez-b.vz)*k
+        # Keep the ball in play if the rolling segment ended during this step.
+        self.settled = False
+        b.live = True
+        gap = b.y-GROUND
+        if now < self.tap_ready or b.vy > .40 or gap > (2.10-.46*low)*h:
+            return
+        top = (1.52-.44*low)*h
+        if gap < .35*h:
+            # Let a fast falling ball hit the floor. A dying roll needs one
+            # upward gather before the hand can push it back down.
+            if b.vy >= -.85:
+                b.vy = sqrt(2*GRAVITY*(top-gap))
+            return
+        b.vx = px*run*1.11+ex/.55
+        b.vz = pz*run*1.11+ez/.55
+        b.vy = -sqrt(max(2, 2*GRAVITY*(top/.82**2-gap)))
+        self.tap_ready = now+.40
+        self.bounce_start = now
+        self.bounce = {"hand": side, "phase": 0.}
+        self.handle["pending"] = False
+        if not self.handle["held"]:
+            self.handle = None
 
     def tap(self, p, side, travel, now):
         if now < self.tap_ready:
@@ -294,7 +345,7 @@ class Court:
 
     def drop(self):
         self.end_bounce()
-        self.owner = self.aim = None
+        self.owner = self.aim = self.handle = None
         self.ball.live = True
         self.protected = 0
 
@@ -329,7 +380,7 @@ class Court:
         self.end_bounce()
         self.tap_ready = 0
         self.owner, self.protected = seat, now+.52
-        self.aim = self.flight = None
+        self.aim = self.flight = self.handle = None
         self.settled = False
         self.reach.pop(seat, None)
         self.follow.pop(seat, None)
@@ -380,7 +431,10 @@ class Court:
             return
         elif act == "bounce" and not self.aim:
             self.tap(p, data["hand"], data.get("travel", p.state[3]), now)
+        elif act == "handle" and not self.aim:
+            self.set_handle(data["hand"], data.get("cancel", False))
         elif act == "aim" and not self.aim:
+            self.handle = None
             self.end_bounce()
             hoop = min(reversed(range(6)), key=lambda i: hypot(HOOPS[i][0]-x, HOOPS[i][1]-z))
             n = self.stats[seat][1]
@@ -436,6 +490,7 @@ class Court:
             d = hypot(tx-x, tz-z)
             if d > 25:
                 return
+            self.handle = None
             self.end_bounce()
             t = clamp(d/15, .32, 1.45)
             h = HEIGHTS[seat]
@@ -492,14 +547,16 @@ class Court:
                     self.bounce["phase"] = max(0, phase)
             if self.aim:
                 self.hold(players[self.owner])
-            elif not self.settled:
+            elif not self.settled or self.handle:
                 self.move_ball(step)
                 if self.owner is not None:
                     carrier = players[self.owner]
                     dist = hypot(self.ball.x-carrier.state[0], self.ball.z-carrier.state[2])
-                    if self.settled or dist > 1.85*HEIGHTS[self.owner]:
+                    if dist > 1.85*HEIGHTS[self.owner] or (self.settled and not self.handle):
                         self.notice("loose", self.owner)
                         self.drop()
+                    elif self.handle and step > 0:
+                        self.guide_dribble(carrier, t, step)
             for seat, until in list(self.reach.items()):
                 if t >= until:
                     del self.reach[seat]

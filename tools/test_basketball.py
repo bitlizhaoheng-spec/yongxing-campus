@@ -545,6 +545,134 @@ class Possession(unittest.TestCase):
         self.court.reset()
         self.assertIsNone(self.court.bounce)
 
+    def observed_taps(self, frames, runner=None):
+        """Count actual hand animations in the same 16 Hz frames as an observer."""
+        previous = self.court.snapshot()["bounce"]
+        taps = []
+        for _ in range(frames):
+            if runner is not None:
+                state = self.players[runner].state
+                state[0] += sin(state[3])*state[4]*7.35/16
+                state[2] += cos(state[3])*state[4]*7.35/16
+            self.tick()
+            beat = self.court.snapshot()["bounce"]
+            if beat and not previous:
+                taps.append(beat["hand"])
+            previous = beat
+        return taps
+
+    def test_handle_validation_ownership_and_snapshot(self):
+        self.send(1, "join")
+        self.send(0, "handle", hand=-1)
+        self.assertIsNone(self.court.handle)
+        self.send(0, "reach")
+        before = self.court.snapshot()
+        for params in [{}, *({"hand": bad} for bad in (False, True, None, "0", [], 1., 0., -2, 2)),
+                       {"hand": 1, "cancel": True}, {"hand": -1, "cancel": True},
+                       {"hand": 0, "cancel": 1}, {"hand": 0, "cancel": None}]:
+            with self.subTest(params=params), self.assertRaises(ValueError):
+                self.send(0, "handle", **params)
+        self.send(1, "handle", hand=-1)
+        self.assertIsNone(self.court.handle)
+        self.send(0, "handle", hand=1)
+        self.send(1, "handle", hand=0, cancel=True)
+        self.assertEqual(self.court.snapshot(), before)
+        self.assertEqual(self.observed_taps(10), [1])
+        self.send(0, "aim", heading=0)
+        self.send(0, "handle", hand=-1)
+        self.assertIsNone(self.court.handle)
+        self.send(0, "cancel")
+        self.assertEqual(self.observed_taps(20), [])
+
+    def test_handle_single_click_latest_hand_and_focus_loss(self):
+        self.send(0, "reach")
+        self.send(0, "handle", hand=-1)
+        self.send(0, "handle", hand=0)
+        self.tick(2)
+        self.send(0, "handle", hand=1)
+        self.send(0, "handle", hand=0)
+        self.assertEqual(self.observed_taps(22), [1])
+        self.assertIsNone(self.court.handle)
+        self.send(0, "handle", hand=-1)
+        self.send(0, "handle", hand=0, cancel=True)
+        self.assertIsNone(self.court.handle)
+        self.assertEqual(self.observed_taps(40), [])
+
+    def test_handle_holds_switches_and_releases_without_an_extra_push(self):
+        self.send(0, "reach")
+        self.send(0, "handle", hand=-1)
+        self.assertEqual(self.observed_taps(24), [-1, -1])
+        self.assertLess(local(self.court.ball.x, self.court.ball.z)[0], -33)
+        self.send(0, "handle", hand=1)
+        self.assertEqual(self.observed_taps(24), [1, 1, 1])
+        self.assertGreater(local(self.court.ball.x, self.court.ball.z)[0], -33)
+        self.send(0, "handle", hand=1)  # repeated down while still holding
+        self.send(0, "handle", hand=0)
+        self.assertIsNone(self.court.handle)
+        self.assertEqual(self.observed_taps(160), [])
+        self.assertTrue(self.court.settled)
+        self.assertIsNone(self.court.owner)
+
+    def test_handle_running_and_crouching_for_all_seats(self):
+        for seat in range(7):
+            for low, speed in ((0, 1), (1, .2)):
+                with self.subTest(seat=seat, low=low):
+                    self.court.reset()
+                    p = self.players[seat]
+                    p.state = pose(-33, -13.6)
+                    p.state[4] = speed
+                    self.send(seat, "join")
+                    self.court.set_low(p, low)
+                    self.send(seat, "reach")
+                    self.send(seat, "handle", hand=-1)
+                    taps = self.observed_taps(32, runner=seat)
+                    self.assertGreaterEqual(len(taps), 3)
+                    self.assertEqual(set(taps), {-1})
+                    self.assertEqual(self.court.owner, seat)
+                    self.assertTrue(self.court.ball.live)
+                    self.send(seat, "leave")
+                    self.assertIsNone(self.court.handle)
+
+    def test_handle_rescues_a_dying_roll_but_not_a_fast_fall(self):
+        self.send(0, "reach")
+        self.send(0, "handle", hand=1)
+        self.send(0, "handle", hand=0)
+        b = self.court.ball
+        b.y, b.vy = GROUND+.19, -3
+        self.now += 1/64
+        self.court.advance(self.players, self.now, 1/64)
+        self.assertLess(b.vy, -3)
+        self.assertIsNone(self.court.bounce)
+        b.y, b.vx, b.vy, b.vz = GROUND, 0, 0, 0
+        self.tick()
+        self.assertGreater(b.vy, 5)
+        self.assertFalse(self.court.settled)
+        self.assertIsNone(self.court.bounce)
+        self.assertEqual(self.observed_taps(24), [1])
+
+    def test_handle_does_not_prevent_steals_passes_or_distance_loss(self):
+        self.send(1, "join")
+        self.send(0, "reach")
+        self.send(0, "handle", hand=1)
+        self.send(1, "reach")
+        self.tick(10)
+        self.assertEqual(self.court.owner, 0)
+        self.send(1, "reach")
+        self.assertEqual(self.court.event[1:], ["steal", 1])
+        self.assertIsNone(self.court.handle)
+        self.assertIsNone(self.court.bounce)
+        self.send(1, "handle", hand=-1)
+        self.send(1, "pass", to=0)
+        self.assertIsNone(self.court.handle)
+        self.tick(5)
+        self.assertEqual(self.court.owner, 0)
+        self.send(0, "handle", hand=1)
+        self.players[0].state[0] += 4
+        self.tick()
+        self.assertIsNone(self.court.handle)
+        self.assertIsNone(self.court.owner)
+        self.assertEqual(self.court.event[1:], ["loose", 0])
+
     def test_low_pass_uses_both_players_heights(self):
         self.players[1].state = pose(-33, -21.1)
         self.send(1, "join")

@@ -243,7 +243,7 @@
     }
     root.userData.sport={index:i,number:no,height:heights[i],triangles};
     Object.defineProperty(root.userData,'joints',{value:j,enumerable:false});
-    function pose(time=0,speed=0,phase=0,airborne=false,kicking=0){
+    function pose(time=0,speed=0,phase=0,airborne=false,kicking=0,kickSide=-1){
       const pace=sat(speed),run=ease((pace-.32)/.68),move=ease(pace/.29),air=sat(+airborne);
       const breath=sin(2.2*time+i*.36),swing=sin(phase),wave=cos(phase*2);
       const u=sat(1-kicking/.39),kick=ease(u/.16)*ease((1-u)/.26)*(1-air);
@@ -267,9 +267,9 @@
         tip*=move;z*=move;
         h=h*move+max(footH*cos(tip)+(tip>=0?.132:-.042)*s*sin(tip),.068*s*cos(tip)+(tip>=0?.183:-.073)*s*sin(tip));
         if(kick>0){
-          z+=(side<0?(-.40+.996*strike)*s-z:-.061-z)*kick;
-          h+=((side<0?.113+.174*(1-strike)+.196*ease((u-.49)/.18):footH)-h)*kick;
-          tip+=((side<0?.76-.49*strike:0)-tip)*kick;
+          z+=(side===kickSide?(-.40+.996*strike)*s-z:-.061-z)*kick;
+          h+=((side===kickSide?.113+.174*(1-strike)+.196*ease((u-.49)/.18):footH)-h)*kick;
+          tip+=((side===kickSide?.76-.49*strike:0)-tip)*kick;
         }
         z+=(side*.273*s-z)*air;h+=((side>0?.282:.346)*s-h)*air;
         tip+=((side>0?.04:.95)-tip)*air;

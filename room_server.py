@@ -13,6 +13,7 @@ from aiohttp import WSMsgType, web
 from duel import Duel, advance, control, release
 from basketball import Court
 from hide_room import HideRoom
+from pitch import Pitch
 
 
 SEATS = range(7)
@@ -90,6 +91,7 @@ class Player:
     duel: Duel = field(default_factory=Duel)
     duel_frames: bool = False
     basket_frames: bool = False
+    football: str | None = None
     pending: asyncio.Event = field(default_factory=asyncio.Event)
     snapshot: str = ""
 
@@ -112,6 +114,7 @@ class Room:
         self.recent = OrderedDict()
         self.court = Court()
         self.hide = HideRoom()
+        self.pitch = Pitch()
 
     def publish(self):
         if not self.players:
@@ -121,6 +124,8 @@ class Room:
             row = {"id": seat, "name": p.name or f"同学{seat + 1}", "state": p.state}
             if self.hide.contains(p):
                 row.update(state=None, hiding=True)
+            elif p.football:
+                row.update(state=None, football=p.football)
             if p.hair is not None:
                 row["hair"] = p.hair
             public.append(row)
@@ -128,10 +133,11 @@ class Room:
         # Keep the wire format byte-compatible for legacy walk-only clients.
         frames = {}
         basket = self.court.snapshot() if any(p.basket_frames for p in self.players.values()) else None
+        match = self.pitch.snapshot() if self.pitch.members else None
         for p in self.players.values():
             hiding = self.hide.contains(p)
             # Never reuse another participant's masked scene or target ring.
-            key = (p.duel_frames, p.basket_frames, p.id if hiding else None)
+            key = (p.duel_frames, p.basket_frames, p.id if hiding else None, p.football)
             if key not in frames:
                 rows = public
                 if p.duel_frames:
@@ -141,6 +147,8 @@ class Room:
                     frame["basket"] = basket
                 if hiding:
                     frame["hide"] = self.hide.snapshot(p)
+                elif p.football:
+                    frame["football"] = {"mode": p.football, "match": match if p.football == "shared" else None}
                 frames[key] = json.dumps(frame, ensure_ascii=False, separators=(",", ":"))
             p.snapshot = frames[key]
             p.pending.set()
@@ -156,9 +164,11 @@ class Room:
             now = clock()
             self.hide.advance(self.players, now, now - last)
             self.court.advance(self.players, now, now - last)
+            if self.pitch.members:
+                self.pitch.advance(self.players, now, now - last)
             # Players on court are not targets for grabs, strikes or sprint collisions.
             walkers = {i: p for i, p in self.players.items()
-                       if i not in self.court.members and not self.hide.contains(p)}
+                       if i not in self.court.members and not self.hide.contains(p) and not p.football}
             advance(walkers, now, now - last)
             last = now
             self.publish()
@@ -194,6 +204,7 @@ class Room:
         # Commit before yielding, including when replacing another socket.
         if old:
             self.court.leave(old)
+            self.pitch.leave(old)
             release(self.players, old, leaving=True)
             if self.hide.contains(old):
                 p.state = old.state
@@ -204,6 +215,7 @@ class Room:
     def leave(self, p):
         if self.players.get(p.id) is p:
             self.court.leave(p)
+            self.pitch.leave(p)
             release(self.players, p, leaving=True)
             self.hide.disconnect(p)
             del self.players[p.id]
@@ -229,6 +241,41 @@ class Room:
                 raise ValueError
             data = unpack(msg)
             kind = data.get("t")
+            if kind == "football":
+                op = data.get("op")
+                if op in ("join", "solo", "leave"):
+                    commands -= 1
+                    if commands < 0:
+                        raise ValueError
+                else:
+                    inputs -= 1
+                    if inputs < 0:
+                        raise ValueError
+                error = None
+                was = p.football
+                if op == "leave":
+                    self.pitch.leave(p)
+                    p.football = None
+                elif self.hide.contains(p) or p.id in self.court.members:
+                    error = "请先退出当前游戏再踢足球"
+                elif op in ("join", "solo"):
+                    if not was:
+                        if op == "join":
+                            error = self.pitch.command(p, data, now)
+                        if not error:
+                            p.football = "shared" if op == "join" else "solo"
+                elif was == "shared":
+                    error = self.pitch.command(p, data, now)
+                if error:
+                    await ws.send_json({"t": "footballError", "error": error})
+                if was != p.football:
+                    release(self.players, p, leaving=True)
+                    p.duel = Duel()
+                    self.publish()
+                continue
+            if p.football and kind in ("move", "pick", "duel", "basket", "hide"):
+                # The parent keeps the same seat and original walk coordinates.
+                continue
             if kind == "hide":
                 if data.get("op") == "input":
                     inputs -= 1
@@ -274,7 +321,7 @@ class Room:
                 else:
                     if p.id not in self.court.members:
                         control({i: q for i, q in self.players.items()
-                                 if i not in self.court.members and not self.hide.contains(q)},
+                                 if i not in self.court.members and not self.hide.contains(q) and not q.football},
                                 p, data, now)
                     p.duel_frames = True
                 continue

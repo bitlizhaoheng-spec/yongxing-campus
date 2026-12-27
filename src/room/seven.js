@@ -78,7 +78,7 @@ function makeCampusSession(){
   return false;
  }
  function publish(force=false){
-  if(!active||campusHide.open)return;
+  if(!active||campusHide.open||campusPitch.open)return;
   const p=current(),now=performance.now();
   const state=[p.x,p.y,p.z,p.h%(2*pi),p.speed,p.phase%(2*pi),p.air].map(v=>Math.round(v*1000)/1000);
   if(!state.every(Number.isFinite))return;
@@ -134,6 +134,7 @@ function makeCampusSession(){
    names[i]=name;
    button.dataset.present=mine?'self':slot?'friend':'empty';
    button.dataset.hiding=slot?.hiding?'yes':'no';
+   button.dataset.football=slot?.football||'';
    p.duel=court?.members.includes(i)?null:slot?.d||null;
    if(!p.duel)p.duelPose=null;
    if(!mine){
@@ -191,6 +192,7 @@ function makeCampusSession(){
  function hangup(titleText,desc,button){
   active=false;closed=true;clearTimeout(again);clearTimeout(joinTimeout);
   campusHide.close();
+  campusPitch.close();
   basketball.disconnect();
   const old=ws;ws=null;if(old)old.close();
   badge.textContent='已离线';title.dataset.live='no';
@@ -210,7 +212,9 @@ function makeCampusSession(){
     snapshot(m.players,m.basket);
     if(!!m.hide!==campusHide.open)saveReturn(!!m.hide);
     campusHide.snapshot(m.hide);
+    campusPitch.snapshot(m.football,m.players);
    }
+   else if(m.t==='footballError')campusPitch.error(m.error);
    else if(m.t==='hideError')campusHide.error(m.error);
    else if(m.t==='taken')hud.toast('这个编号刚被选走，换一个试试');
    else if(m.t==='full')hangup('同学到齐了','七个位置都有人，等有空位再试。','再试一次')
@@ -220,6 +224,7 @@ function makeCampusSession(){
    clearTimeout(joinTimeout);
    active=false;title.dataset.live='no';badge.textContent='重连中';
    campusHide.close();
+   campusPitch.close();
    basketball.disconnect();
    if(e.code===4001)return hangup('已在其他页面登录','本页已退出。','重新加入');
    if(++retries>6||e.code===1008)return hangup('暂时连不上','请确认房主仍在开服，重启后需用新邀请链接。','重新连接');
@@ -241,6 +246,7 @@ function makeCampusSession(){
   if(k==='select'){
    if(v<0||v>6||v===owner)return true;
    const player=latest.get(v);
+   if(player?.football){hud.toast(player.name+(player.football==='solo'?' 正在单人练习':' 正在踢足球'));return true}
    if(player?.hiding){hud.toast(player.name+' 正在玩捉迷藏');return true}
    if(!player)send({t:'pick',slot:v});
    else if(player.state){
@@ -272,7 +278,7 @@ function makeCampusSession(){
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  setInterval(()=>{
   if(active&&performance.now()-received>13500){ws?.close();return}
-  if(!campusHide.open){publish();duel.heartbeat()}
+  if(!campusHide.open&&!campusPitch.open){publish();duel.heartbeat()}
  },50);
  connect();
  function basket(act,data){
@@ -285,6 +291,11 @@ function makeCampusSession(){
   if(op==='join')publish(true);
   return send({t:'hide',op,...fields});
  }
- return {tick,labels:drawLabels,action:handle,duel,basket,hide,get online(){return active}}
+ function football(op,fields={}){
+   if(!active)return false;
+   if(op==='join'||op==='solo')publish(true);
+   return send({t:'football',op,...fields});
+ }
+ return {tick,labels:drawLabels,action:handle,duel,basket,hide,football,get online(){return active}}
 }
 ;

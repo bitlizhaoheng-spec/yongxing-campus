@@ -6,7 +6,7 @@ function makeCampusBasketball(){
  const ui=makeCourtHud(input);
  const feet=makeCourtFootwork();
  const lowKeys=new Set();
- let charging=null,guide=false,tap=null;
+ let charging=null,guide=false,mouse=null,heldHand=0;
  const shotTime=()=>QA?clock:performance.now()/1000;
  const powerNow=()=>charging?clamp((shotTime()-charging.start)/1.5,0,1):0;
  let active=false,defense=false,guard=null,delay=0,view3d=null,drag=null,nextKey=0;
@@ -30,13 +30,18 @@ function makeCampusBasketball(){
    if(messages[kind])hud.toast(messages[kind]());
    if(kind==='goal')window.tripFoley?.courtHit(q.x,q.z,'net');
  }
- function clearAimInput(){drag=tap=charging=null;arrowKeys.clear()}
+ function clearAimInput(){drag=charging=null;arrowKeys.clear()}
+ function stopHand(){
+   if(active&&mine()&&!aiming())game.handle(current(),0,true);
+   mouse=null;heldHand=0;
+ }
  function pointShot(angle,power,side=0){
    if(!aiming())return;
    yaw=atan2(sin(angle),cos(angle));
    game.adjust(current(),yaw,power,side);
  }
  canvas.addEventListener('contextmenu',e=>{if(active)e.preventDefault()});
+ canvas.addEventListener('lostpointercapture',e=>{if(mouse?.id===e.pointerId)stopHand()});
  function arrange(side,lead,origin){
    if(arrived.has(side))return;
    const slots=[[0,0],[1.35,-.8],[-4.9,-4.4],[5.95,-5.25],[-6,1.88],[5.5,2.6],
@@ -206,8 +211,12 @@ function makeCampusBasketball(){
      wake();return;
    }
    if(cmd==='guide')guide=!guide;
-   else if(cmd==='bounce'){
-     if(mine()&&!aiming())g.dribble(p,value);
+   else if(cmd==='handle'){
+     if(mine()&&!aiming()&&g.handle(p,value))heldHand=value;
+   }else if(cmd==='cancelHand'){
+     stopHand();
+   }else if(cmd==='bounce'){
+     if(mine()&&!aiming()){g.handle(p,value);g.handle(p,0)}
    }else if(cmd==='fire'){
      if(!mine()){
        if(!g.reach(p)&&g.distance(p,g.ball)>2.05)hud.toast('靠近球，再伸手');
@@ -272,13 +281,19 @@ function makeCampusBasketball(){
    if(!active)return false;
    if(!aiming()){
      if(e.type==='pointerdown'&&mine()&&e.pointerType==='mouse'&&(e.button===0||e.button===2))
-       tap={id:e.pointerId,x:e.clientX,y:e.clientY,hand:e.button===0?-1:1};
-     if(tap&&tap.id===e.pointerId){
-       if(e.type==='pointercancel'||hypot(e.clientX-tap.x,e.clientY-tap.y)>5)tap=null;
-       else if(e.type==='pointerup'){
-         const hand=tap.hand;tap=pointer=null;
-         if(mine())input('bounce',hand);
-         return true;
+       mouse={id:e.pointerId,buttons:0};
+     if(mouse&&mouse.id===e.pointerId){
+       if(e.type==='pointercancel')stopHand();
+       else{
+         // A second mouse button changes the bitmask on pointermove, without
+         // another pointerdown. The most recently pressed button takes over.
+         const buttons=e.buttons&3;
+         if(buttons!==mouse.buttons){
+           const down=buttons&~mouse.buttons;
+           mouse.buttons=buttons;
+           if(!buttons)mouse=null;
+           input('handle',!buttons?0:(down||buttons)===2?1:-1);
+         }
        }
      }
      return false;
@@ -322,7 +337,9 @@ function makeCampusBasketball(){
    const sight=aim&&physics.sight(g.ball,aim.heading);
    const ideal=sight&&sight.alignment>.92&&sight.ideal<=1?sight.ideal:null;
    const good=!!charging&&ideal!==null&&Math.abs(aim.power-ideal)<=sight.window;
-   const hand=g.bounce?.hand===-1?'left':g.bounce?.hand===1?'right':'';
+   if(!mine()||aim){mouse=null;heldHand=0}
+   const side=heldHand||g.bounce?.hand;
+   const hand=side===-1?'left':side===1?'right':'';
    const reticle={x:50,y:40};
    if(aim){
      const d=ideal===null?10:sight.d;
@@ -338,7 +355,7 @@ function makeCampusBasketball(){
      fire=charging?'松开出手':'按住蓄力';alt='收球';
    }else if(mine()){
      title=hand?(hand==='left'?'左手运球':'右手运球'):'控球';
-     tip=mobile.matches?'球到腰间再拍，注意左右手':'球到腰间再拍 · 左键左手 · 右键右手';
+     tip=mobile.matches?'按住连续运球 · 轻点拍一次':'左键左手 · 右键右手 · 按住连续运球';
      fire='举球';alt=recipient?'传给'+label(recipient):'';
    }else if(g.owner){
      title=label(g.owner)+' 控球';
@@ -377,7 +394,7 @@ function makeCampusBasketball(){
    sync,disconnect,
    get crouched(){return lowKeys.size>0},
    keyup:k=>{arrowKeys.delete(k);lowKeys.delete(k);if(k==='KeyF'&&charging?.source==='key')input('release','key')},
-   clear:()=>{if(charging)pointShot(yaw,0);clearAimInput();lowKeys.clear();ui.clearLow()},pointerInput,draw,
+   clear:()=>{if(charging)pointShot(yaw,0);stopHand();clearAimInput();lowKeys.clear();ui.clearLow()},pointerInput,draw,
    pose:p=>{if(p.basketLow)basketballCrouch(p,p.basketLow);game.arm(p,basketballPose)},
    camera:()=>view3d.camera(gc,current(),yaw,tilt,radius,clock),
    extraPoses:()=>{for(const i of arrived)if(i!==squad)for(const p of groups[i])pose(p)},

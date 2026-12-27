@@ -134,6 +134,29 @@ class BasketballRoom(unittest.IsolatedAsyncioTestCase):
             self.assertGreater(frame["ball"][5], 0)
             self.assertEqual(frame["stats"]["0"], [0,1,0])
 
+    async def test_seven_seats_see_continuous_dribbling_and_release(self):
+        peers = await self.lineup([(-33 + 3*i, -13.6) for i in range(7)])
+        p = peers[0]
+        x, _, z, heading, *_ = position(-33, -13.6)
+        await action(p, "reach")
+        for hand in (-1, 1):
+            await action(p, "handle", hand=hand)
+            # A single press must produce two separate contacts for all
+            # seven seats, even when the ball starts on the opposite side.
+            for beat in range(2):
+                frames = await everyone(peers, lambda b: b["bounce"] and b["bounce"]["hand"] == hand)
+                for b in frames:
+                    self.assertEqual(b["owner"], 0)
+                    if beat:
+                        side = -(b["ball"][0]-x)*cos(heading)+(b["ball"][2]-z)*sin(heading)
+                        self.assertGreater(hand*side, .28)
+                if not beat:
+                    await everyone(peers, lambda b: not b["bounce"])
+        await action(p, "handle", hand=0)
+        await everyone(peers, lambda b: not b["bounce"] and b["ball"][4] > 0)
+        falling = await everyone(peers, lambda b: b["ball"][4] < -2)
+        self.assertTrue(all(b["owner"] == 0 and not b["bounce"] for b in falling))
+
     async def test_crouched_shot_visible_to_all_seats(self):
         peers = await self.lineup([(-33 + 3*i, -13.6) for i in range(7)])
         p = peers[0]

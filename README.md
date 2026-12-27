@@ -2,7 +2,7 @@
 
 永兴一中老本部、树德中学和一间可进出的教室。7 位同学、两队 22 名原创球员和 12 名校园路人共用一个场景。
 
-**[七人联机房主包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.3.0-beta.1/yongxing-room-windows.zip)**　·　[联机操作说明](七人联机说明.md)　·　[协作开发](#一起开发)
+**[七人联机房主包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.3.0/yongxing-room-windows.zip)**　·　[联机操作说明](七人联机说明.md)　·　[协作开发](#一起开发)
 
 ## 七人联机试玩
 
@@ -13,10 +13,11 @@
 | 玩法 | 怎么进入 |
 | --- | --- |
 | 校园互动 | 进入漫游，C 蹲下，左键出拳，右键踢腿，Q 推，按住 E 抓人、F 防御，空格挣脱 |
-| 篮球 | 点「一中篮球场 → 打篮球」，F 挑球，左右键分手运球，举球后按住 F 蓄力、松开投篮 |
+| 篮球 | 点「一中篮球场 → 打篮球」，F 挑球，按住左键或右键连续运球，先按另一键再松开原键换手，举球后按住 F 蓄力、松开投篮 |
+| 足球 | 点「踢足球 → 一起踢」，最多 7 人共用一颗球。也可选「单人练习」练过人、抢断、传接或射门 |
 | 捉迷藏 | 点「改造型」旁的「捉迷藏」，可单人练习或 2–7 人开局 |
 
-三种玩法可以在同一个房间同时进行。自由足球尚未接入联机。广播站的歌只在自己的设备上播放。
+四种玩法可以在同一个房间同时进行。七人足球是自由传射，不分队、不计时。广播站的歌只在自己的设备上播放。
 
 **单机在线试玩**　[自由走动](https://yukil555.github.io/yongxing-campus/?v=walk2#freewalk)　·　[从下课到晚自习](https://yukil555.github.io/yongxing-campus/#evening)
 
@@ -53,10 +54,10 @@
 
 ## 一起开发
 
-联机开发使用 Python 3.11 或更新版本、Node.js 18 或更新版本。克隆联机分支并在仓库根目录运行以下命令。
+联机开发使用 Python 3.11 或更新版本、Node.js 18 或更新版本。克隆主分支并在仓库根目录运行以下命令。
 
 ```sh
-git clone -b feature/room-seven https://github.com/bitlizhaoheng-spec/yongxing-campus.git
+git clone https://github.com/bitlizhaoheng-spec/yongxing-campus.git
 cd yongxing-campus
 python -m pip install -r requirements-room.txt
 python -B tools/build_preview.py

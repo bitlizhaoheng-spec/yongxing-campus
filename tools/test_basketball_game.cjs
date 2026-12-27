@@ -6,7 +6,7 @@ const {join} = require('node:path');
 const vm = require('node:vm');
 const src = file => readFileSync(join(__dirname, '../src', file), 'utf8');
 const context = vm.createContext({});
-for (const file of ['basketball/physics.js', 'basketball/game.js'])
+for (const file of ['basketball/physics.js', 'basketball/game.js','basketball/footwork.js'])
   vm.runInContext(src(file), context, {filename: file});
 const phys = context.makeBasketballPhysics();
 const {floor, radius, hoops} = phys;
@@ -27,7 +27,7 @@ const events = [];
 const g = context.makeCourtGame(phys, players, (...evt)=>events.push(evt));
 const [a,b,d] = players;
 function put(p,u=0,v=-15,h=0) {
-  Object.assign(p,g.world(u,v),{h,y:floor,speed:0,air:0});
+  Object.assign(p,g.world(u,v),{h,y:floor,speed:0,air:0,phase:0,vy:0,basketLow:0,basketTravel:h});
 }
 function begin(p=a,u=0,v=-15,hand=1) {
   for (const q of players) put(q,70,70);
@@ -260,6 +260,134 @@ badTap(a,1,'queued tap');
 frames(34,100);
 coastToRest();
 
+// The assisted controls use one press, not a stream of artificial key repeats.
+// Count new hand contacts separately from free floor rebounds.
+const flat={move:(x,z,dx,dz)=>[x+dx,z+dz],floor:()=>floor};
+function contacts(count,move=()=>{}) {
+  const taps=[];
+  for (let i=0;i<count;i++) {
+    const last=g.bounce;
+    move();
+    frames(1);
+    if (g.bounce && g.bounce!==last) {
+      assert.ok(g.ball.vy<0,'the hand must impart downward velocity');
+      taps.push(g.bounce.hand);
+    }
+  }
+  return taps;
+}
+function freeMotion(count) {
+  const free={...g.ball};
+  for (let i=0;i<count;i++) {
+    phys.step(free,1/60);
+    frames(1);
+    for (const k of components) near(g.ball[k],free[k]);
+  }
+}
+for (const hand of [-1,1]) {
+  begin();
+  g.handle(a,hand);
+  assert.deepEqual(contacts(2),[],'a new pickup is too low for immediate contact');
+  g.handle(a,0);
+  assert.deepEqual(contacts(140),[hand],'a short press must produce exactly one tap');
+
+  begin();
+  g.handle(a,hand);
+  frames(2);
+  g.handle(a,0,true);
+  freeMotion(90);
+  assert.equal(g.bounce,null);
+
+  begin();
+  g.handle(a,hand);
+  const held=contacts(100);
+  assert.ok(held.length>=2 && held.every(h=>h===hand),'holding must sustain the selected hand');
+  assert.ok((a.x-g.ball.x)*hand>.25,'the ball must move to the selected side');
+  g.handle(a,-hand);
+  const switched=contacts(100);
+  assert.ok(switched.length>=2 && switched.every(h=>h===-hand),'change hands without an extra tap');
+  assert.ok((a.x-g.ball.x)*hand<-.25,'the ball must cross to the other hand');
+  assert.equal(g.owner,a);
+  const before=motion();
+  g.handle(a,0);
+  assert.deepEqual(motion(),before,'release must not reset ball motion');
+  freeMotion(120);
+  assert.equal(g.bounce,null);
+  frames(720);
+  assert.ok(g.settled && !g.owner);
+}
+
+// A new hold after pickup must survive the acceleration phase of ordinary
+// walking and sprinting. Use real campus movement on an unobstructed lane.
+for (const run of [false,true]) for (const hand of [-1,1]) {
+  begin();
+  const feet=context.makeCourtFootwork(), start=a.z;
+  assert.ok(g.handle(a,hand));
+  const taps=contacts(180,()=>{
+    a.speed=feet.move(a,1/60,1,0,run,0,flat,false);
+  });
+  assert.ok(a.z-start>(run?20:8));
+  assert.equal(g.owner,a,run?'lost ball on sprint start':'lost ball on walk start');
+  assert.ok(taps.length>=4 && taps.every(h=>h===hand));
+  assert.ok(!events.some(([kind])=>kind==='loose'));
+  g.handle(a,0);
+}
+
+// Pending and active presses cannot survive aiming, a change of owner or a reset.
+for (const n of [2,45]) {
+  begin();
+  g.handle(a,1);
+  frames(n);
+  assert.ok(g.beginAim(a));
+  assert.equal(g.bounce,null);
+  assert.equal(g.handle(a,1),false);
+  assert.deepEqual(contacts(60),[]);
+  assert.ok(g.cancel(a));
+  freeMotion(120);
+  begin();
+  g.handle(a,1);
+  frames(n);
+  begin();
+  freeMotion(90);
+}
+// A key pressed by another player must not affect this player's live ball.
+begin();
+assert.equal(g.handle(b,1),false);
+assert.equal(g.handle(a,2),false);
+freeMotion(75);
+assert.equal(g.bounce,null);
+// Lose possession while a tap is still pending, walk back and pick up the same
+// ball without pressing a dribble key. The old request must not resume.
+begin();
+g.handle(a,1);
+frames(2);
+a.x+=3;
+frames(1);
+assert.equal(g.owner,null);
+assert.ok(!g.settled);
+frames(34);
+a.x=g.ball.x; a.z=g.ball.z-.78;
+assert.ok(g.reach(a));
+assert.equal(g.owner,a);
+freeMotion(120);
+begin();
+g.handle(a,1);
+frames(45);
+assert.equal(g.owner,a);
+put(b);
+b.x=g.ball.x; b.z=g.ball.z;
+assert.ok(g.reach(b));
+assert.equal(g.owner,b);
+freeMotion(90);
+begin();
+g.handle(a,-1);
+frames(2);
+put(b,0,-9);
+assert.ok(g.pass(a,b));
+frames(30);
+assert.equal(g.owner,b);
+freeMotion(90);
+
 // Each roster member can steal from someone else. A failed reach expires before
 // the initial pickup protection ends. A successful steal starts fresh protection.
 for (const [n,def] of players.entries()) {
@@ -465,4 +593,4 @@ g.reach(a);
 frames(10);
 assert.deepEqual(tally(a),[0,0,0]);
 assert.equal(events.some(([k])=>k==='intercept'),false);
-console.log(`OK: ${players.length} identities, free ball, left/right taps, missed inputs, decay, steals, passes, interceptions, free aim, power, six hoops and resets`);
+console.log(`OK: ${players.length} identities, manual and assisted dribbles, walk/run, hand switch, release, missed inputs, decay, steals, passes, interceptions, free aim, power, six hoops and resets`);

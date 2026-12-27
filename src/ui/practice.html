@@ -84,6 +84,50 @@ body.inPractice #view{inset:0!important}
 @media(max-width:1050px){#tlTop #bestBox,#tlTop .tl-brand svg{display:none}#tlTop .tl-score{gap:7px;padding:6px 10px}}
 @media(max-width:915px){#tlTop .tl-brand{display:none}}
 @media(max-width:660px),(max-height:490px){#tlGuide #manualHint{display:none}}
+#pupilHud #schoolShoot,#touchLab #labShoot{background:#ffcf43;color:#352806}
+#pupilHud #schoolPass,#touchLab #labPass{background:#45f6ff;color:#043b44}
+#pupilHud #schoolLines{background:#173e37f0;color:white}
+#pupilHud #ballLaunch button{min-width:116px;min-height:32px;font-size:13px}
+#pupilHud:has(#schoolPass:not([hidden])) #pupilToast{left:var(--left);top:calc(var(--top) + 168px);transform:none}
+#pupilHud .kickHint,#touchLab .kickHint{position:absolute;display:grid;gap:5px;padding:11px 14px;min-width:215px;background:#0d2926e8;color:white;border:1px solid #c7f0e04d;border-radius:14px;box-shadow:0 5px 21px #12312f22;pointer-events:none;font-size:13px}
+#schoolHold{top:calc(var(--top) + 76px);left:var(--left)}
+#labHold{top:calc(var(--margin) + 74px);left:var(--margin)}
+.kickHint b{font-size:14px;color:#f5ffd9}
+.kickHint span{font-size:12px;color:#d6e5de}
+.kickHint[data-action="shoot"]{--kick:#ffcf43}
+.kickHint[data-action="pass"]{--kick:#45f6ff}
+.kickHint i{height:4px;background:#ffffff28;border-radius:4px;overflow:hidden}
+.kickHint em{display:block;height:100%;background:var(--kick);border-radius:3px}
+.kickHint[data-action=""] i{display:none}
+.kickHint[data-action="shoot"] b,.kickHint[data-action="pass"] b{color:var(--kick)}
+#touchLab #labMouse{background:#e4ff83;color:#143b2e;font-size:12px;padding-inline:6px}
+@media(max-width:780px),(max-height:510px){
+ #pupilHud .kickHint[data-action=""],#touchLab .kickHint[data-action=""]{display:none}
+ #pupilHud .kickHint,#touchLab .kickHint{min-width:0;max-width:46vw;font-size:11px;padding:7px}
+ .kickHint b{font-size:11px}.kickHint span{font-size:10px}
+ #schoolHold,#labHold{top:105px}
+}
+#pupilHud #ballLaunch button:hover,#touchLab #shortcuts button:hover{filter:brightness(1.08)}
+#touchLab #shortcuts{position:absolute;top:calc(var(--margin) + 72px);right:var(--margin);align-items:stretch;flex-direction:column;gap:5px;padding:6px}
+#touchLab #shortcuts button{min-height:30px;padding:4px 12px}
+#shortcuts span{font-size:11px;text-align:center;color:#d2e6df;margin:2px 0}
+@media(max-width:690px){
+ #touchLab #shortcuts{top:110px}
+ #touchLab #shortcuts button,#pupilHud #ballLaunch button{padding:4px 8px;font-size:12px;min-height:29px;min-width:0}
+ #pupilHud:has(#schoolPass:not([hidden])) #pupilToast{font-size:12px;padding:5px 8px;max-width:46vw;top:calc(var(--top) + 88px)}
+ #touchLab #tlGuide kbd{display:none}
+}
+@media(max-height:510px){
+ #touchLab #shortcuts{top:62px;flex-flow:row wrap;width:201px;justify-content:center}
+ #touchLab #tlGuide{bottom:133px}
+ #touchLab #shortcuts span{display:none}
+ #touchLab #shortcuts button{padding:4px 7px;font-size:12px}
+ #pupilHud #ballLaunch{display:grid!important;grid-template-columns:auto auto;top:calc(var(--top) + 51px)!important}
+ #pupilHud #ballLaunch[hidden]{display:none!important}
+ #pupilHud #ballLaunch button{font-size:11px;padding:3px 6px;min-height:26px;min-width:0}
+}
+
+
 </style><div id="touchLab" hidden>
   <div id="surface" tabindex="0" aria-label="第一人称训练场，按 W 向前，按 H 查看操作"></div>
   <div id="tlTop">
@@ -100,6 +144,13 @@ body.inPractice #view{inset:0!important}
       <button id="menuKey">换人 / 按键</button>
       <button id="leavePitch">回校园</button>
     </div>
+  </div>
+
+  <div id="shortcuts" class="tl-panel">
+   <button id="labMouse">快捷出脚 · K</button>
+   <button id="labPass">传球 · N</button><button id="labShoot">射门 · M</button>
+   <button id="labLines">线路 开 · L</button><span>白线 · 当前球路</span>
+
   </div>
   <div id="tlNotify" hidden></div>
   <div id="tlAim"></div>
@@ -123,7 +174,12 @@ body.inPractice #view{inset:0!important}
      <div class="tl-row"><div><small>永兴一中 · 自由训练</small><h2>控球练习</h2></div><button id="continuePitch">继续训练</button></div>
      <div class="tl-selectors"><label>训练位置<select id="startAt"><option value="penalty">门前 13 米</option><option value="close">门前 8 米</option><option value="mid">中场</option></select></label><label>选择角色 · 29 人<select id="wear"></select></label></div>
      <p>按 W 自动带球，R 重新摆球。画面球速和跑速按现实秒显示，原速为模拟世界中的球速。</p>
+
+     <p>快捷出脚时左键左脚、右键右脚。短按传球，按满 0.32 秒转为射门，再按约一秒达到最大力度。拖动瞄准，A 左弯，D 右弯。右脚左弯、左脚右弯用内脚背，反向用外脚背。</p>
+     <p>青色虚线和金色实线分别预览传球和射门。手动控脚时，实际出球取决于挥脚动作。白线按当前球速和旋转估计后续路线，再次触球会改变它。</p>
      <div class="tl-keys">
+       <span>K</span><div>在鼠标快捷出脚与原手动控脚之间切换</div>
+       <span>N / M / L</span><div>快捷传球 / 射门 / 开关线路。快捷踢球前先松开鼠标左右键。</div>
        <span>1–7</span><div>随时切换七位同学，按 V 看人物全身</div>
        <span>W A S D</span><div>给身体移动意图，轻点 A 或 D 虚晃</div>
        <span>Shift / 空格</span><div>按住加速 / 跳跃</div>

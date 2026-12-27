@@ -34,10 +34,10 @@ function shadow(){
 }
 function pose(p){
  const root=p.model.root;root.position.set(p.x,p.y+p.air+.012,p.z);root.rotation.y=p.h;
- p.model.pose(clock+p.i*1.17,p.speed,p.phase,p.air>.03,soccer?p.kicking||0:0);
+ p.model.pose(clock+p.i*1.17,p.speed,p.phase,p.air>.03,soccer?p.kicking||0:0,p.kickFoot===0?1:-1);
  if(isCampusRoom&&p.duelPose)p.model.interact?.(p.duelPose);
  if(isCampusRoom||basketball.active)basketball.pose(p);
- if(!p.sport&&p.kicking>0&&soccer){const kickLeg=root.children.filter(m=>m.name.includes('运动裤')).pop();if(kickLeg)kickLeg.rotation.x-=1.13*Math.sin(pi*p.kicking/.39)}
+ if(!p.sport&&p.kicking>0&&soccer){const kickLeg=root.children.find(m=>m.name==='运动裤'+(p.kickFoot===0?1:-1));if(kickLeg)kickLeg.rotation.x-=1.13*Math.sin(pi*p.kicking/.39)}
  const v=sun.position,w=sun.target.position,k=1/Math.max(50,v.y-w.y);
  const dx=(w.x-v.x)*k,dz=(w.z-v.z)*k,d=hypot(dx,dz);
  p.contact.scale.set(1.53,.99,1.1);p.contact.position.set(p.x,p.y+.066,p.z);
@@ -143,12 +143,12 @@ function follow(){
  if(photo){yaw=areas[area].start[2];tilt=.206;radius=8.55;photo=false}
  p.h=yaw;pose(p);quest.point(goal());routeUI();
 }
-function clearInput(){heldKeys.clear();stick=[0,0];sprint=false;pointer=null;roomSession?.duel.reset();basketball.clear()}
+function clearInput(){schoolMouse.cancel();heldKeys.clear();stick=[0,0];sprint=false;pointer=null;roomSession?.duel.reset();basketball.clear()}
 function paint(){
  if(!api.active)return;
  const width=canvas.clientWidth,height=canvas.clientHeight;
  if(!width||!height)return;
- const ar=width/height;gc.aspect=ar;
+ const ar=width/height,shoulder=clamp(ar/.61,.52,1);gc.aspect=ar;
  if(gc.view?.enabled)gc.clearViewOffset();
  if(basketball.active)basketball.camera();
  else if(photo){
@@ -185,15 +185,20 @@ function paint(){
    }
   }else{
   gc.near=.1;
-  const p=current(), dx=-sin(yaw)*radius-(soccer?2.95:0)*cos(yaw),dz=-cos(yaw)*radius+(soccer?2.95:0)*sin(yaw),origin=p.y+1.93+p.air*.53-(p.duelPose?.drop||0),end=origin+radius*tilt;
+  const p=current(), dx=-sin(yaw)*radius-(soccer?2.95*shoulder:0)*cos(yaw),dz=-cos(yaw)*radius+(soccer?2.95*shoulder:0)*sin(yaw),origin=p.y+1.93+p.air*.53-(p.duelPose?.drop||0),end=origin+radius*tilt;
   const t=ground.camera(p.x,p.z,dx,dz,origin,end);
   gc.fov=49;
   const x=p.x+t*dx,z=p.z+t*dz;
   gc.position.set(x,Math.max(ground.floor(x,z)+.35,origin+(end-origin)*t),z);
-  gc.lookAt(p.x+.1*sin(yaw)-(soccer?1.57:0)*cos(yaw),origin+.16,p.z+.1*cos(yaw)+(soccer?1.57:0)*sin(yaw));
+  gc.lookAt(p.x+.1*sin(yaw)-(soccer?1.57*shoulder:0)*cos(yaw),origin+.16,p.z+.1*cos(yaw)+(soccer?1.57*shoulder:0)*sin(yaw));
   p.model.root.visible=t*radius>.87;}
  }
+
  gc.updateProjectionMatrix();
+ if(soccer){
+   const choice=schoolMouse.draw();
+   if(guides.root.visible)guides.draw(gc,fb.paths(current(),yaw,choice));
+ }
  gc.updateMatrixWorld();basketball.draw();
  scene.background=skymap;scene.fog.density=.00174;
  if(walkMix.value)walkCamera.render(gc);else renderer.render(scene,gc);
@@ -250,6 +255,22 @@ const ballUI=document.createElement('div');el('pupilHud').appendChild(ballUI);
 ballUI.style.cssText='position:absolute;right:var(--right);top:calc(var(--top) + 92px);max-width:46vw;display:flex;flex-direction:column;gap:6px;align-items:flex-end';
 function ballButton(label,fn){const b=document.createElement('button');b.className='lemon';b.textContent=label;b.onclick=fn;ballUI.appendChild(b);return b}
 ballUI.id='ballLaunch';const playBall=ballButton('足球练习',()=>action('soccer')),shootBall=ballButton('射门 · F',()=>action('shoot')),restartBall=ballButton('重新开球 · R',()=>action('serve'));
+
+const guides=window.pitchGuides(fb.group);
+const passBall=ballButton('传球 · X',()=>action('pass'));
+const showLines=ballButton('线路 开 · L',()=>action('lines'));
+passBall.id='schoolPass';shootBall.id='schoolShoot';showLines.id='schoolLines';
+ballUI.insertBefore(passBall,shootBall);
+ballUI.insertBefore(showLines,restartBall);
+const schoolMouse=window.makeFootHold(el('pupilHud'),'schoolHold',
+  (dx,dy)=>{yaw-=dx*.003;tilt=clamp(tilt+dy*.0027,-.072,1.05)},
+  shot=>{
+    if(!api.active||!soccer||nextServe||photo)return false;
+    if(!fb.ready(current())){hud.toast('再靠近足球一点');return false}
+    kick={...shot,speed:current().speed,angle:yaw};
+  },()=>{if(QA)paint();else wake()},heldKeys,()=>stick[0]);
+canvas.addEventListener('lostpointercapture',()=>{if(schoolMouse.active())schoolMouse.cancel()});
+
 
 const pathing=makePaths(ground);
 let route=[],trail=[],together=false,walkingTo=-1,stuck=0;

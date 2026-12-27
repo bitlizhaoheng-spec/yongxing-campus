@@ -19,9 +19,10 @@ function makeCourtGame(physics, players, notify=()=>{}){
  const pos=(p,side,y,forward)=>({x:p.x+sin(p.h)*forward-cos(p.h)*side,
    y:p.y+.012+(p.air||0)+y,z:p.z+cos(p.h)*forward+sin(p.h)*side});
  let owner=null,ball,aim=null,flight=null,bounce=null,protectedFor=0,settled=true,preview=null;
+ let control=null;
  const statsFor=p=>stats.get(p);
  function reset(where){
-   owner=aim=flight=preview=bounce=null;protectedFor=0;settled=true;
+   owner=aim=flight=preview=bounce=control=null;protectedFor=0;settled=true;
    ball={x:where.x,z:where.z,y:floor+radius,vx:0,vy:0,vz:0};
    for(const v of state.values())v.cool=v.reach=v.follow=v.palm=0;
  }
@@ -30,6 +31,23 @@ function makeCourtGame(physics, players, notify=()=>{}){
    reset(pos(p,.57,0,1.16));
  }
  const windowFor=p=>physics.beatWindow(ball,p,height(p));
+ function handle(p,hand,cancel=false){
+   if(owner!==p||aim||![-1,0,1].includes(hand))return false;
+   if(hand){
+     if(!control?.held||control.hand!==hand)control={hand,held:true,pending:true};
+   }else if(cancel||!control?.pending)control=null;
+   else control.held=false; // A quick click requests just the first contact.
+   return true;
+ }
+ function guideDribble(dt){
+   const a=state.get(owner);
+   settled=false;
+   if(!physics.guideHand(ball,owner,height(owner),control.hand,dt,a.palm<=0))return;
+   a.palm=.40;
+   bounce={hand:control.hand,phase:0};
+   control.pending=false;
+   if(!control.held)control=null;
+ }
  function dribble(p,hand){
    if(owner!==p||aim||(hand!==1&&hand!==-1))return false;
    const a=state.get(p);
@@ -49,7 +67,7 @@ function makeCourtGame(physics, players, notify=()=>{}){
  }
  function acquire(p,kind){
    const old=owner||flight?.from;
-   owner=p;flight=aim=preview=bounce=null;protectedFor=.52;settled=false;
+   owner=p;flight=aim=preview=bounce=control=null;protectedFor=.52;settled=false;
    const a=state.get(p);a.follow=a.reach=a.palm=0;
    if(kind==='steal'||kind==='intercept')stats.get(p).steals++;
    const h=height(p);
@@ -81,7 +99,7 @@ function makeCourtGame(physics, players, notify=()=>{}){
  }
  function beginAim(p,heading=p.h){
    if(owner!==p||aim||!Number.isFinite(heading))return false;
-   bounce=null;aim={};physics.setAim(aim,heading,0);
+   control=bounce=null;aim={};physics.setAim(aim,heading,0);
    updateHeld();preview=null;return true;
  }
  function adjust(p,heading,power,side=0){
@@ -125,7 +143,7 @@ function makeCourtGame(physics, players, notify=()=>{}){
      vy:(to.y+(to.air||0)+(1.83-drop(to))*height(to)-start.y)/t+.5*9.81*1.75*t};
    flight={type:'pass',from:p,to,age:0,bounced:false};
    Object.assign(state.get(p),{follow:.31,side:0,lift:-1});
-   owner=aim=preview=bounce=null;settled=false;notify('pass',p,to);return true;
+   owner=aim=preview=bounce=control=null;settled=false;notify('pass',p,to);return true;
  }
  function tick(dt){
    protectedFor=Math.max(0,protectedFor-dt);
@@ -149,9 +167,10 @@ function makeCourtGame(physics, players, notify=()=>{}){
        if(e.hit==='floor'&&flight?.type==='pass')flight=null;
      }
      if(e.rest){settled=true;flight=null}
+     if(owner&&control&&inside(owner)&&distance(owner,ball)<=1.85*height(owner))guideDribble(dt);
      if(owner&&(settled||!inside(owner)||distance(owner,ball)>1.85*height(owner))){
        const previous=owner;
-       owner=bounce=null;protectedFor=0;
+       owner=bounce=control=null;protectedFor=0;
        notify('loose',previous);
      }
      if(!inside(ball,51.5,32.7)){
@@ -180,7 +199,7 @@ function makeCourtGame(physics, players, notify=()=>{}){
  }
  reset(world(-33,-12));
  return {start,reset,world,local,inside,distance,facing,nearest,pos,statsFor,canTouch,reach,
-   beginAim,adjust,cancel,release,predict,pass,receiver,tick,arm,shotHand,reachHeight,drop,windowFor,dribble,
+   beginAim,adjust,cancel,release,predict,pass,receiver,tick,arm,shotHand,reachHeight,drop,windowFor,dribble,handle,
    get bounce(){return bounce},
    get owner(){return owner},get aim(){return aim},get ball(){return ball},get flight(){return flight},
    get settled(){return settled},get protectedFor(){return protectedFor}};

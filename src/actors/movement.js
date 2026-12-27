@@ -1,4 +1,4 @@
-function serve(keep){
+function serve(keep){schoolMouse.cancel();
  const others=groups.flat().filter(q=>q!==current());
  const home=fb.reset(area,keep,(x,z,bx,bz)=>others.every(q=>
   hypot(x-q.x,z-q.z)>1.6&&hypot(bx-q.x,bz-q.z)>1.3));
@@ -11,7 +11,7 @@ function matchUI(){
  basketball.available();
  ballUI.hidden=area!==1&&area!==3;
  playBall.textContent=soccer?'退出练习':'足球练习';
- shootBall.hidden=restartBall.hidden=!soccer;
+ passBall.hidden=showLines.hidden=shootBall.hidden=restartBall.hidden=!soccer;schoolMouse.show(soccer);
  el('pupilMission').style.visibility=soccer?'hidden':'';
  if(soccer)shootBall.textContent='射门 F · 已进 '+fb.score()+' 球';
 }
@@ -41,13 +41,19 @@ function action(k,v){
  if(k==='play')follow();
  if(k==='soccer'){
   if(soccer){stopBall();quest.point(goal())}else{
-   follow();quest.point(null);soccer=true;serve(false);matchUI();hud.toast('靠近球带球，面向球门按 F 射门');
+   follow();quest.point(null);soccer=true;serve(false);matchUI();hud.toast(innerWidth<=690?'拖动瞄准':'拖动或 Q / E 瞄准 · X 传球 · F 射门');
   }
  }
  if(k==='stick'){stick=v;if(photo&&hypot(...v)>.01)follow()}
  if(k==='run')sprint=v;
  if(k==='jump')setJump();
- if(k==='shoot'&&soccer&&!nextServe)kick=true;
+
+ if((k==='shoot'||k==='pass')&&soccer&&!nextServe){schoolMouse.cancel();kick=k}
+ if(k==='lines'&&soccer){
+   guides.root.visible=!guides.root.visible;
+   showLines.textContent='线路 '+(guides.root.visible?'开':'关')+' · L';
+ }
+
  if(k==='serve'&&soccer)serve(true);
  if(QA||photo)paint();else wake();
 }
@@ -121,7 +127,9 @@ function moveTeam(dt){
  }
  if(basketball.active){basketball.step(dt);return}
  if(soccer){
-  const event=fb.step(dt,p,kick);kick=false;
+  if(kick||schoolMouse.active())p.h=yaw;
+  if(kick)p.kickFoot=kick.foot??1;
+  const event=fb.step(dt,p,kick,yaw);kick=false;
   if(event==='kick')p.kicking=.39;
   if(event==='far')hud.toast('再靠近足球一点');
   if(event==='goal'||event==='out'){
@@ -165,6 +173,9 @@ window.addEventListener('keydown',e=>{
  if(/^Digit[0-9]$/.test(c)||c==='Minus'){
    if(!e.repeat)action('select',c==='Minus'?10:c==='Digit0'?9:+c.slice(-1)-1);return
  }
+
+ if(soccer&&(c==='KeyX'||c==='KeyL')){e.preventDefault();if(!e.repeat)action(c==='KeyX'?'pass':'lines');return}
+ if(c==='Escape'&&schoolMouse.active()){schoolMouse.cancel();wake();return}
  if(c==='Escape'){action(photo?'exit':'photo');return}
  if(!['KeyQ','KeyE','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Space','KeyF','KeyR'].includes(c))return;
  e.preventDefault();
@@ -186,6 +197,18 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','whee
   if(!api.active)return;
   e.stopImmediatePropagation();e.preventDefault();
   if(basketball.pointerInput(e))return;
+
+  if(soccer&&!photo&&e.pointerType==='mouse'&&type!=='wheel'){
+    if(type==='pointerdown'&&(e.button===0||e.button===2)&&!nextServe){
+      canvas.setPointerCapture(e.pointerId);schoolMouse.begin(e);return
+    }
+    if(schoolMouse.active()){
+      if(type==='pointermove')schoolMouse.drag(e);
+      else if(type==='pointerup')schoolMouse.end(e);
+      else if(type==='pointercancel')schoolMouse.cancel();
+      return
+    }
+  }
   if(type==='pointerdown'){canvas.setPointerCapture(e.pointerId);pointer=[e.pointerId,e.clientX,e.clientY,e.clientX,e.clientY];return}
   if(type==='wheel')radius=photo?clamp(radius*Math.exp(.0009*e.deltaY),.62,1.75):clamp(radius*Math.exp(.001*e.deltaY),4.2,21);
   else if(pointer?.[0]===e.pointerId&&type==='pointermove'){
@@ -214,7 +237,7 @@ Object.assign(api,{current,standDown,pose,visit,inTransit:()=>!!route.length,bus
 team.visible=true;stopBall();placeSquads();positionTeam();
 team.updateMatrixWorld(true);
 requestAnimationFrame(()=>{if(!api.active&&!window.indoorMode?.active)draw()});
-if(QA){api.advance=advance;api.testPaths=()=>places.map(([x,z,n])=>{let t=performance.now(),path=pathing.find(...areas[0].start.slice(0,2),x,z);return [n,path.length,Math.round(performance.now()-t),path.at(-1)]});
+if(QA){api.practiceBall=fb;api.advance=advance;api.testPaths=()=>places.map(([x,z,n])=>{let t=performance.now(),path=pathing.find(...areas[0].start.slice(0,2),x,z);return [n,path.length,Math.round(performance.now()-t),path.at(-1)]});
  api.testWalk=(i)=>{let [x,z]=places[i];plan(x,z,i);let j=0;while(route.length&&j++<5600)moveTeam(1/40);return [i,j,Number(current().x.toFixed(1)),Number(current().z.toFixed(1)),Math.round(hypot(current().x-x,current().z-z))]};
  api.positions=()=>people.map(p=>[p.x,p.z]);api.scores=()=>fb.score();api.ready=true}
 if(location.hash==='#qa'||location.hash==='#play'||location.pathname.includes('Seven'))action('enter');

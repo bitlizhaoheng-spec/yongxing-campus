@@ -99,7 +99,7 @@ function makeCourtHud(send){
  @media(any-pointer:coarse){
    #courtHands{display:flex}
    #courtHands button{min-width:49px;min-height:45px;padding:0 10px;font-size:14px;
-     border-radius:14px;background:#0d352ff5;color:var(--cream);touch-action:manipulation}
+     border-radius:14px;background:#0d352ff5;color:var(--cream);touch-action:none}
    #courtHands button.on{background:var(--trim);color:var(--dark)}
    #courtOps #courtAlt span{max-width:7em;overflow:hidden;text-overflow:ellipsis}
  }
@@ -219,8 +219,8 @@ function makeCourtHud(send){
  </div>
  <div id="courtOps">
   <div id="courtHands" hidden>
-   <button id="courtLeft" aria-label="左手运球一次">左手</button>
-   <button id="courtRight" aria-label="右手运球一次">右手</button>
+   <button id="courtLeft" aria-label="左手运球，轻点一次，按住连续运球">左手</button>
+   <button id="courtRight" aria-label="右手运球，轻点一次，按住连续运球">右手</button>
   </div>
   <button id="courtGuide" aria-pressed="false" title="切换辅助投篮曲线" hidden>辅助线</button>
   <button id="courtAlt"><span></span><kbd>G</kbd></button>
@@ -235,7 +235,21 @@ function makeCourtHud(send){
  const fire=$('courtFire'),reticle=$('courtReticle'),power=$('courtPower'),guide=$('courtGuide');
  const fill=power.querySelector('.fill'),zone=power.querySelector('.zone'),needle=power.querySelector('.needle');
  const hands=$('courtHands'),left=$('courtLeft'),right=$('courtRight');
- left.onclick=()=>send('bounce',-1);right.onclick=()=>send('bounce',1);
+ const fingers=new Map();
+ for(const [button,side] of [[left,-1],[right,1]]){
+   button.onpointerdown=e=>{
+     if(e.button!==0)return;
+     e.preventDefault();button.setPointerCapture(e.pointerId);
+     fingers.set(e.pointerId,side);send('handle',side);
+   };
+   button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{
+     if(!fingers.delete(e.pointerId))return;
+     if(fingers.size)send('handle',Array.from(fingers.values()).at(-1));
+     else send(e.type==='pointerup'?'handle':'cancelHand',0);
+   };
+   button.oncontextmenu=e=>e.preventDefault();
+   button.onclick=e=>{if(!e.detail)send('bounce',side)};
+ }
  let raised=false,chargePointer=null,consumed=false;
  // Pointer capture allows the thumb to slide off the button while charging.
  // A charge can also end by losing possession, cancelling or leaving the court.
@@ -259,7 +273,7 @@ function makeCourtHud(send){
  };
  const lowButton=$('courtLow');
  let lowPointer=null;
- function clearLow(){lowPointer=chargePointer=null}
+ function clearLow(){fingers.clear();lowPointer=chargePointer=null}
  lowButton.onpointerdown=e=>{
    if(e.button!==0||lowPointer!==null)return;
    e.preventDefault();lowPointer=e.pointerId;lowButton.setPointerCapture(lowPointer);
@@ -292,6 +306,7 @@ function makeCourtHud(send){
  function targeting(s){
    raised=!!s.aim;
    hands.hidden=!s.own||raised;
+   if(hands.hidden)fingers.clear();
    left.classList.toggle('on',s.hand==='left');right.classList.toggle('on',s.hand==='right');
    reticle.hidden=power.hidden=guide.hidden=!raised;
    if(!raised){chargePointer=null;return}

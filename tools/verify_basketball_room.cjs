@@ -50,8 +50,12 @@ asyncio.run(main())
    const [a,b]=pages,fire=p=>p.keyboard.press('f'),tap=p=>p.locator('#courtFire').tap();
    await check(a,'#courtDefense','· 2');console.log('Both players on court');
    await fire(a);await check(a,'#courtFire','举球');await check(b,'#courtFire','抢球');
-   await a.waitForTimeout(280);await a.mouse.click(430,315,{button:'right'});
-   await check(a,'#courtCue','右手运球');await check(a,'#courtCue','控球');
+   await a.mouse.move(430,315);await a.mouse.down();
+   await check(a,'#courtCue','左手运球');await a.waitForTimeout(1350);
+   await a.mouse.down({button:'right'});await a.mouse.up({button:'left'});
+   await check(a,'#courtCue','右手运球');await a.waitForTimeout(1100);
+   await a.mouse.up({button:'right'});await check(a,'#courtCue','控球');
+   console.log('Left hold, crossover and release OK');
    await tap(b);await check(b,'#courtSteals','1');await check(a,'#courtFire','抢球');
    await shot(b,'court-phone');console.log('Mobile player stole the ball');
    await b.locator('#courtAlt').tap();await check(a,'#courtFire','举球');

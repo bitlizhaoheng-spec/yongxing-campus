@@ -54,6 +54,8 @@ actors/movement.js
 room/duel.js
 hide/embedded.js
 hide/campus.js
+football-touch/embedded.js
+football-touch/campus.js
 room/seven.js
 interior/classroom.js
 interior/stairs.js

@@ -183,6 +183,7 @@ function makeNetworkCourt(physics,roster,notice){
  return {world:base.world,local:base.local,inside:base.inside,nearest:base.nearest,distance:base.distance,
    facing:base.facing,pos:base.pos,start,leave,select,find,update,tick,disconnect,arm,statsFor,receiver,scoreboard,
    beginAim,adjust,cancel,release,predict,pass,
+   handle:(p,hand,cancel=false)=>mine()&&!aim&&send('handle',cancel?{hand,cancel:true}:{hand}),
    dribble:(p,hand)=>mine()&&!aim&&send('bounce',{hand,travel:p.basketTravel??atan2(sin(p.h),cos(p.h))}),
    get bounce(){return state?.bounce},
    reach:()=>send('reach'),canTouch:p=>base.distance(p,ball)<(owner?1.52:1.95)*p.model.root.scale.x&&ball.y<p.y+p.air+base.reachHeight(p),
