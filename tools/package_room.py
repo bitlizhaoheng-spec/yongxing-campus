@@ -17,11 +17,13 @@ FILES = (
 
 
 def main():
+    subprocess.run([sys.executable, '-B', 'tools/build_football.py', '--check'], check=True, cwd=ROOT)
     subprocess.run([sys.executable, '-B', 'tools/build_preview.py'], check=True, cwd=ROOT)
     page = (ROOT / 'dist/trial/index.html').read_bytes()
     for marker in (b'yx-trial-v1', b'noindex,nofollow', b'makeCampusSession',
                    b'makeDuelController', b'campusHideDocument', b'basketball.disconnect',
-                   b'campusPitch', b'campusFootballDocument', b'footballJoin', b'footballSolo'):
+                   b'campusPitch', b'campusFootballDocument', b'footballJoin', b'footballSolo',
+                   b'createCampusMatch', b'makeMatchHud', b'matchBig', b'matchSmall'):
         if marker not in page:
             raise ValueError('Missing room component ' + marker.decode())
     with TemporaryDirectory(dir=ARCHIVE.parent) as temp:

@@ -2,7 +2,7 @@
 
 永兴一中老本部、树德中学和一间可进出的教室。7 位同学、两队 22 名原创球员和 12 名校园路人共用一个场景。
 
-**[七人联机房主包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.3.0/yongxing-room-windows.zip)**　·　[联机操作说明](七人联机说明.md)　·　[协作开发](#一起开发)
+**[七人联机房主包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.3.0/yongxing-room-windows.zip)**　·　[原版 11 对 11 独立包](https://github.com/bitlizhaoheng-spec/yongxing-campus/releases/download/v0.3.0/yongxing-match-11v11.zip)　·　[联机操作说明](七人联机说明.md)　·　[协作开发](#一起开发)
 
 ## 七人联机试玩
 
@@ -14,12 +14,19 @@
 | --- | --- |
 | 校园互动 | 进入漫游，C 蹲下，左键出拳，右键踢腿，Q 推，按住 E 抓人、F 防御，空格挣脱 |
 | 篮球 | 点「一中篮球场 → 打篮球」，F 挑球，按住左键或右键连续运球，先按另一键再松开原键换手，举球后按住 F 蓄力、松开投篮 |
-| 足球 | 点「踢足球 → 一起踢」，最多 7 人共用一颗球。也可选「单人练习」练过人、抢断、传接或射门 |
+| 自由足球 | 点「踢足球 → 一起踢」，最多 7 人共用一颗球。也可选「单人练习」练过人、抢断、传接或射门 |
+| 11 对 11 比赛 | 点「踢足球」，在「11 对 11 比赛」下选一中大球场或树德小球场。单机对战，离场回到原位 |
 | 捉迷藏 | 点「改造型」旁的「捉迷藏」，可单人练习或 2–7 人开局 |
 
-四种玩法可以在同一个房间同时进行。七人足球是自由传射，不分队、不计时。广播站的歌只在自己的设备上播放。
+房间最多 7 人。每个人可以选自己的玩法。七人自由足球共用一颗球，不分队、不计时。单人练习和 11 对 11 比赛各自在本机运行，只占用自己的一个校园席位。广播站的歌只在自己的设备上播放。
 
-**单机在线试玩**　[自由走动](https://yukil555.github.io/yongxing-campus/?v=walk2#freewalk)　·　[从下课到晚自习](https://yukil555.github.io/yongxing-campus/#evening)
+### 11 对 11 比赛
+
+比赛来自 [yukil555 的双球场提交 5819221](https://github.com/yukil555/yongxing-campus/commit/581922112b3d50a0cf7c1c583cfa250eaa0d8d82)。保留原来的红蓝队、白衣队、战术跑位、体力对抗、比分、小地图和手机操作。每半场 90 秒。电脑按 X 短传、要球或抢断，C 直塞，F 射门，Tab 切换球员，P 暂停，Esc 离场。
+
+整合版可以直接选球场。离线漫游还可走到中圈开球。需要单独试玩原提交时，下载页首的独立包，解压打开 index.html。比赛逻辑和比赛界面分别在 [match.js](src/football/match.js) 和 [match-hud.js](src/football/match-hud.js)，与七人足球分开维护。
+
+**朋友维护的独立试玩网页（版本可能不同）**　[自由走动](https://yukil555.github.io/yongxing-campus/?v=walk2#freewalk)　·　[从下课到晚自习](https://yukil555.github.io/yongxing-campus/#evening)
 
 <details>
 <summary>上游广播站旧版下载与操作说明</summary>
@@ -64,7 +71,7 @@ python -B tools/build_preview.py
 python -B launcher.py
 ```
 
-匿名联机页面生成在 `dist/trial/index.html`。修改捉迷藏源码或场地碰撞后，先运行 `node tools/build_hide.cjs`，再构建页面、重启房间。运行 `python -B tools/package_room.py` 可从源码生成独立房主包。
+匿名联机页面生成在 `dist/trial/index.html`。修改 `src/football-touch/source` 后，先用 `python -B tools/build_football.py` 重建足球练习和自由足球。修改捉迷藏源码或场地碰撞后，先运行 `node tools/build_hide.cjs`，再构建页面、重启房间。运行 `python -B tools/package_room.py` 可从源码生成独立房主包。
 
 仅构建单机完整版时，在仓库根目录运行以下命令，只需 Python 标准库。
 
@@ -91,7 +98,11 @@ python build.py
 | 老一中、树德、操场和校门 | [src/campus](src/campus) |
 | 教室、外廊和楼梯 | [src/interior](src/interior) |
 | 同学、球员和路人 | [src/actors](src/actors) |
-| 足球、控球与训练 | [src/football](src/football) |
+| 11 对 11 比赛与旧版足球练习 | [src/football](src/football) |
+| 一起踢与单人练习 | [src/football-touch](src/football-touch) 和 [pitch.py](pitch.py) |
+| 篮球 | [src/basketball](src/basketball) 和 [basketball.py](basketball.py) |
+| 捉迷藏 | [src/hide](src/hide) 和 [hide_room.py](hide_room.py) |
+| 联机与校园互动 | [src/room](src/room)、[room_server.py](room_server.py) 和 [duel.py](duel.py) |
 | 主席台控制台、播放列表、声场和楼梯 | [src/radio](src/radio) |
 | 碰撞、路径和相机 | [src/navigation](src/navigation) |
 | 渲染、贴图与界面 | [src/render](src/render) 和 [src/ui](src/ui) |
@@ -101,9 +112,9 @@ python build.py
 
 ### 分工示例
 
-1. 先和队友商量各自负责的区域。在 `feature/room-seven` 上执行 `git pull --ff-only`，然后用 `git switch -c feature/campus-trees` 为本次改动创建分支。
+1. 先和队友商量各自负责的区域。在 `main` 上执行 `git pull --ff-only`，然后用 `git switch -c feature/campus-trees` 为本次改动创建分支。
 2. 在各自分支修改小范围源文件并重新打包。Blender 中的整校 GLB 用作比例和位置参照。单独编辑的物件请记录尺寸、坐标和朝向，当前网页不会自动读取另存的 GLB。
-3. 协作者可用 `git push -u origin feature/campus-trees` 推送自己的分支。联机改动的 Pull Request 先提交到 `bitlizhaoheng-spec/yongxing-campus` 的 `feature/room-seven`。单机网页由同学的 `gh-pages` 分支独立维护。请勿提交整个导出包、个人配置或未经许可的照片。
+3. 协作者可用 `git push -u origin feature/campus-trees` 推送自己的分支。改动的 Pull Request 提交到 `bitlizhaoheng-spec/yongxing-campus` 的 `main`。单机网页由同学的 `gh-pages` 分支独立维护。请勿提交整个导出包、个人配置或未经许可的照片。
 
 ### 可选的回归测试和模型导出
 
