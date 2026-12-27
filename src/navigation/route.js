@@ -49,6 +49,7 @@ function faceRadio(p){
  quest.point(goal());el('pupilToast').hidden=true;
 }
 function visit(id,quick=false){
+ if(campusMatch.game)campusMatch.leave();
  if(!api.active)action('enter');
  if(soccer)stopBall();
  if(photo)follow();

@@ -31,7 +31,7 @@ function shadow(){
 }
 function pose(p){
  const root=p.model.root;root.position.set(p.x,p.y+p.air+.012,p.z);root.rotation.y=p.h;
- p.model.pose(clock+p.i*1.17,p.speed,p.phase,p.air>.03,soccer?p.kicking||0:0);
+ p.model.pose(clock+p.i*1.17,p.speed,p.phase,p.air>.03,p.kicking||0);
  if(!p.sport&&p.kicking>0&&soccer){const kickLeg=root.children.filter(m=>m.name.includes('运动裤')).pop();if(kickLeg)kickLeg.rotation.x-=1.13*Math.sin(pi*p.kicking/.39)}
  const v=sun.position,w=sun.target.position,k=1/Math.max(50,v.y-w.y);
  const dx=(w.x-v.x)*k,dz=(w.z-v.z)*k,d=hypot(dx,dz);
@@ -145,7 +145,9 @@ function paint(){
  if(!width||!height)return;
  const ar=width/height;gc.aspect=ar;
  if(gc.view?.enabled)gc.clearViewOffset();
- if(photo){
+ campusMatch.proximity();
+ if(campusMatch.game)campusMatch.camera(ar);
+ else if(photo){
   const [x,z]=groupShot;
   const f=ground.floor(x,z),r=clamp((squad?17.3:10.1)/Math.max(ar,.48),squad?12.1:9.9,squad?37:23)*radius;
   const rise=r*(.19+tilt);
@@ -220,7 +222,7 @@ function enter(){
 function exitGame(){
  clearInput();cancelAnimationFrame(raf);raf=0;
  restPerson();cancelRoute();standDown();
- team.visible=true;api.active=quest.group.visible=false;
+ team.visible=true;api.active=quest.group.visible=false;campusMatch.proximity();
  document.body.classList.remove('playing','inSchool');
  renderer.setPixelRatio(handoff?.ratio??oldDpr);
  if(handoff){
@@ -242,7 +244,7 @@ let soccer=false,nextServe=0,kick=false;
 const ballUI=document.createElement('div');el('pupilHud').appendChild(ballUI);
 ballUI.style.cssText='position:absolute;right:var(--right);top:calc(var(--top) + 92px);max-width:46vw;display:flex;flex-direction:column;gap:6px;align-items:flex-end';
 function ballButton(label,fn){const b=document.createElement('button');b.className='lemon';b.textContent=label;b.onclick=fn;ballUI.appendChild(b);return b}
-ballUI.id='ballLaunch';const playBall=ballButton('足球练习',()=>action('soccer')),shootBall=ballButton('射门 · F',()=>action('shoot')),restartBall=ballButton('重新开球 · R',()=>action('serve'));
+ballUI.id='ballLaunch';const playBall=ballButton('单人练习',()=>action('soccer')),shootBall=ballButton('射门 · F',()=>action('shoot')),restartBall=ballButton('重新开球 · R',()=>action('serve'));
 
 const pathing=makePaths(ground);
 let route=[],trail=[],together=false,walkingTo=-1,stuck=0;
@@ -256,7 +258,7 @@ const st=document.createElement('style');st.textContent=[
 ' @media(max-height:510px){#walkingBar{top:calc(var(--top) + 46px)}#pupilMission{display:none}}'
 ].join('');document.head.appendChild(st);
 const places=areas.map((v,i)=>[...v.start.slice(0,2),v.name]);
-places.push([311,333,'足球场中场'],[344,235,'校训石壁'],[375,571.86,'藤架花廊'],[322,513,'树池旁'],[424.71,318.53,'教学楼入口'],[424.71,318.53,'二层教室'],[424.71,318.53,'二层外廊'],[424.71,318.53,'留言楼梯']);
+places.push([296,336,'足球场中场'],[344,235,'校训石壁'],[375,571.86,'藤架花廊'],[322,513,'树池旁'],[424.71,318.53,'教学楼入口'],[424.71,318.53,'二层教室'],[424.71,318.53,'二层外廊'],[424.71,318.53,'留言楼梯']);
 places.push([...radioPath.point,'校园广播站']);
 // 现有教学楼入口与楼内站点保留 8–11 的编号，新增室外地点不进入楼梯寻路。
 const schoolStop=id=>id>=8&&id<=11;

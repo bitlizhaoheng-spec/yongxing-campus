@@ -9,13 +9,17 @@ function serve(keep){
 function matchUI(){
  routeUI();
  ballUI.hidden=area!==1&&area!==3;
- playBall.textContent=soccer?'退出练习':'足球练习';
+ playBall.textContent=soccer?'退出练习':'单人练习';
  shootBall.hidden=restartBall.hidden=!soccer;
  el('pupilMission').style.visibility=soccer?'hidden':'';
  if(soccer)shootBall.textContent='射门 F · 已进 '+fb.score()+' 球';
 }
 function stopBall(){soccer=false;fb.group.visible=false;nextServe=0;kick=false;matchUI()}
 function action(k,v){
+ if(campusMatch.game){
+   if(k==='exit')campusMatch.leave();
+   else if(k!=='run'&&k!=='stick')return;
+ }
  if(k==='enter'){if(window.__detail?.active)window.__detail.close(true);enter();matchUI();return}
  if(!api.active)return;
  if(k==='exit'){stopBall();exitGame();return}
@@ -53,6 +57,9 @@ function moveTeam(dt){
  if(photo)return;
  const p=current(),key=(a,b)=>+(heldKeys.has(a)||heldKeys.has(b));
  const f=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')+stick[1],r=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+stick[0];
+ if(campusMatch.game){
+   campusMatch.step(dt,f,r,sprint||heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'));return;
+ }
  if(heldKeys.has('KeyQ'))yaw+=dt*1.8;if(heldKeys.has('KeyE'))yaw-=dt*1.8;
  const L=hypot(f,r);
  if(L>.001&&route.length)cancelRoute();
@@ -127,7 +134,8 @@ function moveTeam(dt){
 function advance(dt){
  if(!api.active)return;
  let n=Math.max(1,Math.ceil(dt*60));for(let i=0;i<n;i++)moveTeam(dt/n);
- for(const p of people)pose(p);paint();
+ if(campusMatch.game)campusMatch.sync();else for(const p of people)pose(p);
+ paint();
 }
 function wake(){
  idle=performance.now()+(soccer?5800:1150);
@@ -140,12 +148,13 @@ function frame(now){
   unpainted.clear();
   advance(clamp((now-last)/1000,.005,.12));last=now;
  }
- if(route.length||heldKeys.size||hypot(...stick)>.01||current().air||nextServe||now<idle)raf=requestAnimationFrame(frame)
+ if(campusMatch.running||route.length||heldKeys.size||hypot(...stick)>.01||current().air||nextServe||now<idle)raf=requestAnimationFrame(frame)
 }
 window.addEventListener('blur',clearInput);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();cancelAnimationFrame(raf);raf=0}else if(api.active)paint()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();cancelAnimationFrame(raf);raf=0}else if(api.active){paint();wake()}});
 window.addEventListener('keydown',e=>{
  if(!api.active||e.ctrlKey||e.metaKey||e.altKey||!el('pupilEditShade').hidden||e.isComposing||(e.target?.tagName==='INPUT'&&e.target.type!=='range'))return;
+ if(campusMatch.key(e))return;
  const c=e.code;
  if(/^Digit[0-9]$/.test(c)||c==='Minus'){
    if(!e.repeat)action('select',c==='Minus'?10:c==='Digit0'?9:+c.slice(-1)-1);return
@@ -169,6 +178,7 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','whee
  canvas.addEventListener(type,e=>{
   if(!api.active)return;
   e.stopImmediatePropagation();e.preventDefault();
+  if(campusMatch.game){if(type==='wheel'){campusMatch.wheel(e.deltaY);wake()}return}
   if(type==='pointerdown'){canvas.setPointerCapture(e.pointerId);pointer=[e.pointerId,e.clientX,e.clientY,e.clientX,e.clientY];return}
   if(type==='wheel')radius=photo?clamp(radius*Math.exp(.0009*e.deltaY),.62,1.75):clamp(radius*Math.exp(.001*e.deltaY),4.2,21);
   else if(pointer?.[0]===e.pointerId&&type==='pointermove'){
@@ -178,11 +188,12 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','whee
   if(QA)paint();else wake();
  },{capture:true,passive:false});
 }
-const api=window.__play={active:false,paint,status,action,walkHere,get walkingScene(){return !!handoff}};api.freeze=()=>{clearInput();unpainted.clear();cancelRoute();standDown();cancelAnimationFrame(raf);raf=0;api.active=false};
+const api=window.__play={active:false,paint,status,action,walkHere,get walkingScene(){return !!handoff}};api.freeze=()=>{campusMatch.leave();clearInput();unpainted.clear();cancelRoute();standDown();cancelAnimationFrame(raf);raf=0;api.active=false};
 api.clearInput=clearInput;
 api.visitRadio=(quick=false)=>visit(radioPath.id,quick);
 api.radioDesk=radioPath.desk;api.radioPoint=radioPath.point;
 api.thaw=()=>{api.active=true;paint();wake()};
+if(QA)api.match=campusMatch;
 if(QA)api.schoolPath={ground,pathing,plan,places};
 api.pupils=()=>names.map((name,i)=>({name,female:hair[i],scale:groups[0][i].model.root.scale.x}));
 window.__play.ground=ground;window.__play.team=team;window.__play.groups=groups;

@@ -34,11 +34,14 @@ navigation/collisions.js
 ui/roster.js
 navigation/checkpoints.js
 football/campus-ball.js
+football/match.js
+football/match-hud.js
 navigation/pathfinding.js
 actors/squads.js
 radio/access.js
 actors/controls.js
 navigation/route.js
+football/match-world.js
 actors/movement.js
 interior/classroom.js
 interior/stairs.js
