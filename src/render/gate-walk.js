@@ -277,23 +277,21 @@
    }
  }
  function marks(){
-   function stripe(x,z,X,Z,width,h){
-     const obj=place(new T.PlaneGeometry(Math.hypot(X-x,Z-z)+.035,width),
-       paintMat,'校道 · 路边线',false);
-     obj.rotation.order='YXZ';obj.rotation.x=-Math.PI/2;obj.rotation.y=-Math.atan2(Z-z,X-x);
-     obj.position.set((x+X)*.5,h,(z+Z)*.5);
+   const paths=[];
+   function stripe(x,z,X,Z,width){
+     paths.push([[[x,z],[X,Z]],width,0xe3e0d2]);
    }
-   const paintMat=new T.MeshStandardMaterial({color:0xe3e0d2});
    for(let i=-1;i<=1;i+=2){
-     stripe(...move(310,549,i*10.7,10.47,53),...move(310,549,i*17.6,10.47,53),.18,1.089);
+     stripe(...move(310,549,i*10.7,10.47,53),...move(310,549,i*17.6,10.47,53),.18);
    }
    const path=[[281.4,493],[285.8,489.5],[331,482.5],[334.5,487],[322.4,526.4],[318,527.6],[281.4,493]];
-   for(let i=1;i<path.length;i++)stripe(...path[i-1],...path[i],.24,.781);
-   stripe(...move(399,507,-56.94,-31,14),...move(399,507,-56.94,31,14),.21,.797);
+   for(let i=1;i<path.length;i++)stripe(...path[i-1],...path[i],.24);
+   stripe(...move(399,507,-56.94,-31,14),...move(399,507,-56.94,31,14),.21);
    for(let i=0;i<22;i++){
      const at=a=>move(296,336,83.78*C(a*rad),60+83.78*S(a*rad),14);
-     stripe(...at(i*3),...at(i*3+3),.22,.784);
+     stripe(...at(i*3),...at(i*3+3),.22);
    }
+   roadPaint(group,paths,'校道 · 路边线');
  }
  function streetSigns(){
    // Typography and direction are indicative, not a transcription of the photograph.

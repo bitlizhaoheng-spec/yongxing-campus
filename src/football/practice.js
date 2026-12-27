@@ -688,7 +688,7 @@ const lab=el('touchLab'),surface=el('surface'),g=createTouchGame(),{s,b}=g;
 const {sin,cos,PI,max,min,hypot}=Math,clamp=(x,a,c)=>max(a,min(c,x));
 const world=new T.Group(),eye=new T.PerspectiveCamera(80,1,.024,1180);
 world.name='老一中 · 触球训练';world.rotation.y=166*PI/180;world.scale.setScalar(1.75);
-world.position.set(296,.915,336);scene.add(world);world.visible=false;
+world.position.set(296,sportY,336);scene.add(world);world.visible=false;
 const teams=['红蓝队','白衣队'],nos=[1,22,3,14,18,5,4,8,10,9,11,1,2,5,4,12,14,19,8,11,9,7];
 const wear=el('wear'),rigs=new Map();
 const school=window.__play;

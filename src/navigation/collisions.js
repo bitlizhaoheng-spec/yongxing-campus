@@ -14,7 +14,7 @@ function makeGround(scene,stage) {
     }
   }
   for(const m of scene.children) {
-    if(!m.isMesh || !m.material?.vertexColors || m.material.map || /枝梢|细叶/.test(m.name)) continue;
+    if(m.userData?.groundPaint || !m.isMesh || !m.material?.vertexColors || m.material.map || /枝梢|细叶/.test(m.name)) continue;
     const p=m.geometry?.attributes?.position?.array;
     if(!p || m.geometry.index) continue;
     const sy=m.scale?.y ?? 1, oy=m.position?.y ?? 0;
@@ -28,12 +28,15 @@ function makeGround(scene,stage) {
       const x=p[k],z=p[k+2],X=p[k+3],Z=p[k+5],u=p[k+6],v=p[k+8];
       const dx=X-x,dz=Z-z,ex=u-x,ez=v-z, det=dx*ez-dz*ex;
       if(flat) {
-        if(Math.abs(det)<.003) continue;
+        // Posts and hoop bases still block sideways motion, but do not raise the feet.
+        if(m.userData?.obstacleOnly || Math.abs(det)<.003) continue;
         // 预存重心坐标的系数。
         insert({x,z,a:ez/det,b:-ex/det,c:-dz/det,d:dx/det,y:hi},
           Math.min(x,X,u),Math.min(z,Z,v),Math.max(x,X,u),Math.max(z,Z,v),false);
         continue;
       }
+      // Let the normal step-height check handle the edge of the playing slab.
+      if(m.userData?.floorOnly)continue;
       // 垂直面投影到地面的最长边。墙体两片三角形通常投成同一条边。
       const l0=dx*dx+dz*dz, l1=ex*ex+ez*ez, l2=(u-X)**2+(v-Z)**2;
       const len=Math.max(l0,l1,l2);
@@ -56,8 +59,6 @@ function makeGround(scene,stage) {
       const dx=x-t.x,dz=z-t.z, u=t.a*dx+t.b*dz, v=t.c*dx+t.d*dz;
       if(u>=-1e-6 && v>=-1e-6 && u+v<=1.000001) y=t.y;
     }
-    const sx=x-296,sz=z-336;
-    if(Math.abs(-.241922*sx+.970296*sz)<82 && Math.abs(.970296*sx+.241922*sz)<57)y=Math.max(y,.897);
     return y;
   }
   function move(x,z,dx,dz) {

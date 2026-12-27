@@ -1,22 +1,22 @@
 // 跑道标记和球架均以旧操场、三片球场的原坐标为基准。
 ;(()=>{
- const prev=active,track=axis(296,336,104),run=(u,v)=>move(296,336,u,v,104);
+ const prev=active,track=paintAxis(296,336,104),run=(u,v)=>move(296,336,u,v,104);
  const worn='#e4d6bc',metal='#71817e';
  layer('一中 · 田径标线');
  for(const s of [-1,1]){
-   track(39*s,73.76*s,.19,12.48,.032,worn,.548);
+   track(39*s,73.76*s,.19,12.48,worn);
    for(let lane=0;lane<6;lane++){
      const v=(68.56+lane*2.08)*s;
-     for(let u of [-48,-20,9,29])track(s*u,v-.83*s,.11,.4,.035,worn,.545);
+     for(let u of [-48,-20,9,29])track(s*u,v-.83*s,.11,.4,worn);
      const cv=document.createElement('canvas');cv.width=128;cv.height=192;
      const c=cv.getContext('2d');c.fillStyle='#f4e7ce';c.font='bold 165px Arial';c.textAlign='center';c.fillText(String(lane+1),64,154);
      const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
      const m=new T.Mesh(new T.PlaneGeometry(1.37,1.89).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.3,roughness:1}));
-     const [x,z]=run(37.25*s,v);m.position.set(x,.563,z);m.rotation.y=(-104+(s>0?-90:90))*rad;
-     m.name='一中 · 跑道道次';m.receiveShadow=true;scene.add(m);
+     const [x,z]=run(37.25*s,v);m.position.set(x,sportY,z);m.rotation.y=(-104+(s>0?-90:90))*rad;
+     groundPaint(m,6);m.name='一中 · 跑道道次';m.receiveShadow=true;scene.add(m);
    }
  }
- layer('一中 · 篮架支撑与篮网');
+ layer('一中 · 篮架支撑与篮网');active.obstacleOnly=true;
  const pipe=new T.CylinderGeometry(1,1,1,5,1,true).toNonIndexed();
  function connect(a,b,r,c){
    const d=new T.Vector3(b[0]-a[0],b[2]-a[2],b[1]-a[1]);

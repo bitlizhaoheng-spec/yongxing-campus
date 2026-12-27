@@ -1,6 +1,67 @@
+// Clip the paint to each horizontal road face, including junctions with different elevations.
+// The road's own depth buffer hides paint on any covered faces.
+function roadPaint(parent,paths,name){
+ const faces=[],positions=[],colors=[];
+ for(const part of Object.values(parts)){
+   if(!/庭院 · 道路|进校步道|南弯道草地|东校道及球场岔路|广场与树池交界|三角树池与沥青|校门广场石材铺装|校门两侧门房/.test(part.name))continue;
+   const {p,n}=part;
+   for(let i=0;i<p.length;i+=9){
+     const y=p[i+1];
+     if(n[i+1]<.99||y<.27||y>1.07)continue;
+     const tri=[0,3,6].map(k=>[p[i+k],p[i+k+2]]);
+     const xs=tri.map(v=>v[0]),zs=tri.map(v=>v[1]);
+     faces.push({tri,y,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)});
+   }
+ }
+ function clip(poly,distance){
+   const result=[];
+   if(!poly.length)return result;
+   let a=poly.at(-1),da=distance(a);
+   for(const b of poly){
+     const db=distance(b);
+     if((da<0)!==(db<0)){
+       const t=da/(da-db);
+       result.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);
+     }
+     if(db>=0)result.push(b);
+     a=b;da=db;
+   }
+   return result;
+ }
+ for(const [points,width,col] of paths)for(let i=1;i<points.length;i++){
+   const [x,z]=points[i-1],[X,Z]=points[i],L=Math.hypot(X-x,Z-z);
+   const c=(X-x)/L,s=(Z-z)/L,r=width/2,k=paint(col);
+   const u=([a,b])=>(a-x)*c+(b-z)*s,v=([a,b])=>(b-z)*c-(a-x)*s;
+   for(const f of faces){
+     if(f.x1<Math.min(x,X)-r||f.x0>Math.max(x,X)+r||f.z1<Math.min(z,Z)-r||f.z0>Math.max(z,Z)+r)continue;
+     let q=clip(f.tri,p=>u(p)+.018);
+     q=clip(q,p=>L+.018-u(p));
+     q=clip(q,p=>r+v(p));
+     q=clip(q,p=>r-v(p));
+     for(let j=2;j<q.length;j++)for(const [a,b] of [q[0],q[j-1],q[j]]){
+       positions.push(a,f.y,b);
+       colors.push(k.r,k.g,k.b);
+     }
+   }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));
+ mesh.name=name;
+ mesh.receiveShadow=true;
+ groundPaint(mesh,6);
+ parent.add(mesh);
+}
+roadPaint(scene,roadStripes,'道路标线');
 for(let item of Object.values(parts)){
  let g=new T.BufferGeometry();for(let [k,v] of [['position',item.p],['normal',item.n],['color',item.c]])g.setAttribute(k,new T.Float32BufferAttribute(v,3));
- let mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));mesh.name=item.name;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh)
+ let mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));mesh.name=item.name;mesh.castShadow=true;mesh.receiveShadow=true;
+ if(item.floorOnly)mesh.userData.floorOnly=true;
+ if(item.obstacleOnly)mesh.userData.obstacleOnly=true;
+ if(item.paintOrder)groundPaint(mesh,item.paintOrder);
+ scene.add(mesh)
 }
 renderer.shadowMap.needsUpdate=true;
 const pc=new T.PerspectiveCamera(45,1,1.3,2500);let view={x:465,z:459,a:-.54,t:.79,d:895},drag;

@@ -1,7 +1,7 @@
 ;(()=>{
   // f007、f008 俯视由球门向北是 3、2、1 片，长边与球门线平行。
   // 局部坐标向东为 u，向南为 v。尺寸按现有足球场及弯道内缘等比估算。
-  const p=axis(296,336,14), mark='#f5e8da';
+  const p=paintAxis(296,336,14), mark='#f5e8da';
   layer('一中 · 北弯道六片羽毛球场');
   for(let row=0;row<3;row++){
     const n=3-row,v=-89.4-13.85*row;
@@ -9,8 +9,8 @@
       const u=(j-(n-1)/2)*24.8;
       const k=1.54,L=6.7*k,W=3.05*k,short=1.98*k,t=.123;
       // 红面沿用原弯道内场，薄色块保留视频中稍浅的场地边界。
-      p(u,v,2*L,2*W,.018,(row+j)%2?'#c77160':'#c46f5f',.687);
-      const stripe=(x,z,w,d)=>p(u+x,v+z,w,d,.024,mark,.714);
+      p(u,v,2*L,2*W,(row+j)%2?'#c77160':'#c46f5f',2);
+      const stripe=(x,z,w,d)=>p(u+x,v+z,w,d,mark);
       // f058 的中心分区线止于前发球线，两侧之间留空。
       for(const s of [-1,1]){
         for(const z of [W,2.59*k])stripe(0,s*z,2*L+t,t);

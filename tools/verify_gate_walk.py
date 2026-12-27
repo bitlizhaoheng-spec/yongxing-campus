@@ -27,6 +27,24 @@ with sync_playwright() as pw:
     report = page.evaluate("""async ()=>{
        el('crowdSwitch').click();
        const require=(v,msg)=>{if(!v)throw Error(msg)};
+       // Cross the lane markings, turf, centre circles, keys and drainage grates.
+       for(const [x,z,a,u,v,du,dv,n] of [
+         [296,336,104,-130,3,.2,0,1300],[296,336,104,39,-79,0,.1,1580],
+         [399,507,14,-51,0,.1,0,1020],[399,507,14,-4,-33,0,.1,660],
+         [622,630,13,-71,6,.1,0,1420],[742,674,13,13,-30,0,.1,600]
+       ]){
+         const ground=window.__play.ground,delta=move(0,0,du,dv,a);
+         let pos=move(x,z,u,v,a);
+         const y=ground.floor(...pos);
+         for(let i=0;i<n;i++){
+           pos=ground.move(...pos,...delta);
+           require(Math.abs(ground.floor(...pos)-y)<1e-5,'uneven surface at '+pos);
+         }
+         const end=move(x,z,u+n*du,v+n*dv,a);
+         require(Math.hypot(pos[0]-end[0],pos[1]-end[1])<.001,'blocked crossing at '+pos);
+       }
+       const road=scene.getObjectByName('道路标线');
+       require(road.userData.groundPaint&&road.geometry.attributes.position.count>0,'road markings');
        const click=id=>el(id).click(),previous=presets.laneway, light=sun.target.position.clone();
        require(walkTrees.every(([a,b])=>treeOrigins.some(([x,z])=>Math.hypot(x-a,z-b)<.17)),'tree registration');
        click('laneLaunch');click('laneway');
