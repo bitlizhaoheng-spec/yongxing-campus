@@ -17,6 +17,12 @@ function matchUI(){
 }
 function stopBall(){soccer=false;fb.group.visible=false;nextServe=0;kick=false;matchUI()}
 function action(k,v){
+ if(campusMatch.game){
+   if(k==='exit')campusMatch.leave();
+   else if(k==='stick')stick=v;
+   else if(k==='run')sprint=v;
+   wake();return;
+ }
  if(basketball.interceptAction(k,v))return;
  if(roomSession?.action(k,v))return;
  if(k==='enter'){if(window.__detail?.active)window.__detail.close(true);enter();matchUI();return}
@@ -65,6 +71,9 @@ function moveTeam(dt){
  const up=key('KeyW','ArrowUp'),down=key('KeyS','ArrowDown');
  const left=key('KeyA','ArrowLeft'),right=key('KeyD','ArrowRight');
  const f=up-down+stick[1],r=right-left+stick[0];
+ if(campusMatch.game){
+   campusMatch.step(dt,f,r,sprint||heldKeys.has('ShiftLeft')||heldKeys.has('ShiftRight'));return;
+ }
  if((!roomSession||basketball.active)&&!basketball.aiming){if(heldKeys.has('KeyQ'))yaw+=dt*1.8;if(heldKeys.has('KeyE'))yaw-=dt*1.8}
  const L=hypot(f,r);
  if(L>.001&&route.length)cancelRoute();
@@ -148,6 +157,7 @@ function moveTeam(dt){
 function advance(dt){
  if(!api.active)return;
  let n=Math.max(1,Math.ceil(dt*60));for(let i=0;i<n;i++)moveTeam(dt/n);
+ if(campusMatch.game){campusMatch.sync();paint();return}
  roomSession?.tick(dt);
  for(const p of people)pose(p);if(basketball.active)basketball.extraPoses();paint();
 }
@@ -162,14 +172,14 @@ function frame(now){
   unpainted.clear();
   advance(clamp((now-last)/1000,.005,.12));last=now;
  }
- if(basketball.active||route.length||heldKeys.size||hypot(...stick)>.01||current().air||nextServe||now<idle)raf=requestAnimationFrame(frame)
+ if(campusMatch.running||basketball.active||route.length||heldKeys.size||hypot(...stick)>.01||current().air||nextServe||now<idle)raf=requestAnimationFrame(frame)
 }
 window.addEventListener('blur',clearInput);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();cancelAnimationFrame(raf);raf=0}else if(api.active){paint();if(basketball.active)wake()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();cancelAnimationFrame(raf);raf=0}else if(api.active){paint();if(campusMatch.game||basketball.active)wake()}});
 window.addEventListener('keydown',e=>{
  if(!api.active||((e.ctrlKey&&!roomSession)&&!basketball.active)||e.metaKey||e.altKey||!el('pupilEditShade').hidden||e.isComposing||(e.target?.tagName==='INPUT'&&e.target.type!=='range'))return;
  const c=e.code;
- if(basketball.key(e))return;
+ if(campusMatch.key(e)||basketball.key(e))return;
  if(/^Digit[0-9]$/.test(c)||c==='Minus'){
    if(!e.repeat)action('select',c==='Minus'?10:c==='Digit0'?9:+c.slice(-1)-1);return
  }
@@ -196,6 +206,7 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','whee
  canvas.addEventListener(type,e=>{
   if(!api.active)return;
   e.stopImmediatePropagation();e.preventDefault();
+  if(campusMatch.game){if(type==='wheel'){campusMatch.wheel(e.deltaY);wake()}return}
   if(basketball.pointerInput(e))return;
 
   if(soccer&&!photo&&e.pointerType==='mouse'&&type!=='wheel'){
@@ -225,11 +236,12 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','whee
   if(QA)paint();else wake();
  },{capture:true,passive:false});
 }
-const api=window.__play={active:false,paint,status,action,walkHere,get walkingScene(){return !!handoff}};api.freeze=()=>{clearInput();unpainted.clear();cancelRoute();standDown();cancelAnimationFrame(raf);raf=0;api.active=false};
+const api=window.__play={active:false,paint,status,action,walkHere,get walkingScene(){return !!handoff}};api.freeze=()=>{campusMatch.leave();clearInput();unpainted.clear();cancelRoute();standDown();cancelAnimationFrame(raf);raf=0;api.active=false};
 api.clearInput=clearInput;
 api.visitRadio=(quick=false)=>visit(radioPath.id,quick);
 api.radioDesk=radioPath.desk;api.radioPoint=radioPath.point;
 api.thaw=()=>{api.active=true;paint();wake()};
+if(QA)api.match=campusMatch;
 if(QA)api.schoolPath={ground,pathing,plan,places};
 api.pupils=()=>names.map((name,i)=>({name,female:hair[i],scale:groups[0][i].model.root.scale.x}));
 window.__play.ground=ground;window.__play.team=team;window.__play.groups=groups;

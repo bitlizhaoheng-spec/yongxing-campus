@@ -9,7 +9,7 @@ function makeDuelController(host,roster,send,publish,online){
   '<div>平衡<i><b id="duelBalance"></b></i><span id="duelB">100</span></div>';
  const holds={c:new Set(),g:new Set(),e:new Set()},buttons={};
  const keymap={ControlLeft:'c',ControlRight:'c',KeyC:'c',KeyF:'g',KeyE:'e',KeyQ:'push'};
- const canPlay=()=>online()&&!basketball.active&&api.active&&!document.hidden&&el('pupilEditShade').hidden&&!el('radioPanel')?.open;
+ const canPlay=()=>online()&&!campusMatch.game&&!basketball.active&&api.active&&!document.hidden&&el('pupilEditShade').hidden&&!el('radioPanel')?.open;
  let vx=0,vz=0,running=false,exhausted=false,lastSent=0,lastMsg='',lastAction=-1e4,bar='';
  function transmit(act='',force=false){
   if(!online())return;

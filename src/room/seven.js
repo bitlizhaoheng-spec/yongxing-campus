@@ -78,7 +78,7 @@ function makeCampusSession(){
   return false;
  }
  function publish(force=false){
-  if(!active||campusHide.open||campusPitch.open)return;
+  if(!active||campusHide.open||campusPitch.open||campusMatch.game)return;
   const p=current(),now=performance.now();
   const state=[p.x,p.y,p.z,p.h%(2*pi),p.speed,p.phase%(2*pi),p.air].map(v=>Math.round(v*1000)/1000);
   if(!state.every(Number.isFinite))return;
@@ -209,7 +209,8 @@ function makeCampusSession(){
    const m=JSON.parse(e.data);received=performance.now();
    if(m.t==='welcome'){clearTimeout(joinTimeout);adopt(m.id)}
    else if(m.t==='players'){
-    snapshot(m.players,m.basket);
+    // Do not apply campus positions or basketball gestures to the 22 local players.
+    if(!campusMatch.game)snapshot(m.players,m.basket);
     if(!!m.hide!==campusHide.open)saveReturn(!!m.hide);
     campusHide.snapshot(m.hide);
     campusPitch.snapshot(m.football,m.players);
@@ -246,7 +247,7 @@ function makeCampusSession(){
   if(k==='select'){
    if(v<0||v>6||v===owner)return true;
    const player=latest.get(v);
-   if(player?.football){hud.toast(player.name+(player.football==='solo'?' 正在单人练习':' 正在踢足球'));return true}
+   if(player?.football){hud.toast(player.name+(player.football==='solo'?' 正在玩单机足球':' 正在踢足球'));return true}
    if(player?.hiding){hud.toast(player.name+' 正在玩捉迷藏');return true}
    if(!player)send({t:'pick',slot:v});
    else if(player.state){
